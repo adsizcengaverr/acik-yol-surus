@@ -16,16 +16,20 @@ const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const clamp01=v=>Math.max(0,Math.min(1,v)),smooth=(a,b,v)=>{const t=clamp01((v-a)/(b-a));return t*t*(3-2*t)};
 function terrainHeight(x,z){
   const rise=5.2*smooth(-35,155,x)*(1-smooth(205,315,x));
-  const roughMask=Math.exp(-(((x+125)/105)**2+((z-105)/92)**2));
-  const rough=roughMask*(1.45*Math.sin(x*.105+z*.04)+1.05*Math.sin(z*.13-x*.055)+.5*Math.cos(x*.21+z*.17));
+  const roughMask=Math.exp(-(((x+125)/185)**2+((z-105)/165)**2));
+  const roughMask2=Math.exp(-(((x-170)/165)**2+((z-145)/185)**2));
+  const flatCenter=1-smooth(52,104,Math.hypot(x,z));
+  const rolling=(.9*Math.sin(x*.047+z*.018)*Math.cos(z*.052-x*.012)+.55*Math.sin(x*.091-z*.038))* (1-flatCenter);
+  const rough=(roughMask*(1.8*Math.sin(x*.105+z*.04)+1.25*Math.sin(z*.13-x*.055)+.65*Math.cos(x*.21+z*.17))+
+    roughMask2*(1.65*Math.sin(x*.092-z*.06)+1.3*Math.cos(z*.12+x*.07)+.55*Math.sin(x*.2+z*.16)));
   const mound=4.4*Math.exp(-(((x-118)/92)**2+((z+125)/135)**2));
-  return rise+rough+mound;
+  return rise+rolling+rough+mound;
 }
 const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainIndices=[],terrainSteps=140;
 const flatColor=new THREE.Color('#b9c79a'),highColor=new THREE.Color('#aab88e');
 for(let iz=0;iz<=terrainSteps;iz++)for(let ix=0;ix<=terrainSteps;ix++){
   const x=-350+ix*5,z=-350+iz*5,y=terrainHeight(x,z);terrainVerts.push(x,y,z);
-  const roughMask=Math.exp(-(((x+125)/105)**2+((z-105)/92)**2));
+  const roughMask=Math.min(1,Math.exp(-(((x+125)/185)**2+((z-105)/165)**2))+Math.exp(-(((x-170)/165)**2+((z-145)/185)**2)));
   const riseMask=smooth(-20,28,x)*(1-smooth(165,235,x));
   const tint=flatColor.clone().lerp(highColor,clamp01(y/7)*.8).lerp(new THREE.Color('#928d70'),roughMask*.52).lerp(new THREE.Color('#c6b58b'),riseMask*.5);
   terrainColors.push(tint.r,tint.g,tint.b);
@@ -41,9 +45,10 @@ for(const x of [24,52,80,108,136,164,192]){
 }
 // Scattered angular stones reveal the rough patch while preserving open driving space.
 const roughStoneMats=[mat('#8d8875'),mat('#77796b'),mat('#a39a7c')];
-for(let i=0;i<95;i++){
-  const x=-125+(Math.random()-.5)*185,z=105+(Math.random()-.5)*155;
-  if(Math.hypot((x+125)/105,(z-105)/92)>1.02)continue;
+for(let i=0;i<155;i++){
+  const second=i>95,cx=second?170:-125,cz=second?145:105,rx=second?145:165,rz=second?160:145;
+  const x=cx+(Math.random()-.5)*rx*2,z=cz+(Math.random()-.5)*rz*2;
+  if(Math.hypot((x-cx)/rx,(z-cz)/rz)>1)continue;
   const s=.45+Math.random()*.9,stone=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),roughStoneMats[i%roughStoneMats.length]);
   stone.position.set(x,terrainHeight(x,z)+s*.42,z);stone.scale.y=.5+Math.random()*.65;stone.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.4);stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
 }
