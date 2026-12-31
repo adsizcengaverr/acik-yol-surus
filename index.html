@@ -90,7 +90,7 @@ function box(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(
 box(car,2.05,.58,4.05,shell,0,.73,0);box(car,1.62,.68,1.95,roof,0,1.28,-.18);box(car,1.4,.49,1.28,glass,0,1.35,-.4);box(car,1.36,.36,.06,glass,0,1.34,.79);
 box(car,1.89,.13,.48,dark,0,.55,1.54);box(car,1.89,.12,.42,dark,0,.55,-1.58);
 for(const x of [-1.07,1.07])for(const z of [-1.24,1.24]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.25,10),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.4,z);w.castShadow=true;car.add(w);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.265,8),mat('#b9b7a8'));hub.rotation.z=Math.PI/2;hub.position.copy(w.position);car.add(hub)}
-for(const x of [-.72,.72]){const lamp=mat('#ffe9ae');box(car,.38,.19,.08,lamp,x,.77,2.03);const tail=mat('#9b3931');box(car,.35,.17,.07,tail,x,.78,-2.04)}
+for(const x of [-.72,.72]){const lamp=mat('#ffe9ae');box(car,.38,.19,.08,lamp,x,.77,-2.03);const tail=mat('#9b3931');box(car,.35,.17,.07,tail,x,.78,2.04)}
 car.position.set(0,terrainHeight(0,0)-.02,0);car.rotation.order='YXZ';
 const keys=new Set();addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys.add(e.code)});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 let velocity=0,verticalVelocity=0,heading=0,grounded=true,lastSupport=terrainHeight(0,0)-.02,pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0;
@@ -109,10 +109,10 @@ function frame(){
   const edgeLimit=340;if(Math.abs(car.position.x)>edgeLimit){car.position.x=Math.sign(car.position.x)*edgeLimit;velocity=0}if(Math.abs(car.position.z)>edgeLimit){car.position.z=Math.sign(car.position.z)*edgeLimit;velocity=0}
   // Each wheel reads its own patch of ground, so suspension and impacts vary with the terrain.
   const wheelGrounds=wheelLayout.map(([lx,lz])=>terrainHeight(car.position.x+Math.cos(heading)*lx+Math.sin(heading)*lz,car.position.z-Math.sin(heading)*lx+Math.cos(heading)*lz));
-  const front=(wheelGrounds[1]+wheelGrounds[3])/2,rear=(wheelGrounds[0]+wheelGrounds[2])/2,leftSide=(wheelGrounds[0]+wheelGrounds[1])/2,rightSide=(wheelGrounds[2]+wheelGrounds[3])/2;
+  const front=(wheelGrounds[0]+wheelGrounds[2])/2,rear=(wheelGrounds[1]+wheelGrounds[3])/2,leftSide=(wheelGrounds[0]+wheelGrounds[1])/2,rightSide=(wheelGrounds[2]+wheelGrounds[3])/2;
   const pitchTarget=Math.atan2(front-rear,2.48),rollTarget=Math.atan2(rightSide-leftSide,2.14);
   const wheelRates=wheelGrounds.map((height,i)=>(height-previousWheels[i])/dt);previousWheels=wheelGrounds;
-  const frontRate=(wheelRates[1]+wheelRates[3])/2,rearRate=(wheelRates[0]+wheelRates[2])/2,leftRate=(wheelRates[0]+wheelRates[1])/2,rightRate=(wheelRates[2]+wheelRates[3])/2;
+  const frontRate=(wheelRates[0]+wheelRates[2])/2,rearRate=(wheelRates[1]+wheelRates[3])/2,leftRate=(wheelRates[0]+wheelRates[1])/2,rightRate=(wheelRates[2]+wheelRates[3])/2;
   pitchVelocity+=(pitchTarget*bumpScale-car.rotation.x)*22*dt-pitchVelocity*5.2*dt+Math.max(-.9,Math.min(.9,(frontRate-rearRate)*.012))*bumpScale*dt;
   rollVelocity+=(-rollTarget-car.rotation.z)*24*dt-rollVelocity*5.8*dt+Math.max(-1,Math.min(1,(rightRate-leftRate)*.014))*bumpScale*dt;
   yawVelocity+=Math.max(-.45,Math.min(.45,(wheelRates[1]+wheelRates[2]-wheelRates[0]-wheelRates[3])*.0025))*bumpScale*dt;
@@ -120,9 +120,9 @@ function frame(){
   car.rotation.z=Math.max(-.4,Math.min(.4,car.rotation.z+rollVelocity*dt));
   yawWobble=Math.max(-.16,Math.min(.16,yawWobble+yawVelocity*dt));yawVelocity*=Math.exp(-dt*4.2);car.rotation.y=heading+yawWobble;
   // Keep the tires and the lower chassis clear of the ground while tilted or landing.
-  const rotation=new THREE.Euler(car.rotation.x,car.rotation.y,car.rotation.z,'YXZ');let supportY=-Infinity;
-  for(const [lx,lz] of wheelLayout){const offset=new THREE.Vector3(lx,.4,lz).applyEuler(rotation),wx=car.position.x+offset.x,wz=car.position.z+offset.z;supportY=Math.max(supportY,terrainHeight(wx,wz)+.38-offset.y)}
-  for(const lx of [-1.02,1.02])for(const lz of [-2.02,2.02]){const offset=new THREE.Vector3(lx,.44,lz).applyEuler(rotation),wx=car.position.x+offset.x,wz=car.position.z+offset.z;supportY=Math.max(supportY,terrainHeight(wx,wz)+.02-offset.y)}
+  const rotation=new THREE.Euler(car.rotation.x,car.rotation.y,car.rotation.z,'YXZ');let supportY=0;
+  for(const [lx,lz] of wheelLayout){const offset=new THREE.Vector3(lx,.4,lz).applyEuler(rotation),wx=car.position.x+offset.x,wz=car.position.z+offset.z;supportY+=terrainHeight(wx,wz)+.38-offset.y}
+  supportY=Math.max(supportY*.25,terrainHeight(car.position.x,car.position.z)+.02);
   const riseRate=(supportY-lastSupport)/dt;lastSupport=supportY;
   if(grounded&&supportY>car.position.y){car.position.y=supportY;const launch=Math.max(0,Math.min(3.8+3*boostRatio,riseRate*.18*bumpScale));if(launch>.85){verticalVelocity=Math.max(verticalVelocity,launch);grounded=false}}
   if(grounded){const spring=(supportY-car.position.y)*58-verticalVelocity*12;verticalVelocity+=spring*dt;car.position.y+=verticalVelocity*dt;if(car.position.y<supportY){car.position.y=supportY;verticalVelocity=Math.max(0,verticalVelocity)}}
