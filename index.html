@@ -133,7 +133,7 @@ function frame(){
   const boost=keys.has('ShiftLeft')||keys.has('ShiftRight'),max=boost?30:15,accel=boost?28:19;
   if(forward)velocity=Math.min(max,velocity+accel*dt);else if(back)velocity=Math.max(-8,velocity-accel*dt);else velocity*=Math.pow(.975,dt*60);
   if(Math.abs(velocity)<.04)velocity=0;
-  const boostRatio=Math.max(0,Math.min(1,Math.abs(velocity)/15-1)),bumpScale=.55+.45*boostRatio;
+  const boostRatio=Math.max(0,Math.min(1,Math.abs(velocity)/15-1)),bumpScale=.9+.1*boostRatio;
   const steer=(left?1:0)-(right?1:0);heading+=steer*dt*(.82+Math.min(Math.abs(velocity)/15,1)*.75)*Math.sign(velocity||1);
   car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;
   const edgeLimit=340;if(Math.abs(car.position.x)>edgeLimit){car.position.x=Math.sign(car.position.x)*edgeLimit;velocity=0}if(Math.abs(car.position.z)>edgeLimit){car.position.z=Math.sign(car.position.z)*edgeLimit;velocity=0}
@@ -144,12 +144,12 @@ function frame(){
   const wheelRates=wheelGrounds.map((height,i)=>(height-previousWheels[i])/dt);previousWheels=wheelGrounds;
   const frontRate=(wheelRates[0]+wheelRates[2])/2,rearRate=(wheelRates[1]+wheelRates[3])/2,leftRate=(wheelRates[0]+wheelRates[1])/2,rightRate=(wheelRates[2]+wheelRates[3])/2;
   if(grounded){
-    pitchVelocity+=(pitchTarget*bumpScale-car.rotation.x)*30*dt-pitchVelocity*6.4*dt+Math.max(-1.15,Math.min(1.15,(frontRate-rearRate)*.014))*bumpScale*dt;
-    rollVelocity+=(rollTarget*bumpScale-car.rotation.z)*34*dt-rollVelocity*6.8*dt+Math.max(-1.2,Math.min(1.2,(rightRate-leftRate)*.016))*bumpScale*dt;
+    pitchVelocity+=(pitchTarget*bumpScale-car.rotation.x)*46*dt-pitchVelocity*11*dt+Math.max(-1.2,Math.min(1.2,(frontRate-rearRate)*.018))*bumpScale*dt;
+    rollVelocity+=(rollTarget*bumpScale-car.rotation.z)*48*dt-rollVelocity*11*dt+Math.max(-1.25,Math.min(1.25,(rightRate-leftRate)*.02))*bumpScale*dt;
   }else{
     // In the air, let the chassis carry its launch attitude instead of tracking the ground below.
-    pitchVelocity+=(-car.rotation.x*.45-pitchVelocity*1.25)*dt;
-    rollVelocity+=(-car.rotation.z*.45-rollVelocity*1.35)*dt;
+    pitchVelocity+=(-car.rotation.x*.4-pitchVelocity*1.8)*dt;
+    rollVelocity+=(-car.rotation.z*.4-rollVelocity*1.8)*dt;
   }
   yawVelocity+=Math.max(-.45,Math.min(.45,(wheelRates[1]+wheelRates[2]-wheelRates[0]-wheelRates[3])*.0025))*bumpScale*dt;
   car.rotation.x=Math.max(-.42,Math.min(.42,car.rotation.x+pitchVelocity*dt));
@@ -160,9 +160,9 @@ function frame(){
   for(const [lx,lz] of wheelLayout){const offset=new THREE.Vector3(lx,.42,lz).applyEuler(rotation),wx=car.position.x+offset.x,wz=car.position.z+offset.z;supportY+=terrainHeight(wx,wz)+.42-offset.y}
   supportY=Math.max(supportY*.25,terrainHeight(car.position.x,car.position.z)+.02);
   const riseRate=(supportY-lastSupport)/dt;lastSupport=supportY;
-  if(grounded&&supportY>car.position.y){car.position.y=supportY;const launch=Math.max(0,Math.min(2.8+1.8*boostRatio,riseRate*.13*bumpScale));if(launch>.95){verticalVelocity=Math.max(verticalVelocity,launch);grounded=false}}
+  if(grounded&&supportY>car.position.y){car.position.y=supportY;const launch=Math.max(0,Math.min(1.35+1.7*boostRatio,riseRate*.07*bumpScale));if(launch>1.35){verticalVelocity=Math.max(verticalVelocity,launch);grounded=false}}
   if(grounded){car.position.y=supportY;verticalVelocity=0}
-  else{verticalVelocity-=36*dt;car.position.y+=verticalVelocity*dt;if(car.position.y<=supportY){const impact=Math.abs(verticalVelocity),rattle=Math.min(2.5,impact*.2)*bumpScale;car.position.y=supportY;pitchVelocity+=Math.max(-1.2,Math.min(1.2,(front-rear)*.3+Math.sign(velocity||1)*rattle*.45));rollVelocity+=Math.max(-1.2,Math.min(1.2,(rightSide-leftSide)*.3+(wheelRates[0]-wheelRates[3])*.003+rattle*.4));yawVelocity+=Math.max(-.5,Math.min(.5,(wheelRates[1]+wheelRates[2]-wheelRates[0]-wheelRates[3])*.006+rattle*.12));if(verticalVelocity<0)verticalVelocity=Math.abs(verticalVelocity)*(.025+.015*boostRatio);if(verticalVelocity<.75){verticalVelocity=0;grounded=true}}}
+  else{verticalVelocity-=46*dt;car.position.y+=verticalVelocity*dt;if(car.position.y<=supportY){const impact=Math.abs(verticalVelocity),rattle=Math.min(2.5,impact*.2)*bumpScale;car.position.y=supportY;pitchVelocity+=Math.max(-1.2,Math.min(1.2,(front-rear)*.3+Math.sign(velocity||1)*rattle*.45));rollVelocity+=Math.max(-1.2,Math.min(1.2,(rightSide-leftSide)*.3+(wheelRates[0]-wheelRates[3])*.003+rattle*.4));yawVelocity+=Math.max(-.5,Math.min(.5,(wheelRates[1]+wheelRates[2]-wheelRates[0]-wheelRates[3])*.006+rattle*.12));if(verticalVelocity<0)verticalVelocity=Math.abs(verticalVelocity)*(.008+.006*boostRatio);if(verticalVelocity<.4){verticalVelocity=0;grounded=true}}}
   const kmh=Math.round(Math.abs(velocity)*3.6);speedEl.textContent=kmh;
   for(const wheel of wheelMeshes)wheel.rotation.x-=velocity*dt/.42;
   sun.position.set(car.position.x-35,car.position.y+55,car.position.z+22);sun.target.position.set(car.position.x,car.position.y,car.position.z);
