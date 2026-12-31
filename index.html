@@ -89,13 +89,36 @@ for(const side of cliffSides){
 }
 const ravineFloor=new THREE.Mesh(new THREE.PlaneGeometry(820,820),mat('#59645e'));
 ravineFloor.rotation.x=-Math.PI/2;ravineFloor.position.y=-67;ravineFloor.receiveShadow=true;scene.add(ravineFloor);
-// Geometric little car
-const car=new THREE.Group();scene.add(car);const shell=mat('#d56c45'),roof=mat('#e18a58'),glass=new THREE.MeshStandardMaterial({color:'#90b4b0',roughness:.25,metalness:.12}),dark=mat('#273638'),rubber=mat('#252c2d');
+// Low-poly compact car with a shaped body, cabin, glass, trim and lights.
+const car=new THREE.Group();scene.add(car);const shell=mat('#c85d3d'),roof=mat('#d8784d'),glass=new THREE.MeshStandardMaterial({color:'#54817f',roughness:.22,metalness:.12}),dark=mat('#273638'),rubber=mat('#252c2d'),chrome=mat('#aeb9b2',.42),lampMat=new THREE.MeshStandardMaterial({color:'#fff0be',emissive:'#6a4c20',emissiveIntensity:.28,roughness:.35}),tailMat=new THREE.MeshStandardMaterial({color:'#a83227',emissive:'#50110c',emissiveIntensity:.25});
 function box(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-box(car,2.05,.58,4.05,shell,0,.73,0);box(car,1.62,.68,1.95,roof,0,1.28,-.18);box(car,1.4,.49,1.28,glass,0,1.35,-.4);box(car,1.36,.36,.06,glass,0,1.34,.79);
-box(car,1.89,.13,.48,dark,0,.55,1.54);box(car,1.89,.12,.42,dark,0,.55,-1.58);
-const wheelMeshes=[];for(const x of [-1.07,1.07])for(const z of [-1.24,1.24]){const axle=new THREE.Group();axle.position.set(x,.4,z);car.add(axle);const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.25,10),rubber);w.rotation.z=Math.PI/2;w.castShadow=true;axle.add(w);wheelMeshes.push(axle);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.265,8),mat('#b9b7a8'));hub.rotation.z=Math.PI/2;axle.add(hub)}
-for(const x of [-.72,.72]){const lamp=mat('#ffe9ae');box(car,.38,.19,.08,lamp,x,.77,-2.03);const tail=mat('#9b3931');box(car,.35,.17,.07,tail,x,.78,2.04)}
+function panel(parent,points,material){const g=new THREE.BufferGeometry(),v=[];for(const p of points)v.push(p[0],p[1],p[2]);g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);mesh.material.side=THREE.DoubleSide;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+box(car,2.05,.58,4.05,shell,0,.73,0);
+// Broad sloping hood and trunk planes add the familiar compact-car silhouette.
+panel(car,[[-.98,1.025,-1.92],[.98,1.025,-1.92],[.82,1.055,-1.05],[-.82,1.055,-1.05]],roof);
+panel(car,[[-.82,1.055,1.05],[.82,1.055,1.05],[.98,.99,1.9],[-.98,.99,1.9]],shell);
+// The cabin is a tapered shell with individual windshield and side windows.
+panel(car,[[-.8,1.02,-1.12],[-.8,1.02,1.04],[-.61,1.67,.58],[-.61,1.67,-.68]],shell);
+panel(car,[[.8,1.02,1.04],[.8,1.02,-1.12],[.61,1.67,-.68],[.61,1.67,.58]],shell);
+panel(car,[[-.8,1.02,-1.12],[.8,1.02,-1.12],[.61,1.67,-.68],[-.61,1.67,-.68]],shell);
+panel(car,[[.8,1.02,1.04],[-.8,1.02,1.04],[-.61,1.67,.58],[.61,1.67,.58]],shell);
+box(car,1.22,.13,1.4,roof,0,1.69,-.05);
+panel(car,[[-.68,1.12,-1.17],[.68,1.12,-1.17],[.53,1.57,-.72],[-.53,1.57,-.72]],glass);
+panel(car,[[-.53,1.57,.62],[.53,1.57,.62],[.68,1.12,1.1],[-.68,1.12,1.1]],glass);
+for(const side of [-1,1]){
+  panel(car,[[side*.815,1.1,-.98],[side*.815,1.1,-.12],[side*.635,1.57,-.12],[side*.635,1.57,-.66]],glass);
+  panel(car,[[side*.815,1.1,.12],[side*.815,1.1,.9],[side*.635,1.57,.5],[side*.635,1.57,-.02]],glass);
+  // Door seam, handle, mirror stalk and mirror housing.
+  const seam=mat('#743f32');box(car,.025,.43,.025,seam,side*1.014,.76,-.02);box(car,.035,.045,.22,chrome,side*1.025,.98,.45);
+  box(car,.08,.07,.12,dark,side*.91,1.2,-.84);box(car,.19,.13,.22,shell,side*.98,1.25,-.84);
+  // Faceted wheel arch trim hugs the tire without changing the suspension layout.
+  for(const z of [-1.24,1.24]){const arch=new THREE.Mesh(new THREE.TorusGeometry(.47,.055,6,12,Math.PI),dark);arch.rotation.set(Math.PI/2,0,side<0?Math.PI:0);arch.position.set(side*1.015,.4,z);car.add(arch)}
+}
+// Front and rear bumpers, grille, indicators and distinct lamps.
+box(car,1.94,.14,.22,dark,0,.52,-2.02);box(car,1.94,.13,.22,dark,0,.52,2.02);
+box(car,.78,.25,.045,dark,0,.77,-2.055);for(let i=-2;i<=2;i++)box(car,.035,.19,.025,chrome,i*.14,.77,-2.085);
+for(const x of [-.72,.72]){box(car,.38,.2,.07,lampMat,x,.85,-2.03);box(car,.13,.16,.06,new THREE.MeshStandardMaterial({color:'#e89c52'}),x*1.42,.83,-2.02);box(car,.35,.17,.07,tailMat,x,.82,2.04);box(car,.11,.15,.055,new THREE.MeshStandardMaterial({color:'#f0b65a'}),x*1.42,.82,2.04)}
+const wheelMeshes=[];for(const x of [-1.07,1.07])for(const z of [-1.24,1.24]){const axle=new THREE.Group();axle.position.set(x,.4,z);car.add(axle);const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.25,12),rubber);w.rotation.z=Math.PI/2;w.castShadow=true;axle.add(w);wheelMeshes.push(axle);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.27,10),chrome);hub.rotation.z=Math.PI/2;axle.add(hub);const center=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.285,8),dark);center.rotation.z=Math.PI/2;axle.add(center);for(let spoke=0;spoke<5;spoke++){const angle=spoke*Math.PI*2/5,bar=box(axle,.035,.2,.035,chrome,0,Math.sin(angle)*.13,Math.cos(angle)*.13);bar.rotation.x=angle}}
 car.position.set(0,terrainHeight(0,0)-.02,0);car.rotation.order='YXZ';
 const keys=new Set();addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys.add(e.code)});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 let velocity=0,verticalVelocity=0,heading=0,grounded=true,lastSupport=terrainHeight(0,0)-.02,pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0;
