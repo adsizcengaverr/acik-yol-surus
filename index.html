@@ -111,8 +111,6 @@ for(const side of [-1,1]){
   // Door seam, handle, mirror stalk and mirror housing.
   const seam=mat('#743f32');box(car,.025,.43,.025,seam,side*1.014,.76,-.02);box(car,.035,.045,.22,chrome,side*1.025,.98,.45);
   box(car,.08,.07,.12,dark,side*.91,1.2,-.84);box(car,.19,.13,.22,shell,side*.98,1.25,-.84);
-  // Faceted wheel arch trim hugs the tire without changing the suspension layout.
-  for(const z of [-1.24,1.24]){const arch=new THREE.Mesh(new THREE.TorusGeometry(.47,.055,6,12,Math.PI),dark);arch.rotation.set(Math.PI/2,0,side<0?Math.PI:0);arch.position.set(side*1.015,.4,z);car.add(arch)}
 }
 // Front and rear bumpers, grille, indicators and distinct lamps.
 box(car,1.94,.14,.22,dark,0,.52,-2.02);box(car,1.94,.13,.22,dark,0,.52,2.02);
