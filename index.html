@@ -24,7 +24,7 @@ function terrainZones(x,z){
 function terrainHeight(x,z){
   const zones=terrainZones(x,z);
   const rough=zones.rough*(2.15*Math.sin(x*.075+z*.035)+1.65*Math.sin(z*.105-x*.058)+.85*Math.cos(x*.17+z*.13));
-  let hills=0;for(const [cx,cz,rx,rz] of hillCenters){const d=((x-cx)/rx)**2+((z-cz)/rz)**2;hills+=8.5*Math.exp(-d*1.65)-1.2*Math.exp(-((Math.sqrt(d)-1.35)/.34)**2)}
+  let hills=0;for(const [cx,cz,rx,rz] of hillCenters){const d=((x-cx)/rx)**2+((z-cz)/rz)**2;hills+=8.5*Math.exp(-d*1.65)-1.2*Math.exp(-(((Math.sqrt(d)-1.35)/.34)**2))}
   return rough+zones.hill*hills;
 }
 const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainIndices=[],terrainSteps=140;
