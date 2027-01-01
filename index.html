@@ -112,7 +112,7 @@ const oases=[
   {x:128,z:116,waterR:20,shoreR:36,waterY:-1.15}
 ];
 // Desert architecture & camp sites spread widely across empty expanses far from the 2 oases!
-const campSite={x:-195,z:195,r:36};
+const campSite={x:-195,z:195,r:48};
 const soloHuts=[
   {x:215,z:-205,rot:-.75},
   {x:-245,z:35,rot:1.45},
@@ -124,8 +124,8 @@ const soloTents=[
 ];
 const settlementPads=[
   {x:campSite.x,z:campSite.z,r:campSite.r},
-  ...soloHuts.map(h=>({x:h.x,z:h.z,r:14})),
-  ...soloTents.map(t=>({x:t.x,z:t.z,r:13}))
+  ...soloHuts.map(h=>({x:h.x,z:h.z,r:20})),
+  ...soloTents.map(t=>({x:t.x,z:t.z,r:18}))
 ];
 function oasisInfo(x,z){
   let minDist=9999,hit=null;
@@ -1175,19 +1175,19 @@ function createExtinguishedCampfire(x,z,scale=1.45){
   scene.add(g);
 }
 
-// 3 standalone Middle Eastern sandstone desert huts (large, spread far across empty desert regions)
-for(let i=0;i<soloHuts.length;i++)createDesertHut(soloHuts[i].x,soloHuts[i].z,soloHuts[i].rot,i!==1,1.62);
+// 3 standalone Middle Eastern sandstone desert huts (140% scale, spread far across empty desert regions)
+for(let i=0;i<soloHuts.length;i++)createDesertHut(soloHuts[i].x,soloHuts[i].z,soloHuts[i].rot,i!==1,2.27);
 // 2 standalone desert-themed tent sites
-for(let i=0;i<soloTents.length;i++)createDesertTent(soloTents[i].x,soloTents[i].z,soloTents[i].rot,i,1.62);
+for(let i=0;i<soloTents.length;i++)createDesertTent(soloTents[i].x,soloTents[i].z,soloTents[i].rot,i,2.27);
 // 1 Desert Encampment: 2 Sandstone Huts + 3 Desert Tents + 1 Extinguished Campfire in center!
 {
   const cx=campSite.x,cz=campSite.z;
-  createExtinguishedCampfire(cx,cz,1.45);
-  createDesertHut(cx-16.5,cz-11.0,Math.atan2(16.5,11.0),true,1.62);
-  createDesertHut(cx+16.5,cz-11.5,Math.atan2(-16.5,11.5),false,1.62);
-  createDesertTent(cx-17.0,cz+12.0,Math.atan2(17.0,-12.0),0,1.58);
-  createDesertTent(cx+0.8,cz+19.0,Math.atan2(-0.8,-19.0),1,1.65);
-  createDesertTent(cx+17.5,cz+11.2,Math.atan2(-17.5,-11.2),2,1.55);
+  createExtinguishedCampfire(cx,cz,2.03);
+  createDesertHut(cx-23.0,cz-15.5,Math.atan2(23.0,15.5),true,2.27);
+  createDesertHut(cx+23.0,cz-16.0,Math.atan2(-23.0,16.0),false,2.27);
+  createDesertTent(cx-23.5,cz+16.8,Math.atan2(23.5,-16.8),0,2.22);
+  createDesertTent(cx+1.0,cz+26.5,Math.atan2(-1.0,-26.5),1,2.30);
+  createDesertTent(cx+24.0,cz+15.8,Math.atan2(-24.0,-15.8),2,2.18);
 }
 
 // ---------------------------------------------------------------------------
@@ -1595,7 +1595,7 @@ function frame(){
   // -------------------------------------------------------------------------
   for(let bi=0;bi<structures.length;bi++){
     const b=structures[bi];
-    if(Math.abs(car.position.x-b.x)>14||Math.abs(car.position.z-b.z)>14)continue;
+    if(Math.abs(car.position.x-b.x)>20||Math.abs(car.position.z-b.z)>20)continue;
     if(car.position.y>b.topY+.4)continue;
     for(let ci=0;ci<2;ci++){
       const col=colliders[ci];
