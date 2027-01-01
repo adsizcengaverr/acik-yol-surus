@@ -1015,20 +1015,30 @@ function createDesertHut(x,z,rotY=0,withDome=true,scale=1.62){
     awning.position.set(0,roofY+1.35,-.6);awning.rotation.x=.12;awning.castShadow=true;g.add(awning);
   }
 
-  // 6. Recessed Middle Eastern arched doorway + carved cedar double door + stone step
-  const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(1.68,2.28,.24),sandstoneTrimMat);
-  doorFrame.position.set(.45,1.28,D*.5+.04);doorFrame.castShadow=true;g.add(doorFrame);
-  const doorArch=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.26,20,1,false,0,Math.PI),sandstoneTrimMat);
-  doorArch.rotation.z=Math.PI/2;doorArch.rotation.y=Math.PI/2;doorArch.position.set(.45,2.22,D*.5+.04);g.add(doorArch);
-  const doorLeaf=new THREE.Mesh(new THREE.BoxGeometry(1.24,1.98,.14),darkWoodMat);
-  doorLeaf.position.set(.45,1.16,D*.5+.10);doorLeaf.castShadow=true;g.add(doorLeaf);
-  const doorTopArch=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.14,18,1,false,0,Math.PI),darkWoodMat);
-  doorTopArch.rotation.z=Math.PI/2;doorTopArch.rotation.y=Math.PI/2;doorTopArch.position.set(.45,2.14,D*.5+.10);g.add(doorTopArch);
+  // 6. Clean Recessed Middle Eastern Arched Doorway (ExtrudeGeometry portal + recessed arched cedar door — zero overlap/z-fighting!)
+  const portalShape=new THREE.Shape();
+  portalShape.moveTo(-.84,0);portalShape.lineTo(.84,0);portalShape.lineTo(.84,2.42);portalShape.lineTo(-.84,2.42);portalShape.closePath();
+  const hole=new THREE.Path();
+  hole.moveTo(-.58,0);hole.lineTo(-.58,1.52);hole.absarc(0,1.52,.58,Math.PI,0,true);hole.lineTo(.58,0);hole.closePath();
+  portalShape.holes.push(hole);
+  const portalGeo=new THREE.ExtrudeGeometry(portalShape,{depth:.22,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2,curveSegments:20});
+  const portal=new THREE.Mesh(portalGeo,sandstoneTrimMat);
+  portal.position.set(.45,.16,D*.5-.02);portal.castShadow=true;portal.receiveShadow=true;g.add(portal);
+
+  const doorShape=new THREE.Shape();
+  doorShape.moveTo(-.57,0);doorShape.lineTo(-.57,1.52);doorShape.absarc(0,1.52,.57,Math.PI,0,true);doorShape.lineTo(.57,0);doorShape.closePath();
+  const doorGeo=new THREE.ExtrudeGeometry(doorShape,{depth:.08,bevelEnabled:false,curveSegments:20});
+  const doorMesh=new THREE.Mesh(doorGeo,darkWoodMat);
+  doorMesh.position.set(.45,.16,D*.5+.02);doorMesh.castShadow=true;g.add(doorMesh);
+
+  // Center vertical door seam & iron pull rings
+  const seam=new THREE.Mesh(new THREE.BoxGeometry(.025,2.04,.02),ironMat);
+  seam.position.set(.45,1.18,D*.5+.11);g.add(seam);
   for(const sx of [-.18,.18]){
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.055,.014,8,14),ironMat);
-    ring.position.set(.45+sx,1.15,D*.5+.19);g.add(ring);
+    ring.position.set(.45+sx,1.08,D*.5+.13);g.add(ring);
   }
-  const step=new THREE.Mesh(new THREE.BoxGeometry(1.9,.22,.65),sandstoneTrimMat);
+  const step=new THREE.Mesh(new THREE.BoxGeometry(1.88,.22,.62),sandstoneTrimMat);
   step.position.set(.45,.11,D*.5+.36);step.receiveShadow=true;step.castShadow=true;g.add(step);
 
   // 7. Recessed Mashrabiya Wooden Lattice Windows
