@@ -267,16 +267,13 @@ for(const [cx,cz,rx,rz] of hillCenters)for(const scale of [.68,.98]){
   scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),96,.13,5,false),contourMat));
 }
 const roughStoneMats=[mat('#8d8875'),mat('#77796b'),mat('#a39a7c')];
+const stones=[];
 for(let i=0,placed=0;i<500&&placed<220;i++){
   const x=(Math.random()-.5)*620,z=(Math.random()-.5)*620;if(terrainZones(x,z).rough<.72)continue;placed++;
-  const s=.45+Math.random()*.9,stone=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),roughStoneMats[i%roughStoneMats.length]);
-  stone.position.set(x,terrainHeight(x,z)+s*.42,z);stone.scale.y=.5+Math.random()*.65;stone.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.4);stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
-}
-const rimMat=mat('#9a906d');
-for(const side of [{axis:'z',sign:-1},{axis:'z',sign:1},{axis:'x',sign:-1},{axis:'x',sign:1}]){
-  const across=side.axis==='z';
-  const rim=new THREE.Mesh(new THREE.PlaneGeometry(across?700:28,across?28:700),rimMat);
-  rim.rotation.x=-Math.PI/2;rim.position.set(across?0:side.sign*336,.018,across?side.sign*336:0);scene.add(rim);
+  const s=.45+Math.random()*.9,sy=.5+Math.random()*.65,groundY=terrainHeight(x,z);
+  const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),roughStoneMats[i%roughStoneMats.length]);
+  stone.position.set(x,groundY+s*.42,z);stone.scale.y=sy;stone.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.4);stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
+  stones.push({x,z,topY:groundY+s*(.42+sy*.95),r:s*.92});
 }
 const cliffMaterials=[mat('#756f5b'),mat('#847d65'),mat('#666653'),mat('#94866b'),mat('#5d6157')];
 for(const side of [{axis:'z',sign:-1},{axis:'z',sign:1},{axis:'x',sign:-1},{axis:'x',sign:1}]){
@@ -509,6 +506,60 @@ function frame(){
   heading+=yawRate*dt;
   car.position.x-=Math.sin(heading)*velocity*dt;
   car.position.z-=Math.cos(heading)*velocity*dt;
+
+  // Solid rock collision (dual front/rear car colliders for realistic impact, bounce & deflection)
+  const fSin=Math.sin(heading),fCos=Math.cos(heading);
+  const colliders=[
+    {cx:car.position.x-fSin*1.15,cz:car.position.z-fCos*1.15,cr:1.06,sign:1},
+    {cx:car.position.x+fSin*1.15,cz:car.position.z+fCos*1.15,cr:1.06,sign:-1}
+  ];
+  for(let si=0;si<stones.length;si++){
+    const st=stones[si];
+    if(Math.abs(car.position.x-st.x)>4.2||Math.abs(car.position.z-st.z)>4.2)continue;
+    if(car.position.y>st.topY+.25)continue;
+    for(let ci=0;ci<2;ci++){
+      const col=colliders[ci];
+      const dx=col.cx-st.x,dz=col.cz-st.z;
+      const minD=col.cr+st.r;
+      const d2=dx*dx+dz*dz;
+      if(d2<minD*minD){
+        const d=Math.sqrt(d2)||.001,nx=dx/d,nz=dz/d,pen=minD-d;
+        // Push car cleanly outside the rock
+        car.position.x+=nx*pen;car.position.z+=nz*pen;
+        colliders[0].cx+=nx*pen;colliders[0].cz+=nz*pen;
+        colliders[1].cx+=nx*pen;colliders[1].cz+=nz*pen;
+        const vx=-fSin*velocity,vz=-fCos*velocity;
+        const vn=vx*nx+vz*nz;
+        if(vn<0){
+          const hitSpd=-vn;
+          // Forward alignment determines head-on stop/bounce vs glancing slide
+          const fwdDot=Math.abs(-fSin*nx-fCos*nz);
+          if(fwdDot>.55){
+            velocity*=-.24;
+            overdriveTime=0;
+          }else{
+            velocity*=(1-Math.min(.55,fwdDot*.7));
+            if(hitSpd>6)overdriveTime=0;
+          }
+          // Chassis jolt, glancing yaw kick, camera shake & impact dust/sand burst
+          const sideDot=fCos*nx-fSin*nz;
+          yawVelocity+=Math.max(-2.2,Math.min(2.2,sideDot*col.sign*hitSpd*.08));
+          pitchVelocity+=Math.max(-1.6,Math.min(1.6,-col.sign*hitSpd*.06));
+          rollVelocity+=Math.max(-1.6,Math.min(1.6,-sideDot*hitSpd*.07));
+          if(hitSpd>2.5){
+            camShake=Math.min(.5,Math.max(camShake,hitSpd*.028));
+            const hitX=st.x+nx*st.r,hitZ=st.z+nz*st.r,hitY=terrainHeight(hitX,hitZ)+.35;
+            const nP=Math.min(18,Math.floor(4+hitSpd*.7));
+            for(let k=0;k<nP;k++){
+              spawnSandGrain(hitX,hitY,hitZ,nx*(1.5+Math.random()*hitSpd*.35)+(Math.random()-.5)*4,1.6+Math.random()*hitSpd*.25,nz*(1.5+Math.random()*hitSpd*.35)+(Math.random()-.5)*4,.4+Math.random()*.45);
+            }
+            spawnDust(hitX,hitY+.15,hitZ,nx*1.8+(Math.random()-.5)*1.5,1.0+Math.random()*1.2,nz*1.8+(Math.random()-.5)*1.5,.75+Math.random()*.5);
+          }
+        }
+      }
+    }
+  }
+
   const edgeLimit=340;
   if(Math.abs(car.position.x)>edgeLimit){car.position.x=Math.sign(car.position.x)*edgeLimit;velocity=0;overdriveTime=0}
   if(Math.abs(car.position.z)>edgeLimit){car.position.z=Math.sign(car.position.z)*edgeLimit;velocity=0;overdriveTime=0}
