@@ -535,17 +535,17 @@ function frame(){
           // Forward alignment determines head-on stop/bounce vs glancing slide
           const fwdDot=Math.abs(-fSin*nx-fCos*nz);
           if(fwdDot>.55){
-            velocity*=-.24;
+            velocity*=-.12;
             overdriveTime=0;
           }else{
-            velocity*=(1-Math.min(.55,fwdDot*.7));
+            velocity*=(1-Math.min(.5,fwdDot*.65));
             if(hitSpd>6)overdriveTime=0;
           }
-          // Chassis jolt, glancing yaw kick, camera shake & impact dust/sand burst
+          // Brief chassis jolt & camera shake (without permanently offsetting car heading)
           const sideDot=fCos*nx-fSin*nz;
-          yawVelocity+=Math.max(-2.2,Math.min(2.2,sideDot*col.sign*hitSpd*.08));
-          pitchVelocity+=Math.max(-1.6,Math.min(1.6,-col.sign*hitSpd*.06));
-          rollVelocity+=Math.max(-1.6,Math.min(1.6,-sideDot*hitSpd*.07));
+          yawVelocity+=Math.max(-.7,Math.min(.7,sideDot*col.sign*hitSpd*.025));
+          pitchVelocity+=Math.max(-1.2,Math.min(1.2,-col.sign*hitSpd*.05));
+          rollVelocity+=Math.max(-1.2,Math.min(1.2,-sideDot*hitSpd*.05));
           if(hitSpd>2.5){
             camShake=Math.min(.5,Math.max(camShake,hitSpd*.028));
             const hitX=st.x+nx*st.r,hitZ=st.z+nz*st.r,hitY=terrainHeight(hitX,hitZ)+.35;
@@ -583,9 +583,12 @@ function frame(){
     rollVelocity+=(-car.rotation.z*.4-rollVelocity*1.8)*dt;
   }
   yawVelocity+=Math.max(-.45,Math.min(.45,(wheelRates[1]+wheelRates[2]-wheelRates[0]-wheelRates[3])*.0025))*bumpScale*dt;
+  yawVelocity+=(-yawWobble*26-yawVelocity*7.5)*dt;
   car.rotation.x=Math.max(-.42,Math.min(.42,car.rotation.x+pitchVelocity*dt));
   car.rotation.z=Math.max(-.4,Math.min(.4,car.rotation.z+rollVelocity*dt));
-  yawWobble=Math.max(-.16,Math.min(.16,yawWobble+yawVelocity*dt));yawVelocity*=Math.exp(-dt*4.2);car.rotation.y=heading+yawWobble;
+  yawWobble=Math.max(-.09,Math.min(.09,yawWobble+yawVelocity*dt));
+  if(Math.abs(yawWobble)<.0005&&Math.abs(yawVelocity)<.005){yawWobble=0;yawVelocity=0;}
+  car.rotation.y=heading+yawWobble;
 
   const rotation=new THREE.Euler(car.rotation.x,car.rotation.y,car.rotation.z,'YXZ');let supportY=0;
   for(const [lx,lz] of wheelLayout){const offset=new THREE.Vector3(lx,wheelRadius,lz).applyEuler(rotation),wx=car.position.x+offset.x,wz=car.position.z+offset.z;supportY+=terrainHeight(wx,wz)+wheelRadius-offset.y}
