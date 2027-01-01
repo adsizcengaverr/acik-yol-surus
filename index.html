@@ -1864,23 +1864,21 @@ for(const btn of document.querySelectorAll('.tbtn')){
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 }
 
-// Mouse & Touch Car-Centered Orbit Camera:
-// Orbits around the car: Left/Right clamped to ±55°, Up clamped to 0°..+55° (never down, never behind!)
+// Mouse & Touch Car-Centered Horizontal Orbit Camera (±55° left/right only; ESC unlocks cursor)
 const MAX_LOOK=55*Math.PI/180;
-let lookYaw=0,lookPitch=0,smoothLookYaw=0,smoothLookPitch=0,isDraggingCam=false,lastPtrX=0,lastPtrY=0;
-function applyLookDelta(dx,dy,sens=.0032){
+let lookYaw=0,smoothLookYaw=0,isDraggingCam=false,lastPtrX=0;
+function applyLookDelta(dx,sens=.0032){
   lookYaw=Math.max(-MAX_LOOK,Math.min(MAX_LOOK,lookYaw+dx*sens));
-  lookPitch=Math.max(0,Math.min(MAX_LOOK,lookPitch-dy*sens));
 }
 renderer.domElement.addEventListener('pointerdown',e=>{
   if(!gameStarted)return;
   if(e.pointerType==='mouse'&&e.button===0){
-    isDraggingCam=true;lastPtrX=e.clientX;lastPtrY=e.clientY;
+    isDraggingCam=true;lastPtrX=e.clientX;
     if(document.pointerLockElement!==renderer.domElement&&renderer.domElement.requestPointerLock){
       try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}
     }
   }else if(e.pointerType==='touch'){
-    isDraggingCam=true;lastPtrX=e.clientX;lastPtrY=e.clientY;
+    isDraggingCam=true;lastPtrX=e.clientX;
   }
 });
 addEventListener('pointerup',()=>{isDraggingCam=false;});
@@ -1888,17 +1886,17 @@ addEventListener('pointercancel',()=>{isDraggingCam=false;});
 addEventListener('mousemove',e=>{
   if(!gameStarted)return;
   if(document.pointerLockElement===renderer.domElement){
-    applyLookDelta(e.movementX,e.movementY,.0026);
+    applyLookDelta(e.movementX,.0026);
   }
 });
 addEventListener('pointermove',e=>{
   if(!gameStarted||!isDraggingCam||document.pointerLockElement===renderer.domElement)return;
-  const dx=e.clientX-lastPtrX,dy=e.clientY-lastPtrY;
-  lastPtrX=e.clientX;lastPtrY=e.clientY;
-  applyLookDelta(dx,dy,e.pointerType==='touch'?.0055:.0038);
+  const dx=e.clientX-lastPtrX;
+  lastPtrX=e.clientX;
+  applyLookDelta(dx,e.pointerType==='touch'?.0055:.0038);
 });
 // Right-click or pressing C recenters camera quickly; ESC always unlocks pointer & restores cursor
-renderer.domElement.addEventListener('contextmenu',e=>{if(gameStarted){e.preventDefault();lookYaw=0;lookPitch=0;}});
+renderer.domElement.addEventListener('contextmenu',e=>{if(gameStarted){e.preventDefault();lookYaw=0;}});
 addEventListener('keydown',e=>{
   if(e.code==='Escape'){
     isDraggingCam=false;
@@ -1906,7 +1904,7 @@ addEventListener('keydown',e=>{
     document.body.style.cursor='default';
     renderer.domElement.style.cursor='default';
   }else if(gameStarted&&e.code==='KeyC'){
-    lookYaw=0;lookPitch=0;
+    lookYaw=0;
   }
 });
 document.addEventListener('pointerlockchange',()=>{
@@ -2626,45 +2624,20 @@ function frame(){
   const speedJitter=windSmooth>1?(windSmooth-1)*.008:0;
   const camDist=9.8+boostBlend*.85+windSmooth*.14;
   const camHeight=4.35+boostBlend*.2;
-  // Car-centered spherical orbit: left/right (±55°), looking UP swings camera DOWN around the car while tilting upward (+55° max)!
-  const lookSmooth=1-Math.exp(-dt*18);
-  smoothLookYaw+=(lookYaw-smoothLookYaw)*lookSmooth;
-  smoothLookPitch+=(lookPitch-smoothLookPitch)*lookSmooth;
-
-  const pivotY=car.position.y+1.85;
-  const baseDy=camHeight-1.85;
-  const orbitR=Math.hypot(camDist,baseDy);
-  const baseElev=Math.atan2(baseDy,camDist);
+  // Car-centered horizontal orbit (±55° left/right only; vertical locked to clean driving view)
+  smoothLookYaw+=(lookYaw-smoothLookYaw)*(1-Math.exp(-dt*18));
   const orbitYaw=heading-smoothLookYaw;
-
-  // As lookPitch increases (0°..+55°), orbit camera DOWNWARD around the car (low dramatic angle) while looking UP!
-  const desiredElev=baseElev-smoothLookPitch;
-  const minOrbitElev=-.14;
-  const actualElev=Math.max(minOrbitElev,desiredElev);
-  const extraUpPitch=Math.max(0,actualElev-desiredElev);
-  const horizR=Math.cos(actualElev)*orbitR;
   desired.set(
-    car.position.x+Math.sin(orbitYaw)*horizR,
-    pivotY+Math.sin(actualElev)*orbitR,
-    car.position.z+Math.cos(orbitYaw)*horizR
+    car.position.x+Math.sin(orbitYaw)*camDist,
+    car.position.y+camHeight,
+    car.position.z+Math.cos(orbitYaw)*camDist
   );
   camera.position.lerp(desired,1-Math.exp(-dt*12));
-  const minCamY=terrainHeight(camera.position.x,camera.position.z)+.85;
+  const minCamY=terrainHeight(camera.position.x,camera.position.z)+1.25;
   if(camera.position.y<minCamY)camera.position.y=minCamY;
   const totalShake=camShake+speedJitter;
   if(totalShake>.003){camera.position.x+=(Math.random()-.5)*totalShake;camera.position.y+=(Math.random()-.5)*totalShake;}
-
-  const dxC=car.position.x-camera.position.x,dzC=car.position.z-camera.position.z;
-  const hDist=Math.hypot(dxC,dzC)||.001;
-  const toCarPitch=Math.atan2(pivotY-camera.position.y,hDist);
-  const viewPitch=toCarPitch+extraUpPitch;
-  const cosP=Math.cos(viewPitch),sinP=Math.sin(viewPitch);
-  const lookR=24;
-  target.set(
-    camera.position.x+(dxC/hDist)*cosP*lookR,
-    camera.position.y+sinP*lookR,
-    camera.position.z+(dzC/hDist)*cosP*lookR
-  );
+  target.set(car.position.x,car.position.y+1.85,car.position.z);
   camera.lookAt(target);
   renderer.render(scene,camera);
 }
