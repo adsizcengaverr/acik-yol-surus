@@ -22,7 +22,7 @@
 .join-btn:hover{filter:brightness(1.06)}
 .join-btn:active{transform:scale(.98)}
 </style>
-</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div id="brandEyebrow" class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><div class="crosshair"></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri &nbsp; <b>SHIFT</b> hızlan<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>FARE</b> etrafa bak</div></div></div><div class="vignette"></div>
+</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div id="brandEyebrow" class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><div class="crosshair"></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri &nbsp; <b>SHIFT</b> hızlan<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SOL TIK</b> bazuka</div></div></div><div class="vignette"></div>
 <div id="joinOverlay">
   <div class="join-card">
     <div class="eyebrow">AÇIK YOL · ÇOK OYUNCULU</div>
@@ -1224,7 +1224,7 @@ function createExtinguishedCampfire(x,z,scale=1.45){
   }
   scene.add(g);
   // Register the extinguished campfire as a small rock so it follows exact small-rock bounce/launch rules!
-  stones.push({x,z,topY:y+.55*scale,r:1.25*scale,isBig:false});
+  stones.push({x,z,topY:y+.55*scale,r:1.25*scale,isBig:false,isCampfire:true});
 }
 
 // 3 standalone Middle Eastern sandstone desert huts (140% scale, spread far across empty desert regions)
@@ -1499,6 +1499,180 @@ function spawnDust(x,y,z,vx,vy,vz,life){
   dustLife[i]=life;dustMax[i]=life;
 }
 
+// ---------------------------------------------------------------------------
+// Color-Matched Impact Debris Bursts & Click-to-Aim Bazooka Rocket System
+// ---------------------------------------------------------------------------
+const IMPACT_P=480;
+const impPos=new Float32Array(IMPACT_P*3),impVel=new Float32Array(IMPACT_P*3),impCol=new Float32Array(IMPACT_P*3),impLife=new Float32Array(IMPACT_P);
+for(let i=0;i<IMPACT_P;i++)impPos[i*3+1]=-999;
+const impGeo=new THREE.BufferGeometry();
+impGeo.setAttribute('position',new THREE.BufferAttribute(impPos,3));
+impGeo.setAttribute('color',new THREE.BufferAttribute(impCol,3));
+const impMat=new THREE.PointsMaterial({size:.30,map:new THREE.CanvasTexture(gSprCanvas),vertexColors:true,transparent:true,opacity:.98,alphaTest:.25,depthWrite:false,sizeAttenuation:true});
+const impPoints=new THREE.Points(impGeo,impMat);impPoints.frustumCulled=false;scene.add(impPoints);
+let impCursor=0;
+
+const IMPACT_PALETTES={
+  rock:[new THREE.Color('#8d8875'),new THREE.Color('#77796b'),new THREE.Color('#a39a7c'),new THREE.Color('#5a584f')],
+  campfire:[new THREE.Color('#1d1b1a'),new THREE.Color('#47433e'),new THREE.Color('#918c84'),new THREE.Color('#6b665d')],
+  tree:[new THREE.Color('#7c5c3c'),new THREE.Color('#5e4934'),new THREE.Color('#4d7238'),new THREE.Color('#6d7c46')],
+  hut:[new THREE.Color('#d9c194'),new THREE.Color('#c9ac7c'),new THREE.Color('#b58f5a'),new THREE.Color('#e8d6b2')],
+  tent:[new THREE.Color('#cdb58c'),new THREE.Color('#9e5234'),new THREE.Color('#594230'),new THREE.Color('#dec9a2')],
+  mountain:[new THREE.Color('#aba398'),new THREE.Color('#8a8175'),new THREE.Color('#ded8ce'),new THREE.Color('#5f5a53')],
+  car:[new THREE.Color('#1d2024'),new THREE.Color('#ffd27d'),new THREE.Color('#ff9636'),new THREE.Color('#dde5ed')],
+  fire:[new THREE.Color('#fff2b2'),new THREE.Color('#ffaa2b'),new THREE.Color('#ff5114'),new THREE.Color('#3b3632')]
+};
+
+function spawnImpactBurst(x,y,z,nx,nz,kind,strength=1){
+  const pal=IMPACT_PALETTES[kind]||IMPACT_PALETTES.rock;
+  const count=Math.min(34,Math.max(10,Math.round(12+strength*14)));
+  for(let k=0;k<count;k++){
+    const i=impCursor;impCursor=(impCursor+1)%IMPACT_P;
+    impPos[i*3]=x+(Math.random()-.5)*.45;
+    impPos[i*3+1]=y+(Math.random()-.3)*.45;
+    impPos[i*3+2]=z+(Math.random()-.5)*.45;
+    const a=Math.random()*Math.PI*2,sp=(2.2+Math.random()*5.8)*(.65+strength*.5);
+    impVel[i*3]=Math.cos(a)*sp+nx*(2.5+strength*3.5);
+    impVel[i*3+1]=2.4+Math.random()*(4.5+strength*3.8);
+    impVel[i*3+2]=Math.sin(a)*sp+nz*(2.5+strength*3.5);
+    impLife[i]=.38+Math.random()*.42;
+    const c=pal[Math.floor(Math.random()*pal.length)];
+    impCol[i*3]=c.r;impCol[i*3+1]=c.g;impCol[i*3+2]=c.b;
+  }
+}
+
+// Bazooka Rockets & Compact Fiery Explosions
+const rockets=[],explosions=[];
+const rocketBodyGeo=new THREE.CylinderGeometry(.07,.085,.92,10);rocketBodyGeo.rotateX(Math.PI/2);
+const rocketTipGeo=new THREE.ConeGeometry(.095,.32,10);rocketTipGeo.rotateX(-Math.PI/2);
+const rocketFlameGeo=new THREE.ConeGeometry(.10,.45,8);rocketFlameGeo.rotateX(Math.PI/2);
+const rocketBodyMat=new THREE.MeshStandardMaterial({color:'#3e4637',metalness:.55,roughness:.42});
+const rocketTipMat=new THREE.MeshStandardMaterial({color:'#b83224',metalness:.35,roughness:.38});
+const rocketFlameMat=new THREE.MeshBasicMaterial({color:'#ffaa2b'});
+const expCoreGeo=new THREE.SphereGeometry(1,16,12);
+const expRingGeo=new THREE.RingGeometry(.75,1.0,28);expRingGeo.rotateX(-Math.PI/2);
+const expLight=new THREE.PointLight('#ff8c24',0,26);
+scene.add(expLight);
+let expLightTimer=0,lastFireMs=0;
+
+function spawnBazookaRocket(sx,sy,sz,tx,ty,tz,isLocal){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(rocketBodyGeo,rocketBodyMat);g.add(body);
+  const tip=new THREE.Mesh(rocketTipGeo,rocketTipMat);tip.position.z=-.60;g.add(tip);
+  const flame=new THREE.Mesh(rocketFlameGeo,rocketFlameMat);flame.position.z=.64;g.add(flame);
+  g.position.set(sx,sy,sz);
+  const dir=new THREE.Vector3(tx-sx,ty-sy,tz-sz);
+  const dist=dir.length();
+  if(dist<.5)dir.set(0,0,-1);else dir.divideScalar(dist);
+  g.lookAt(tx,ty,tz);
+  // Flip lookAt orientation so cone tip (-Z) points forward
+  g.rotateY(Math.PI);
+  scene.add(g);
+  const spd=82;
+  rockets.push({
+    mesh:g,flame,
+    pos:new THREE.Vector3(sx,sy,sz),
+    vel:dir.multiplyScalar(spd),
+    life:Math.min(3.5,Math.max(.18,dist/spd+.18)),
+    target:new THREE.Vector3(tx,ty,tz),
+    isLocal
+  });
+}
+
+function triggerExplosion(x,y,z){
+  // Bright expanding fireball core + shockwave ring
+  const coreMat=new THREE.MeshBasicMaterial({color:'#ff9d2e',transparent:true,opacity:.95,depthWrite:false});
+  const core=new THREE.Mesh(expCoreGeo,coreMat);
+  core.position.set(x,y+.35,z);core.scale.setScalar(.35);scene.add(core);
+  const ringMat=new THREE.MeshBasicMaterial({color:'#ffe49e',transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false});
+  const ring=new THREE.Mesh(expRingGeo,ringMat);
+  ring.position.set(x,Math.max(y+.18,terrainHeight(x,z)+.18),z);ring.scale.setScalar(.4);scene.add(ring);
+  explosions.push({core,ring,age:0,maxAge:.44});
+
+  // Dynamic orange blast flash light
+  expLight.position.set(x,y+1.8,z);expLight.intensity=18;expLightTimer=.22;
+
+  // Fiery sparks, sand kickup & smoke clouds
+  spawnImpactBurst(x,y+.35,z,0,0,'fire',1.6);
+  for(let k=0;k<18;k++){
+    const a=Math.random()*Math.PI*2,sp=2.5+Math.random()*8.5;
+    spawnSandGrain(x,y+.2,z,Math.cos(a)*sp,3.2+Math.random()*6.5,Math.sin(a)*sp,.45+Math.random()*.45);
+  }
+  for(let k=0;k<5;k++){
+    spawnDust(x+(Math.random()-.5)*1.2,y+.5,z+(Math.random()-.5)*1.2,(Math.random()-.5)*3.2,1.8+Math.random()*2.2,(Math.random()-.5)*3.2,.95+Math.random()*.55);
+  }
+
+  // Blast shockwave nudge & camera shake if near local car
+  const dx=car.position.x-x,dz=car.position.z-z,d=Math.hypot(dx,dz);
+  if(d<22){
+    const falloff=1-d/22;
+    camShake=Math.min(.65,Math.max(camShake,falloff*.42));
+    if(d<10&&d>.2){
+      const push=(1-d/10)*10;
+      knockVx+=(dx/d)*push;knockVz+=(dz/d)*push;
+      if(d<6.5&&grounded){verticalVelocity=Math.max(verticalVelocity,(1-d/6.5)*7.5);grounded=false;}
+    }
+  }
+}
+
+// Fast analytical raycast from mouse click onto terrain, mountains, rocks, trees, huts & remote cars
+const _raycaster=new THREE.Raycaster(),_ndc=new THREE.Vector2(),_rayPt=new THREE.Vector3();
+function raycastClickPoint(clientX,clientY){
+  _ndc.set((clientX/innerWidth)*2-1,-(clientY/innerHeight)*2+1);
+  _raycaster.setFromCamera(_ndc,camera);
+  const ro=_raycaster.ray.origin,rd=_raycaster.ray.direction;
+  let prevT=2;
+  for(let t=2;t<=280;t+=(t<45?1.5:3.5)){
+    _rayPt.copy(ro).addScaledVector(rd,t);
+    // Check remote cars
+    for(const rp of remotePlayers.values()){
+      if(rp.hasState&&_rayPt.distanceToSquared(rp.group.position)<9){return _rayPt.clone();}
+    }
+    // Check buildings/tents
+    for(const b of structures){
+      if(Math.abs(_rayPt.x-b.x)<b.hx+.5&&Math.abs(_rayPt.z-b.z)<b.hz+.5&&_rayPt.y<b.topY){return _rayPt.clone();}
+    }
+    // Check mountains
+    const me=mountainEdgeDist(_rayPt.x,_rayPt.z);
+    if(me.d>=0&&_rayPt.y<terrainHeight(_rayPt.x,_rayPt.z)+75){return _rayPt.clone();}
+    // Check terrain height crossing (refine with binary search)
+    const gh=terrainHeight(_rayPt.x,_rayPt.z);
+    if(_rayPt.y<=gh){
+      let lo=prevT,hi=t;
+      for(let s=0;s<5;s++){
+        const mid=(lo+hi)*.5;
+        _rayPt.copy(ro).addScaledVector(rd,mid);
+        if(_rayPt.y<=terrainHeight(_rayPt.x,_rayPt.z))hi=mid;else lo=mid;
+      }
+      _rayPt.copy(ro).addScaledVector(rd,hi);
+      _rayPt.y=terrainHeight(_rayPt.x,_rayPt.z);
+      return _rayPt.clone();
+    }
+    prevT=t;
+  }
+  return ro.clone().addScaledVector(rd,160);
+}
+
+function fireBazookaAt(clientX,clientY){
+  const now=performance.now();
+  if(!gameStarted||now-lastFireMs<380)return;
+  lastFireMs=now;
+  const hit=raycastClickPoint(clientX,clientY);
+  const sx=car.position.x-Math.sin(heading)*.8,sy=car.position.y+2.05,sz=car.position.z-Math.cos(heading)*.8;
+  spawnBazookaRocket(sx,sy,sz,hit.x,hit.y,hit.z,true);
+  // Subtle launch recoil flash
+  camShake=Math.max(camShake,.08);
+  // Broadcast rocket launch to all connected multiplayer peers!
+  const pkt=JSON.stringify({rocket:{sx:+sx.toFixed(2),sy:+sy.toFixed(2),sz:+sz.toFixed(2),tx:+hit.x.toFixed(2),ty:+hit.y.toFixed(2),tz:+hit.z.toFixed(2)}});
+  let sentP2p=false;
+  for(const rp of remotePlayers.values()){
+    if(rp.p2pOpen&&rp.dc&&rp.dc.readyState==='open'){try{rp.dc.send(pkt);sentP2p=true;}catch(_){}}
+  }
+  if(mqttClient&&mpConnected&&(!sentP2p||remotePlayers.size>0)){
+    try{mqttClient.publish(ROOM_PREFIX+myId,pkt);}catch(_){}
+  }
+}
+
 // Ambient sunlit airborne desert sand motes
 const MOTE_N=160;
 const motePos=new Float32Array(MOTE_N*3);
@@ -1679,6 +1853,7 @@ function setupDataChannel(rp,dc){
     try{
       const d=JSON.parse(ev.data);
       if(d.bye){removeRemote(rp.id);return;}
+      if(d.rocket){const r=d.rocket;spawnBazookaRocket(r.sx,r.sy,r.sz,r.tx,r.ty,r.tz,false);return;}
       pushRemoteSnapshot(rp,d,true);
     }catch(_){}
   };
@@ -1812,6 +1987,12 @@ function connectMultiplayer(brokerIdx=0){
       const d=JSON.parse(raw);
       if(d.bye){removeRemote(id);return;}
       const rp=getOrCreateRemote(id,d.n,d.c);
+      if(d.rocket){
+        if(!rp.p2pOpen||performance.now()-rp.lastP2pSeen>=400){
+          const r=d.rocket;spawnBazookaRocket(r.sx,r.sy,r.sz,r.tx,r.ty,r.tz,false);
+        }
+        return;
+      }
       // Ignore slower MQTT relay duplicates while direct P2P WebRTC stream is active!
       if(rp.p2pOpen&&performance.now()-rp.lastP2pSeen<400){rp.lastSeen=performance.now();return;}
       pushRemoteSnapshot(rp,d,false);
@@ -1874,10 +2055,23 @@ addEventListener('mousemove',e=>{
 });
 addEventListener('mouseleave',()=>{lookYaw=0;});
 renderer.domElement.addEventListener('pointerdown',e=>{
-  if(!gameStarted||e.pointerType!=='touch')return;
-  isTouchDragging=true;lastTouchX=e.clientX;
+  if(!gameStarted)return;
+  if(e.pointerType==='mouse'&&e.button===0){
+    fireBazookaAt(e.clientX,e.clientY);
+  }else if(e.pointerType==='touch'){
+    isTouchDragging=true;lastTouchX=e.clientX;
+    touchStartX=e.clientX;touchStartY=e.clientY;touchStartTime=performance.now();
+  }
 });
-addEventListener('pointerup',()=>{isTouchDragging=false;});
+let touchStartX=0,touchStartY=0,touchStartTime=0;
+addEventListener('pointerup',e=>{
+  if(gameStarted&&e.pointerType==='touch'&&isTouchDragging){
+    if(Math.hypot(e.clientX-touchStartX,e.clientY-touchStartY)<14&&performance.now()-touchStartTime<260){
+      fireBazookaAt(e.clientX,e.clientY);
+    }
+  }
+  isTouchDragging=false;
+});
 addEventListener('pointercancel',()=>{isTouchDragging=false;});
 addEventListener('pointermove',e=>{
   if(!gameStarted||!isTouchDragging||e.pointerType!=='touch')return;
@@ -2008,11 +2202,7 @@ function frame(){
           rollVelocity=sideSign*(4.5+overRatio*5.8);
           camShake=Math.min(.75,.36+overRatio*.38);
           const hitY=terrainHeight(col.cx,col.cz)+.8;
-          const nP=Math.floor(20+overRatio*20);
-          for(let k=0;k<nP;k++){
-            const a=Math.random()*Math.PI*2,sp=3+Math.random()*(9+overRatio*8);
-            spawnSandGrain(col.cx,hitY,col.cz,Math.cos(a)*sp+nx*6,4+Math.random()*(7+overRatio*6),Math.sin(a)*sp+nz*6,.55+Math.random()*.55);
-          }
+          spawnImpactBurst(col.cx,hitY,col.cz,nx,nz,b.isStone?'hut':'tent',1.4+overRatio);
           for(let k=0;k<5;k++){
             spawnDust(col.cx+(Math.random()-.5)*1.2,hitY,col.cz+(Math.random()-.5)*1.2,nx*4+(Math.random()-.5)*4,2.2+Math.random()*2.5,nz*4+(Math.random()-.5)*4,1.0+Math.random()*.6);
           }
@@ -2030,7 +2220,7 @@ function frame(){
           if(hitSpd>1.5){
             camShake=Math.min(.55,Math.max(camShake,hitSpd*.032));
             const hitY=terrainHeight(col.cx,col.cz)+.6;
-            for(let k=0;k<14;k++)spawnSandGrain(col.cx,hitY,col.cz,nx*(2+Math.random()*5)+(Math.random()-.5)*4,2+Math.random()*3.5,nz*(2+Math.random()*5)+(Math.random()-.5)*4,.4+Math.random()*.4);
+            spawnImpactBurst(col.cx,hitY,col.cz,nx,nz,b.isStone?'hut':'tent',Math.min(1.5,hitSpd/18));
             spawnDust(col.cx,hitY,col.cz,nx*2.5,1.4,nz*2.5,.85);
           }
           break;
@@ -2081,10 +2271,7 @@ function frame(){
           pitchVelocity=(fwdDot<0?-1:1)*(5.5+overRatio*4.8);
           camShake=Math.min(.7,.35+overRatio*.35);
           const hitX=tr.x+nx*tr.r,hitZ=tr.z+nz*tr.r,hitY=terrainHeight(hitX,hitZ)+.8;
-          for(let k=0;k<28;k++){
-            const a=Math.random()*Math.PI*2,sp=3+Math.random()*11;
-            spawnSandGrain(hitX,hitY,hitZ,Math.cos(a)*sp+nx*4,3.5+Math.random()*8,Math.sin(a)*sp+nz*4,.55+Math.random()*.55);
-          }
+          spawnImpactBurst(hitX,hitY,hitZ,nx,nz,'tree',1.5+overRatio);
           for(let k=0;k<5;k++){
             spawnDust(hitX+(Math.random()-.5)*.9,hitY,hitZ+(Math.random()-.5)*.9,nx*3+(Math.random()-.5)*4,2+Math.random()*2.5,nz*3+(Math.random()-.5)*4,1.0+Math.random()*.6);
           }
@@ -2096,10 +2283,10 @@ function frame(){
           yawVelocity+=Math.max(-.7,Math.min(.7,sideDot*col.sign*hitSpd*.03));
           pitchVelocity+=Math.max(-1.2,Math.min(1.2,-col.sign*hitSpd*.05));
           rollVelocity+=Math.max(-1.2,Math.min(1.2,-sideDot*hitSpd*.05));
-          if(hitSpd>2.5){
+          if(hitSpd>2.0){
             camShake=Math.min(.5,Math.max(camShake,hitSpd*.03));
             const hitX=tr.x+nx*tr.r,hitZ=tr.z+nz*tr.r,hitY=terrainHeight(hitX,hitZ)+.5;
-            for(let k=0;k<10;k++)spawnSandGrain(hitX,hitY,hitZ,nx*(2+Math.random()*4)+(Math.random()-.5)*3,1.8+Math.random()*3,nz*(2+Math.random()*4)+(Math.random()-.5)*3,.4+Math.random()*.4);
+            spawnImpactBurst(hitX,hitY,hitZ,nx,nz,'tree',Math.min(1.4,hitSpd/18));
             spawnDust(hitX,hitY,hitZ,nx*2,1.2,nz*2,.8);
           }
         }
@@ -2153,11 +2340,7 @@ function frame(){
             rollVelocity=sideSign*(1.3+overRatio*9.8);
           }
           camShake=Math.min(.65,.28+overRatio*.35);
-          const nP=Math.floor(18+overRatio*24);
-          for(let k=0;k<nP;k++){
-            const a=Math.random()*Math.PI*2,sp=3+Math.random()*(7+overRatio*8);
-            spawnSandGrain(hitX,hitY,hitZ,Math.cos(a)*sp,3.5+Math.random()*(6+overRatio*7),Math.sin(a)*sp,.55+Math.random()*.55);
-          }
+          spawnImpactBurst(hitX,hitY,hitZ,nx,nz,st.isCampfire?'campfire':'rock',1.4+overRatio);
           for(let k=0;k<4;k++){
             spawnDust(hitX+(Math.random()-.5)*.8,hitY+.25,hitZ+(Math.random()-.5)*.8,(Math.random()-.5)*4,2.0+Math.random()*2.5,(Math.random()-.5)*4,1.0+Math.random()*.6);
           }
@@ -2174,11 +2357,10 @@ function frame(){
           yawVelocity+=Math.max(-.7,Math.min(.7,sideDot*col.sign*hitSpd*.025));
           pitchVelocity+=Math.max(-1.2,Math.min(1.2,-col.sign*hitSpd*.05));
           rollVelocity+=Math.max(-1.2,Math.min(1.2,-sideDot*hitSpd*.05));
-          if(hitSpd>2.5){
+          if(hitSpd>2.0){
             camShake=Math.min(.5,Math.max(camShake,hitSpd*.028));
             const hitX=st.x+nx*st.r,hitZ=st.z+nz*st.r,hitY=terrainHeight(hitX,hitZ)+.35;
-            const nP=Math.min(18,Math.floor(4+hitSpd*.7));
-            for(let k=0;k<nP;k++)spawnSandGrain(hitX,hitY,hitZ,nx*(1.5+Math.random()*hitSpd*.35)+(Math.random()-.5)*4,1.6+Math.random()*hitSpd*.25,nz*(1.5+Math.random()*hitSpd*.35)+(Math.random()-.5)*4,.4+Math.random()*.45);
+            spawnImpactBurst(hitX,hitY,hitZ,nx,nz,st.isCampfire?'campfire':'rock',Math.min(1.4,hitSpd/18));
             spawnDust(hitX,hitY+.15,hitZ,nx*1.8+(Math.random()-.5)*1.5,1.0+Math.random()*1.2,nz*1.8+(Math.random()-.5)*1.5,.75+Math.random()*.5);
           }
         }
@@ -2234,10 +2416,7 @@ function frame(){
         rollVelocity=sideSign*(1.6+r144*1.8);
         camShake=.34;
       }
-      for(let k=0;k<30;k++){
-        const a=Math.random()*Math.PI*2,sp=3+Math.random()*12;
-        spawnSandGrain(car.position.x,hitY,car.position.z,Math.cos(a)*sp+nx*6,4+Math.random()*9,Math.sin(a)*sp+nz*6,.55+Math.random()*.55);
-      }
+      spawnImpactBurst(car.position.x,hitY,car.position.z,nx,nz,'mountain',1.6);
       for(let k=0;k<6;k++){
         spawnDust(car.position.x+(Math.random()-.5)*1.4,hitY,car.position.z+(Math.random()-.5)*1.4,nx*4+(Math.random()-.5)*4,2.2+Math.random()*2.5,nz*4+(Math.random()-.5)*4,1.1+Math.random()*.6);
       }
@@ -2248,10 +2427,10 @@ function frame(){
       if(fwdDot>.5){velocity*=-.18;overdriveTime=0;}
       else{velocity*=.58;if(hitSpd>6)overdriveTime=0;}
       knockVx=nx*Math.min(5,hitSpd*.2);knockVz=nz*Math.min(5,hitSpd*.2);
-      if(hitSpd>2.5){
+      if(hitSpd>2.0){
         camShake=Math.min(.48,Math.max(camShake,hitSpd*.028));
         const hitY=terrainHeight(car.position.x,car.position.z)+.5;
-        for(let k=0;k<12;k++)spawnSandGrain(car.position.x,hitY,car.position.z,nx*(2+Math.random()*5)+(Math.random()-.5)*4,2+Math.random()*3.5,nz*(2+Math.random()*5)+(Math.random()-.5)*4,.45+Math.random()*.4);
+        spawnImpactBurst(car.position.x,hitY,car.position.z,nx,nz,'mountain',Math.min(1.5,hitSpd/18));
         spawnDust(car.position.x,hitY,car.position.z,nx*2.5,1.4,nz*2.5,.85);
       }
     }
@@ -2522,15 +2701,79 @@ function frame(){
       const p=rp.group.position;
       spawnDust(p.x+(Math.random()-.5)*1.4,p.y+.35,p.z+(Math.random()-.5)*1.4,(Math.random()-.5)*1.5,.9,(Math.random()-.5)*1.5,.75);
     }
-    // Tight physical car-to-car bumper collision (only when actually touching & approaching!)
+    // Tight physical car-to-car bumper collision + color-matched sparks!
     const dx=car.position.x-rp.group.position.x,dz=car.position.z-rp.group.position.z;
     const d2=dx*dx+dz*dz;
     if(d2<6.2&&Math.abs(car.position.y-rp.group.position.y)<2.1){
       const d=Math.sqrt(d2)||.01,nx=dx/d,nz=dz/d,pen=Math.sqrt(6.2)-d;
       car.position.x+=nx*pen*.5;car.position.z+=nz*pen*.5;
-      if(moveVx*nx+moveVz*nz<0){knockVx+=nx*1.8;knockVz+=nz*1.8;}
+      if(moveVx*nx+moveVz*nz<0){
+        knockVx+=nx*1.8;knockVz+=nz*1.8;
+        spawnImpactBurst((car.position.x+rp.group.position.x)*.5,car.position.y+.9,(car.position.z+rp.group.position.z)*.5,nx,nz,'car',.9);
+      }
     }
   }
+
+  // Simulate color-matched impact debris particles
+  let impDirty=false;
+  for(let i=0;i<IMPACT_P;i++){
+    if(impLife[i]>0){
+      impDirty=true;
+      impLife[i]-=dt;
+      if(impLife[i]<=0){impPos[i*3+1]=-999;continue;}
+      impVel[i*3]*=(1-dt*1.1);impVel[i*3+1]-=20*dt;impVel[i*3+2]*=(1-dt*1.1);
+      impPos[i*3]+=impVel[i*3]*dt;impPos[i*3+1]+=impVel[i*3+1]*dt;impPos[i*3+2]+=impVel[i*3+2]*dt;
+      const gh=terrainHeight(impPos[i*3],impPos[i*3+2])+.04;
+      if(impPos[i*3+1]<gh){impPos[i*3+1]=gh;impVel[i*3+1]*=-.28;impVel[i*3]*=.55;impVel[i*3+2]*=.55;}
+    }
+  }
+  if(impDirty){impGeo.attributes.position.needsUpdate=true;impGeo.attributes.color.needsUpdate=true;}
+
+  // Simulate flying bazooka rockets & smoke trail + impact detonation
+  for(let i=rockets.length-1;i>=0;i--){
+    const r=rockets[i];
+    r.life-=dt;
+    r.pos.addScaledVector(r.vel,dt);
+    r.mesh.position.copy(r.pos);
+    r.flame.scale.setScalar(.8+Math.random()*.45);
+    // Rocket exhaust smoke trail
+    if(Math.random()<.75)spawnDust(r.pos.x,r.pos.y,r.pos.z,(Math.random()-.5)*1.2,.4,(Math.random()-.5)*1.2,.42);
+    let hit=r.life<=0||r.pos.y<=terrainHeight(r.pos.x,r.pos.z)+.18||r.pos.distanceToSquared(r.target)<4.5;
+    if(!hit&&mountainEdgeDist(r.pos.x,r.pos.z).d>=0)hit=true;
+    if(!hit){
+      for(const b of structures){
+        if(Math.abs(r.pos.x-b.x)<b.hx+.4&&Math.abs(r.pos.z-b.z)<b.hz+.4&&r.pos.y<b.topY){hit=true;break;}
+      }
+    }
+    if(!hit){
+      for(const rp of remotePlayers.values()){
+        if(rp.hasState&&r.pos.distanceToSquared(rp.group.position)<7.5){hit=true;break;}
+      }
+    }
+    if(hit){
+      triggerExplosion(r.pos.x,Math.max(r.pos.y,terrainHeight(r.pos.x,r.pos.z)),r.pos.z);
+      scene.remove(r.mesh);
+      rockets.splice(i,1);
+    }
+  }
+
+  // Animate compact explosion fireballs, shockwave rings & flash light
+  for(let i=explosions.length-1;i>=0;i--){
+    const ex=explosions[i];
+    ex.age+=dt;
+    const t=clamp01(ex.age/ex.maxAge);
+    ex.core.scale.setScalar(.4+Math.pow(t,.45)*3.4);
+    ex.core.material.opacity=(1-t)*(1-t)*.92;
+    ex.core.material.color.setHex(t<.35?0xffe07d:0xff6b1a);
+    ex.ring.scale.setScalar(.5+Math.pow(t,.55)*6.2);
+    ex.ring.material.opacity=(1-t)*.78;
+    if(ex.age>=ex.maxAge){
+      scene.remove(ex.core);scene.remove(ex.ring);
+      ex.core.material.dispose();ex.ring.material.dispose();
+      explosions.splice(i,1);
+    }
+  }
+  if(expLightTimer>0){expLightTimer-=dt;expLight.intensity=Math.max(0,(expLightTimer/.22)*18);}
 
   // Tiered high-speed wind effect: activates at 145 km/sa and intensifies at 150, 155, 160, 165 km/sa
   let windTier=0;
