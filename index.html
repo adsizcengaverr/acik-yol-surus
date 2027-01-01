@@ -108,7 +108,7 @@ ravineFloor.rotation.x=-Math.PI/2;ravineFloor.position.y=-67;ravineFloor.receive
 // Araba modeli: Yüksek detaylı Local Motors Rally Fighter (araba.glb)
 const car=new THREE.Group();scene.add(car);
 const wheelMeshes=[];
-new GLTFLoader().load('./araba.glb',gltf=>{
+new GLTFLoader().load('./araba.glb?v=2',gltf=>{
   gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material&&'envMapIntensity' in o.material)o.material.envMapIntensity=1.45}});
   for(let i=0;i<4;i++){const w=gltf.scene.getObjectByName('Teker'+i);if(w){w.rotation.order='YXZ';wheelMeshes.push(w)}}
   car.add(gltf.scene);
