@@ -911,70 +911,82 @@ function buildRockyMountainRange(){
   const rockMat=new THREE.MeshStandardMaterial({
     map:rockTex.map,
     normalMap:rockTex.normalMap,
-    normalScale:new THREE.Vector2(1.85,1.85),
+    normalScale:new THREE.Vector2(1.9,1.9),
     vertexColors:true,
-    roughness:.90,
+    roughness:.91,
     metalness:.05,
-    envMapIntensity:.32,
+    envMapIntensity:.30,
     side:THREE.DoubleSide
   });
 
-  // Sharp knife-edge jagged rocky peak function (creates dramatic pointed peaks & V-passes!)
-  const sharpRidge=(x,z)=>{
-    const r1=Math.pow(1-Math.abs(noise2D(x*.016+3.1,z*.016-7.4)),2.6);
-    const r2=Math.pow(1-Math.abs(noise2D(x*.034-11.2,z*.034+5.9)),2.2);
-    const r3=Math.pow(1-Math.abs(noise2D(x*.072+17.5,z*.072-12.3)),1.8);
-    return r1*.62+r2*.26+r3*.12;
+  // Pure sharp triangular tent profile (zero blunt/flat tops!)
+  const tri=(v,c,hw)=>Math.max(0,1-Math.abs(v-c)/hw);
+  // Crisp pointed ridge wave along the mountain length (every peak comes to a sharp point!)
+  const sharpPeak=(u,seed)=>{
+    const p1=Math.pow(1-Math.abs(noise2D(u*.024+seed,seed*1.7)),1.45);
+    const p2=Math.pow(1-Math.abs(noise2D(u*.055-seed*2.1,seed*.8)),1.35);
+    return p1*.72+p2*.28;
   };
 
-  // Sheer rocky cliff base right at d=0..8m (unclimbable!) + sharp jagged peaks silhouetted against the sky
-  const dProfile=[-3.5,-0.6,0.9,3.5,7.5,13,21,32,46,62,82,106,132];
-  const nD=dProfile.length,nAlong=128;
-  const colFoot=new THREE.Color('#8e8579'),colCliff=new THREE.Color('#aba49a'),colCrest=new THREE.Color('#dad4ca'),colDark=new THREE.Color('#666058');
+  // Exact depth stations placing crisp vertices right on the 3 sharp tier crests (d=12, 44, 96)
+  // and V-valleys between tiers (d=24, 66) so every tier & summit is razor-sharp!
+  const dProfile=[-4,-0.5,4,8,12,18,24,33,44,55,66,80,96,116,142];
+  const nD=dProfile.length,nAlong=160;
+  const colFoot=new THREE.Color('#8a8175'),colMid=new THREE.Color('#aba398'),colCrest=new THREE.Color('#ded8ce'),colValley=new THREE.Color('#5f5a53');
 
   const sides=[
     {axis:'z',sign:-1},{axis:'z',sign:1},{axis:'x',sign:-1},{axis:'x',sign:1}
   ];
   for(const side of sides){
     const zSide=side.axis==='z';
+    const seedBase=(zSide?11.3:27.9)+side.sign*4.7;
     const verts=[],cols=[],uvs=[],indices=[];
     for(let ia=0;ia<=nAlong;ia++){
-      const along=-445+(ia/nAlong)*890;
+      const along=-455+(ia/nAlong)*910;
       const edgeBase=322+noise2D(along*.0085,zSide?-29.1:17.3)*14;
-      // Distinct tall jagged peaks separated by deep V-shaped mountain passes along the skyline
-      const skylinePeak=Math.pow(1-Math.abs(noise2D(along*.019+(zSide?1.7:9.3),side.sign*4.2)),2.4);
+      // Independent sharp sawtooth peak heights for each of the 3 stepped tiers
+      const pk1=sharpPeak(along,seedBase);
+      const pk2=sharpPeak(along+37,seedBase+5.3);
+      const pk3=sharpPeak(along-61,seedBase+11.9);
+      const h1=11+pk1*14;   // Tier 1: foreground sharp rocky crags (11 - 25m)
+      const h2=28+pk2*28;   // Tier 2: mid-range jagged rock ridge (28 - 56m)
+      const h3=52+pk3*46;   // Tier 3: towering sharp main summits (52 - 98m)
+
       for(let id=0;id<nD;id++){
         const d=dProfile[id];
         const dist=edgeBase+d;
-        const jag=id>1?fbm(along*.04,d*.04,2)*4.8:0;
+        // Subtle angular horizontal rock jaggedness (keeps crests crisp)
+        const jag=id>1?(noise2D(along*.045,d*.045)*3.4):0;
         const x=zSide?along:side.sign*(dist+jag);
         const z=zSide?side.sign*(dist+jag):along;
         const baseY=terrainHeight(Math.max(-350,Math.min(350,x)),Math.max(-350,Math.min(350,z)));
 
         let y=baseY-6;
+        let crestFactor=0;
         if(id===0){
           y=baseY-6;
         }else if(id===1){
           y=baseY-.6;
         }else{
-          const sr=sharpRidge(x,z);
-          // Sheer unclimbable rock wall at base (16-26m steep vertical face)
-          const sheerWall=Math.min(1,Math.pow(Math.max(0,d)/8,.52))*(15+sr*14);
-          // Sharp triangular peaks (36-82m high) that silhouette dramatically against the sky!
-          const ridgeEnv=Math.sin(clamp01((d-2)/122)*Math.PI);
-          const peakHeight=(14+skylinePeak*56+sr*34)*Math.pow(ridgeEnv,.85);
-          const microCrag=fbm(x*.065,z*.065,3)*4.2;
-          y=baseY+sheerWall+peakHeight+microCrag;
+          // 3 distinct stepped triangular tiers rising progressively behind one another
+          const t1=tri(d,12,13.5)*h1;
+          const t2=tri(d,44,27)*h2;
+          const t3=tri(d,96,48)*h3;
+          // Sharp max-blend keeps V-shaped valleys & knife-edge crests cleanly separated!
+          const ridgeH=Math.max(t1,t2,t3);
+          const cragDetail=(1-Math.abs(noise2D(x*.07,z*.07)))*3.2;
+          y=baseY+ridgeH+cragDetail;
+          // Highlight the sharp crest ridges vs shadowed V-valleys between tiers
+          crestFactor=Math.max(tri(d,12,4),tri(d,44,7),tri(d,96,12));
         }
         verts.push(x,y,z);
         uvs.push(along/28,y/24);
 
-        const hNorm=clamp01((y-baseY)/78);
-        const crevice=clamp01(fbm(x*.05+5,z*.05-5,2)*.5+.5);
+        const hNorm=clamp01((y-baseY)/88);
         const c=colFoot.clone()
-          .lerp(colCliff,smooth(.02,.30,hNorm))
-          .lerp(colCrest,smooth(.55,.98,hNorm)*.85)
-          .lerp(colDark,(1-crevice)*.32);
+          .lerp(colMid,smooth(.04,.35,hNorm))
+          .lerp(colCrest,clamp01(hNorm*.55+crestFactor*.55))
+          .lerp(colValley,(1-crestFactor)*.28*(1-hNorm*.5));
         cols.push(c.r,c.g,c.b);
       }
     }
