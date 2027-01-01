@@ -6,8 +6,10 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:120px}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright{position:absolute;right:30px;top:28px;padding:9px 12px;border-radius:30px;background:#fff2;color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750}.crosshair{position:absolute;left:50%;top:53%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.35}.crosshair:before,.crosshair:after{content:'';position:absolute;background:#fff}.crosshair:before{left:10px;top:0;width:1px;height:22px}.crosshair:after{top:10px;left:0;height:1px;width:22px}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}@media(max-width:600px){.brand{left:20px;top:20px}.panel{left:20px;bottom:20px}.topright{right:18px;top:20px}}
 </style>
 </head><body><div class="hud"><div class="brand"><div class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright">SERBEST SÜRÜŞ</div><div class="crosshair"></div><div class="panel"><div class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SHIFT</b> hızlan</div></div></div><div class="vignette"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color('#b9d6dc');scene.fog=new THREE.Fog('#b9d6dc',120,450);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight('#fff5df','#80633e',1.45));const sun=new THREE.DirectionalLight('#fff0d0',2.55);sun.position.set(-35,55,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-.0003;sun.shadow.normalBias=.035;scene.add(sun);scene.add(sun.target);
@@ -89,38 +91,14 @@ for(const side of cliffSides){
 }
 const ravineFloor=new THREE.Mesh(new THREE.PlaneGeometry(820,820),mat('#59645e'));
 ravineFloor.rotation.x=-Math.PI/2;ravineFloor.position.y=-67;ravineFloor.receiveShadow=true;scene.add(ravineFloor);
-// Sculpted sports coupe: smooth lofted body, tapered greenhouse and layered aero details.
+// Araba modeli: araba.py ile Blender'da üretilen araba.glb
 const car=new THREE.Group();scene.add(car);
-const shell=new THREE.MeshPhysicalMaterial({color:'#b72e24',metalness:.38,roughness:.24,clearcoat:.9,clearcoatRoughness:.18}),roof=new THREE.MeshPhysicalMaterial({color:'#c43b2d',metalness:.34,roughness:.25,clearcoat:.95}),glass=new THREE.MeshPhysicalMaterial({color:'#172d38',metalness:.28,roughness:.16,clearcoat:.9,transparent:true,opacity:.92}),dark=mat('#151b20',.62),rubber=mat('#171b1f',.86),chrome=mat('#b7c5ca',.3),carbon=mat('#20272c',.48),lampMat=new THREE.MeshPhysicalMaterial({color:'#eaf8ff',emissive:'#91d8ff',emissiveIntensity:1.5,roughness:.18}),tailMat=new THREE.MeshPhysicalMaterial({color:'#fa2533',emissive:'#cc1022',emissiveIntensity:1.45,roughness:.2});
-function box(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function panel(parent,points,material){const g=new THREE.BufferGeometry(),v=[];for(const p of points)v.push(p[0],p[1],p[2]);g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();const mesh=new THREE.Mesh(g,material);mesh.material.side=THREE.DoubleSide;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
-const bodyStations=[[-2.34,.24,.86],[-2.2,.63,.93],[-1.92,.91,1.0],[-1.5,1.04,1.04],[-.9,1.09,1.0],[0,1.12,.94],[.85,1.09,.94],[1.5,1.03,.92],[1.95,.9,.9],[2.22,.65,.88],[2.3,.35,.86]];
-const ringProfile=[[0,.38],[.56,.38],[.82,.41],[.96,.5],[1,.68],[.94,.82],[.72,.91],[.42,.95],[0,.96],[-.42,.95],[-.72,.91],[-.94,.82],[-1,.68],[-.96,.5],[-.82,.41],[-.56,.38]];
-const bodyGeo=new THREE.BufferGeometry(),bodyVerts=[],bodyIndices=[];for(let i=0;i<bodyStations.length;i++){const [z,width,top]=bodyStations[i];for(const [nx,ny] of ringProfile)bodyVerts.push(nx*width,.38+ny*(top-.38),z);if(i<bodyStations.length-1)for(let j=0;j<ringProfile.length;j++){const a=i*ringProfile.length+j,b=i*ringProfile.length+(j+1)%ringProfile.length,c=a+ringProfile.length,d=b+ringProfile.length;bodyIndices.push(a,b,c,b,d,c)}}bodyGeo.setAttribute('position',new THREE.Float32BufferAttribute(bodyVerts,3));bodyGeo.setIndex(bodyIndices);bodyGeo.computeVertexNormals();const body=new THREE.Mesh(bodyGeo,shell);body.castShadow=true;body.receiveShadow=true;car.add(body);
-// Low roof and long swept glass make a single fastback greenhouse.
-panel(car,[[-.76,.92,-1.18],[.76,.92,-1.18],[.56,1.56,-.48],[-.56,1.56,-.48]],shell);
-panel(car,[[.76,.92,-1.18],[.76,.92,1.18],[.56,1.56,.58],[.56,1.56,-.48]],shell);
-panel(car,[[.76,.92,1.18],[-.76,.92,1.18],[-.56,1.56,.58],[.56,1.56,.58]],shell);
-panel(car,[[-.76,.92,1.18],[-.76,.92,-1.18],[-.56,1.56,-.48],[-.56,1.56,.58]],shell);
-panel(car,[[-.68,.98,-1.12],[.68,.98,-1.12],[.52,1.5,-.53],[-.52,1.5,-.53]],glass);
-panel(car,[[.52,1.5,.63],[-.52,1.5,.63],[-.68,.98,1.12],[.68,.98,1.12]],glass);
-for(const side of [-1,1]){
-  panel(car,[[side*.775,.98,-1.0],[side*.775,.98,-.12],[side*.575,1.5,-.2],[side*.575,1.5,-.48]],glass);
-  panel(car,[[side*.775,.98,.05],[side*.775,.98,1.02],[side*.575,1.5,.55],[side*.575,1.5,-.08]],glass);
-  box(car,.025,.43,.025,dark,side*.79,.69,.02);box(car,.035,.035,.2,chrome,side*.81,.88,.49);
-  box(car,.08,.06,.13,dark,side*.84,1.02,-.93);box(car,.2,.12,.24,shell,side*.96,1.08,-.93);
-}
-// Side skirts, hood creases and brake cooling vents.
-for(const side of [-1,1]){box(car,.11,.18,2.65,carbon,side*1.035,.43,.02);box(car,.025,.12,.45,dark,side*1.1,.68,.15);for(let i=0;i<3;i++)box(car,.025,.025,.23,chrome,side*1.116,.69,.02+i*.09)}
-for(const side of [-1,1]){const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(side*.28,.975,-2.08),new THREE.Vector3(side*.42,.99,-1.72),new THREE.Vector3(side*.76,.94,-1.32)]);const crease=new THREE.Mesh(new THREE.TubeGeometry(curve,16,.012,5,false),roof);car.add(crease)}
-// Recessed front intake, splitter, sculpted LED lamps, rear light bar and diffuser.
-box(car,1.52,.27,.07,dark,0,.61,-2.27);box(car,2.0,.09,.28,carbon,0,.39,-2.17);box(car,.42,.19,.08,dark,0,.62,-2.29);
-for(const side of [-1,1]){const lamp=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),lampMat);lamp.scale.set(.36,.075,.12);lamp.position.set(side*.71,.82,-2.2);lamp.rotation.y=side*-.2;car.add(lamp);box(car,.22,.16,.08,dark,side*.82,.58,-2.25)}
-box(car,1.4,.07,.07,tailMat,0,.83,2.245);for(const side of [-1,1]){box(car,.35,.09,.06,tailMat,side*.72,.82,2.22);const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.16,12),chrome);exhaust.rotation.x=Math.PI/2;exhaust.position.set(side*.62,.43,2.28);car.add(exhaust)}
-box(car,1.74,.13,.25,carbon,0,.36,2.08);for(let i=-2;i<=2;i++)box(car,.035,.18,.22,dark,i*.14,.36,2.12);
-// Raised rear wing and low supports.
-for(const side of [-1,1])box(car,.07,.27,.08,carbon,side*.57,1.0,1.94);box(car,1.48,.08,.28,shell,0,1.15,1.98);box(car,1.55,.045,.34,carbon,0,1.11,1.99);
-const wheelMeshes=[];for(const x of [-1.08,1.08])for(const z of [-1.3,1.3]){const axle=new THREE.Group();axle.position.set(x,.42,z);car.add(axle);const tire=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.3,20),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;axle.add(tire);wheelMeshes.push(axle);const disc=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.315,20),chrome);disc.rotation.z=Math.PI/2;axle.add(disc);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.33,12),dark);hub.rotation.z=Math.PI/2;axle.add(hub);const caliper=box(axle,.12,.23,.12,new THREE.MeshStandardMaterial({color:'#e3422f',metalness:.35,roughness:.4}),0,.23,.04);for(let spoke=0;spoke<10;spoke++){const angle=spoke*Math.PI/5,spokeBar=box(axle,.025,.26,.026,chrome,0,Math.sin(angle)*.18,Math.cos(angle)*.18);spokeBar.rotation.x=angle}}
+const wheelMeshes=[];
+new GLTFLoader().load('./araba.glb',gltf=>{
+  gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  for(let i=0;i<4;i++)wheelMeshes.push(gltf.scene.getObjectByName('Teker'+i));
+  car.add(gltf.scene);
+},undefined,err=>console.error('araba.glb yüklenemedi',err));
 car.position.set(0,terrainHeight(0,0),0);car.rotation.order='YXZ';
 const keys=new Set();addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys.add(e.code)});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 let velocity=0,boostBlend=0,verticalVelocity=0,heading=0,grounded=true,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0;
