@@ -1897,9 +1897,26 @@ addEventListener('pointermove',e=>{
   lastPtrX=e.clientX;lastPtrY=e.clientY;
   applyLookDelta(dx,dy,e.pointerType==='touch'?.0055:.0038);
 });
-// Right-click or pressing C recenters camera quickly
+// Right-click or pressing C recenters camera quickly; ESC always unlocks pointer & restores cursor
 renderer.domElement.addEventListener('contextmenu',e=>{if(gameStarted){e.preventDefault();lookYaw=0;lookPitch=0;}});
-addEventListener('keydown',e=>{if(gameStarted&&e.code==='KeyC'){lookYaw=0;lookPitch=0;}});
+addEventListener('keydown',e=>{
+  if(e.code==='Escape'){
+    isDraggingCam=false;
+    if(document.pointerLockElement&&document.exitPointerLock){try{document.exitPointerLock();}catch(_){}}
+    document.body.style.cursor='default';
+    renderer.domElement.style.cursor='default';
+  }else if(gameStarted&&e.code==='KeyC'){
+    lookYaw=0;lookPitch=0;
+  }
+});
+document.addEventListener('pointerlockchange',()=>{
+  const locked=document.pointerLockElement===renderer.domElement;
+  if(!locked){
+    isDraggingCam=false;
+    document.body.style.cursor='default';
+    renderer.domElement.style.cursor='default';
+  }
+});
 
 let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,knockVx=0,knockVz=0,heading=spawnHeading,grounded=true,tumbling=false,rockLaunchCd=0,treeLaunchCd=0,mountainHitCd=0,structHitCd=0,lastSupport=terrainHeight(mySpawn.x,mySpawn.z),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
 let previousWheels=Array(4).fill(terrainHeight(mySpawn.x,mySpawn.z));
@@ -2609,22 +2626,20 @@ function frame(){
   const speedJitter=windSmooth>1?(windSmooth-1)*.008:0;
   const camDist=9.8+boostBlend*.85+windSmooth*.14;
   const camHeight=4.35+boostBlend*.2;
-  // Car-centered orbit camera: orbits smoothly around the car (±55° left/right, 0°..+55° upward)
+  // Car-centered horizontal orbit (±55° left/right) + upward camera tilt (0°..+55° looking UP, never down/behind!)
   const lookSmooth=1-Math.exp(-dt*18);
   smoothLookYaw+=(lookYaw-smoothLookYaw)*lookSmooth;
   smoothLookPitch+=(lookPitch-smoothLookPitch)*lookSmooth;
 
   const pivotY=car.position.y+1.85;
-  const baseDy=camHeight-1.85;
-  const orbitR=Math.hypot(camDist,baseDy);
-  const baseElev=Math.atan2(baseDy,camDist);
   const orbitYaw=heading-smoothLookYaw;
-  const orbitElev=baseElev+smoothLookPitch;
-  const horizR=Math.cos(orbitElev)*orbitR;
+  // Slightly lower camera height as you look up so looking skyward feels natural & cinematic
+  const pitchFrac=smoothLookPitch/MAX_LOOK;
+  const effHeight=camHeight-pitchFrac*1.35;
   desired.set(
-    car.position.x+Math.sin(orbitYaw)*horizR,
-    pivotY+Math.sin(orbitElev)*orbitR,
-    car.position.z+Math.cos(orbitYaw)*horizR
+    car.position.x+Math.sin(orbitYaw)*camDist,
+    car.position.y+effHeight,
+    car.position.z+Math.cos(orbitYaw)*camDist
   );
   camera.position.lerp(desired,1-Math.exp(-dt*12));
   const minCamY=terrainHeight(camera.position.x,camera.position.z)+1.25;
@@ -2632,7 +2647,18 @@ function frame(){
   const totalShake=camShake+speedJitter;
   if(totalShake>.003){camera.position.x+=(Math.random()-.5)*totalShake;camera.position.y+=(Math.random()-.5)*totalShake;}
 
-  target.set(car.position.x,pivotY,car.position.z);
+  // Aim horizontally straight through the car center, and pitch UPWARD by smoothLookPitch (0°..+55°)
+  const dxC=car.position.x-camera.position.x,dzC=car.position.z-camera.position.z;
+  const horizDist=Math.hypot(dxC,dzC)||.001;
+  const basePitch=Math.atan2(pivotY-camera.position.y,horizDist);
+  const viewPitch=basePitch+smoothLookPitch;
+  const cosP=Math.cos(viewPitch),sinP=Math.sin(viewPitch);
+  const lookR=24;
+  target.set(
+    camera.position.x+(dxC/horizDist)*cosP*lookR,
+    camera.position.y+sinP*lookR,
+    camera.position.z+(dzC/horizDist)*cosP*lookR
+  );
   camera.lookAt(target);
   renderer.render(scene,camera);
 }
