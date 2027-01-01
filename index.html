@@ -540,12 +540,20 @@ function frame(){
           const sideSign=sideDot>=0?1:-1;
           const hitX=st.x+nx*st.r,hitZ=st.z+nz*st.r,hitY=terrainHeight(hitX,hitZ)+.4;
           if(preKmh<155&&st.isBig){
-            // Under 155 km/sa hitting a large boulder: stay outside the rock and rebound BACKWARD into the air!
+            // Large boulder under 155 km/sa: stay outside the rock and launch BACKWARD (opposite to movement)
             car.position.x+=nx*(pen+.18);car.position.z+=nz*(pen+.18);
-            velocity=-Math.sign(velocity||1)*Math.abs(velocity)*(.38+.14*overRatio);
-            verticalVelocity=Math.max(verticalVelocity,9.5+overRatio*9.0);
-            pitchVelocity=-(2.4+overRatio*4.5);
-            rollVelocity=sideSign*(1.5+overRatio*4.2);
+            velocity=-Math.sign(velocity||1)*Math.abs(velocity)*(.42+.14*overRatio);
+            if(preKmh>=144.5){
+              // 145-155 km/sa: full dramatic backward flip / somersault in the opposite direction!
+              verticalVelocity=Math.max(verticalVelocity,18.5+overRatio*9.0);
+              pitchVelocity=-(8.4+overRatio*4.2);
+              rollVelocity=sideSign*(5.4+overRatio*4.4);
+            }else{
+              // 144 km/sa: lighter backward hop
+              verticalVelocity=Math.max(verticalVelocity,10.5);
+              pitchVelocity=-2.6;
+              rollVelocity=sideSign*1.8;
+            }
           }else{
             // Smaller rocks at 144+ km/sa, OR ANY rock/boulder at 155+ km/sa: full forward launch & flip!
             car.position.y=Math.max(car.position.y,st.topY+.15);
