@@ -1545,12 +1545,19 @@ const myNum=100+Math.floor(Math.random()*900);
 const myName='SÜRÜCÜ '+myNum;
 const myHue=Math.floor(Math.random()*360);
 const mpDot=document.getElementById('mpDot'),mpStatus=document.getElementById('mpStatus');
-let mqttClient=null,mpConnected=false,lastNetSend=0;
+let mqttClient=null,mpConnected=false,lastMqttSend=0,lastP2pSend=0;
+
+const ROOM_PREFIX='acik-yol-surus/v1/desert/p/';
+const SIG_PREFIX='acik-yol-surus/v1/desert/sig/';
+const RTC_CFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
 
 function updateMpHud(){
   const total=1+remotePlayers.size;
+  let p2pCount=0;
+  for(const rp of remotePlayers.values())if(rp.p2pOpen)p2pCount++;
   mpDot.classList.toggle('live',mpConnected);
-  mpStatus.textContent=mpConnected?`ÇEVRİMİÇİ · ${total} OYUNCU`:'BAĞLANIYOR...';
+  const tag=p2pCount>0?' · P2P':'';
+  mpStatus.textContent=mpConnected?`ÇEVRİMİÇİ · ${total} OYUNCU${tag}`:'BAĞLANIYOR...';
 }
 
 function attachRemoteCarMesh(rp){
@@ -1563,6 +1570,85 @@ function attachRemoteCarMesh(rp){
   rp.meshReady=true;
 }
 
+function pushRemoteSnapshot(rp,d,viaP2p){
+  const now=performance.now();
+  const senderT=typeof d.t==='number'?d.t:now;
+  // Drop stale out-of-order UDP packets
+  if(rp.lastSenderT!==null&&senderT<=rp.lastSenderT)return;
+  rp.lastSenderT=senderT;
+  // Smoothly align sender monotonic clock to local monotonic clock (absorbs jitter!)
+  const sampleOffset=now-senderT;
+  if(rp.clockOffset===null)rp.clockOffset=sampleOffset;
+  else{
+    // Prefer lower-latency samples (min-filter bias) to keep clock tight against spikes
+    const alpha=sampleOffset<rp.clockOffset?.25:.04;
+    rp.clockOffset+=(sampleOffset-rp.clockOffset)*alpha;
+  }
+  const snap={
+    localT:senderT+rp.clockOffset,
+    pos:new THREE.Vector3(d.x,d.y,d.z),
+    vel:new THREE.Vector3(d.vx||0,d.vy||0,d.vz||0),
+    quat:new THREE.Quaternion().setFromEuler(new THREE.Euler(d.rx||0,d.ry||0,d.rz||0,'YXZ')),
+    v:d.v||0,
+    steer:d.s||0
+  };
+  rp.snaps.push(snap);
+  if(rp.snaps.length>14)rp.snaps.shift();
+  rp.v=snap.v;rp.steer=snap.steer;
+  rp.lastSeen=now;
+  if(viaP2p)rp.lastP2pSeen=now;
+  if(!rp.hasState){
+    rp.group.position.copy(snap.pos);
+    rp.group.quaternion.copy(snap.quat);
+    rp.hasState=true;
+  }
+}
+
+function sendSignal(toId,payload){
+  if(!mqttClient||!mpConnected)return;
+  mqttClient.publish(SIG_PREFIX+toId,JSON.stringify({from:myId,...payload}));
+}
+
+function setupDataChannel(rp,dc){
+  rp.dc=dc;
+  dc.onopen=()=>{rp.p2pOpen=true;updateMpHud();};
+  dc.onclose=()=>{rp.p2pOpen=false;updateMpHud();};
+  dc.onerror=()=>{rp.p2pOpen=false;updateMpHud();};
+  dc.onmessage=ev=>{
+    try{
+      const d=JSON.parse(ev.data);
+      if(d.bye){removeRemote(rp.id);return;}
+      pushRemoteSnapshot(rp,d,true);
+    }catch(_){}
+  };
+}
+
+function ensurePeerConnection(rp,initiator){
+  if(rp.pc||typeof RTCPeerConnection==='undefined')return rp.pc;
+  rp.p2pTryTime=performance.now();
+  const pc=new RTCPeerConnection(RTC_CFG);
+  rp.pc=pc;
+  pc.onicecandidate=e=>{
+    if(e.candidate)sendSignal(rp.id,{type:'ice',cand:e.candidate});
+  };
+  pc.onconnectionstatechange=()=>{
+    if(pc.connectionState==='failed'||pc.connectionState==='closed'){
+      rp.p2pOpen=false;updateMpHud();
+    }
+  };
+  if(initiator){
+    // Unreliable, unordered UDP-style DataChannel: zero TCP head-of-line blocking!
+    const dc=pc.createDataChannel('state',{ordered:false,maxRetransmits:0});
+    setupDataChannel(rp,dc);
+    pc.createOffer().then(off=>pc.setLocalDescription(off)).then(()=>{
+      sendSignal(rp.id,{type:'offer',sdp:pc.localDescription,n:myName,c:myHue});
+    }).catch(()=>{});
+  }else{
+    pc.ondatachannel=e=>setupDataChannel(rp,e.channel);
+  }
+  return pc;
+}
+
 function getOrCreateRemote(id,name,hue){
   let rp=remotePlayers.get(id);
   if(!rp){
@@ -1571,12 +1657,15 @@ function getOrCreateRemote(id,name,hue){
     scene.add(grp);
     rp={
       id,group:grp,wheels:[],meshReady:false,
-      tPos:new THREE.Vector3(),tQuat:new THREE.Quaternion(),
-      v:0,steer:0,lastSeen:performance.now(),hasState:false
+      snaps:[],clockOffset:null,lastSenderT:null,
+      v:0,steer:0,lastSeen:performance.now(),lastP2pSeen:0,hasState:false,
+      pc:null,dc:null,p2pOpen:false,p2pTryTime:0,p2pRetries:0,iceQueue:[]
     };
     attachRemoteCarMesh(rp);
     remotePlayers.set(id,rp);
     updateMpHud();
+    // Deterministic initiator: lexicographically smaller ID starts direct WebRTC P2P!
+    if(myId<id)ensurePeerConnection(rp,true);
   }
   return rp;
 }
@@ -1584,12 +1673,40 @@ function getOrCreateRemote(id,name,hue){
 function removeRemote(id){
   const rp=remotePlayers.get(id);
   if(!rp)return;
+  try{if(rp.dc)rp.dc.close();if(rp.pc)rp.pc.close();}catch(_){}
   scene.remove(rp.group);
   remotePlayers.delete(id);
   updateMpHud();
 }
 
-const ROOM_PREFIX='acik-yol-surus/v1/desert/p/';
+function handleSignal(msg){
+  const from=msg.from;
+  if(!from||from===myId)return;
+  const rp=getOrCreateRemote(from,msg.n,msg.c);
+  if(msg.type==='offer'){
+    const pc=ensurePeerConnection(rp,false);
+    if(!pc)return;
+    pc.setRemoteDescription(new RTCSessionDescription(msg.sdp))
+      .then(()=>{
+        for(const c of rp.iceQueue)pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});
+        rp.iceQueue.length=0;
+        return pc.createAnswer();
+      })
+      .then(ans=>pc.setLocalDescription(ans))
+      .then(()=>sendSignal(from,{type:'answer',sdp:pc.localDescription}))
+      .catch(()=>{});
+  }else if(msg.type==='answer'&&rp.pc){
+    rp.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp))
+      .then(()=>{
+        for(const c of rp.iceQueue)rp.pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});
+        rp.iceQueue.length=0;
+      }).catch(()=>{});
+  }else if(msg.type==='ice'&&msg.cand){
+    if(rp.pc&&rp.pc.remoteDescription)rp.pc.addIceCandidate(new RTCIceCandidate(msg.cand)).catch(()=>{});
+    else rp.iceQueue.push(msg.cand);
+  }
+}
+
 function connectMultiplayer(brokerIdx=0){
   if(typeof mqtt==='undefined'){mpStatus.textContent='ÇEVRİMDIŞI';return;}
   const brokers=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -1604,9 +1721,10 @@ function connectMultiplayer(brokerIdx=0){
   });
   mqttClient=client;
   client.on('connect',()=>{
-    mpConnected=true;
-    updateMpHud();
-    client.subscribe(ROOM_PREFIX+'+');
+    client.subscribe([ROOM_PREFIX+'+',SIG_PREFIX+myId],()=>{
+      mpConnected=true;
+      updateMpHud();
+    });
   });
   client.on('offline',()=>{mpConnected=false;updateMpHud();});
   client.on('error',()=>{
@@ -1615,28 +1733,28 @@ function connectMultiplayer(brokerIdx=0){
     }
   });
   client.on('message',(topic,payload)=>{
+    const raw=payload.toString();
+    if(topic===SIG_PREFIX+myId){
+      try{handleSignal(JSON.parse(raw));}catch(_){}
+      return;
+    }
     const id=topic.slice(ROOM_PREFIX.length);
     if(!id||id===myId)return;
-    const raw=payload.toString();
     if(!raw){removeRemote(id);return;}
     try{
       const d=JSON.parse(raw);
       if(d.bye){removeRemote(id);return;}
       const rp=getOrCreateRemote(id,d.n,d.c);
-      rp.tPos.set(d.x,d.y,d.z);
-      rp.tQuat.setFromEuler(new THREE.Euler(d.rx||0,d.ry||0,d.rz||0,'YXZ'));
-      rp.v=d.v||0;rp.steer=d.s||0;
-      rp.lastSeen=performance.now();
-      if(!rp.hasState){
-        rp.group.position.copy(rp.tPos);
-        rp.group.quaternion.copy(rp.tQuat);
-        rp.hasState=true;
-      }
+      // Ignore slower MQTT relay duplicates while direct P2P WebRTC stream is active!
+      if(rp.p2pOpen&&performance.now()-rp.lastP2pSeen<400){rp.lastSeen=performance.now();return;}
+      pushRemoteSnapshot(rp,d,false);
     }catch(_){}
   });
 }
 addEventListener('beforeunload',()=>{
-  if(mqttClient&&mpConnected){try{mqttClient.publish(ROOM_PREFIX+myId,JSON.stringify({bye:1}));}catch(_){}}
+  const bye=JSON.stringify({bye:1});
+  for(const rp of remotePlayers.values()){if(rp.p2pOpen&&rp.dc){try{rp.dc.send(bye);}catch(_){}}}
+  if(mqttClient&&mpConnected){try{mqttClient.publish(ROOM_PREFIX+myId,bye);}catch(_){}}
 });
 connectMultiplayer(0);
 
@@ -1675,7 +1793,7 @@ for(const btn of document.querySelectorAll('.tbtn')){
 let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,knockVx=0,knockVz=0,heading=spawnHeading,grounded=true,tumbling=false,rockLaunchCd=0,treeLaunchCd=0,mountainHitCd=0,structHitCd=0,lastSupport=terrainHeight(mySpawn.x,mySpawn.z),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
 let previousWheels=Array(4).fill(terrainHeight(mySpawn.x,mySpawn.z));
 const speedEl=document.getElementById('speed'),speedBox=document.getElementById('speedBox'),clock=new THREE.Clock();
-const target=new THREE.Vector3(),desired=new THREE.Vector3();
+const target=new THREE.Vector3(),desired=new THREE.Vector3(),_targetP=new THREE.Vector3(),_targetQ=new THREE.Quaternion();
 const wheelLayout=[[-1.08,-1.36],[-1.08,1.32],[1.08,-1.36],[1.08,1.32]],wheelRadius=.48;
 
 function frame(){
@@ -2212,39 +2330,109 @@ function frame(){
   steerVisual+=(steer*.38-steerVisual)*Math.min(1,dt*10);
   for(let i=0;i<wheelMeshes.length;i++){const wheel=wheelMeshes[i];wheel.rotation.x-=velocity*dt/wheelRadius;if(i===0||i===2)wheel.rotation.y=steerVisual}
 
-  // Broadcast local car state at 20 Hz & smoothly interpolate all remote players!
+  // Broadcast local car state: 30 Hz direct P2P WebRTC (UDP-style) + adaptive MQTT fallback/discovery
   const nowMs=performance.now();
-  if(mqttClient&&mpConnected&&nowMs-lastNetSend>=50){
-    lastNetSend=nowMs;
-    mqttClient.publish(ROOM_PREFIX+myId,JSON.stringify({
-      n:myName,c:myHue,
-      x:+car.position.x.toFixed(2),y:+car.position.y.toFixed(2),z:+car.position.z.toFixed(2),
-      rx:+car.rotation.x.toFixed(3),ry:+car.rotation.y.toFixed(3),rz:+car.rotation.z.toFixed(3),
-      v:+velocity.toFixed(2),s:+steerVisual.toFixed(2)
-    }));
+  const buildStatePacket=()=>JSON.stringify({
+    t:Math.round(nowMs),n:myName,c:myHue,
+    x:+car.position.x.toFixed(2),y:+car.position.y.toFixed(2),z:+car.position.z.toFixed(2),
+    vx:+moveVx.toFixed(2),vy:+verticalVelocity.toFixed(2),vz:+moveVz.toFixed(2),
+    rx:+car.rotation.x.toFixed(3),ry:+car.rotation.y.toFixed(3),rz:+car.rotation.z.toFixed(3),
+    v:+velocity.toFixed(2),s:+steerVisual.toFixed(2)
+  });
+  let stateStr=null,hasNonP2pPeer=false;
+  for(const rp of remotePlayers.values())if(!rp.p2pOpen){hasNonP2pPeer=true;break;}
+
+  // Direct WebRTC DataChannel at 30 Hz (~33ms) for zero-jitter local/internet P2P sync!
+  if(nowMs-lastP2pSend>=33){
+    for(const rp of remotePlayers.values()){
+      if(rp.p2pOpen&&rp.dc&&rp.dc.readyState==='open'){
+        if(!stateStr)stateStr=buildStatePacket();
+        try{rp.dc.send(stateStr);}catch(_){}
+      }
+    }
+    if(stateStr)lastP2pSend=nowMs;
   }
-  const interpAlpha=1-Math.exp(-dt*14);
+  // MQTT: 14 Hz when any peer needs relay fallback, or light 1 Hz discovery beacon when all peers are on P2P!
+  const mqttInterval=(remotePlayers.size===0||hasNonP2pPeer)?72:1000;
+  if(mqttClient&&mpConnected&&nowMs-lastMqttSend>=mqttInterval){
+    lastMqttSend=nowMs;
+    if(!stateStr)stateStr=buildStatePacket();
+    mqttClient.publish(ROOM_PREFIX+myId,stateStr);
+  }
+
+  // Smooth Hermite Snapshot Interpolation + Velocity Dead-Reckoning (zero stop-and-teleport!)
+  const smoothGain=1-Math.exp(-dt*22);
   for(const [id,rp] of remotePlayers){
-    if(nowMs-rp.lastSeen>5500){removeRemote(id);continue;}
-    if(!rp.hasState)continue;
-    rp.group.position.lerp(rp.tPos,interpAlpha);
-    rp.group.quaternion.slerp(rp.tQuat,interpAlpha);
+    if(nowMs-rp.lastSeen>6000){removeRemote(id);continue;}
+    // Retry WebRTC P2P handshake once if initial signaling missed
+    if(myId<id&&!rp.p2pOpen&&rp.p2pRetries<2&&nowMs-rp.p2pTryTime>5000){
+      rp.p2pRetries++;
+      try{if(rp.dc)rp.dc.close();if(rp.pc)rp.pc.close();}catch(_){}
+      rp.pc=null;rp.dc=null;rp.iceQueue.length=0;
+      ensurePeerConnection(rp,true);
+    }
+    if(!rp.hasState||rp.snaps.length===0)continue;
+
+    const renderDelay=rp.p2pOpen?55:135;
+    const renderT=nowMs-renderDelay;
+    const snaps=rp.snaps;
+    let s0=snaps[0],s1=snaps[snaps.length-1];
+
+    if(renderT<=snaps[0].localT){
+      _targetP.copy(snaps[0].pos);
+      _targetQ.copy(snaps[0].quat);
+    }else if(renderT>=s1.localT){
+      // Smooth velocity dead-reckoning extrapolation (never freezes between packets!)
+      const extDt=Math.min(.32,(renderT-s1.localT)/1000);
+      _targetP.copy(s1.pos).addScaledVector(s1.vel,extDt);
+      if(Math.abs(s1.vel.y)<.5){
+        const gh=terrainHeight(_targetP.x,_targetP.z);
+        _targetP.y=Math.max(gh,_targetP.y);
+      }
+      _targetQ.copy(s1.quat);
+    }else{
+      // Find bracketing snapshots [s0, s1] and evaluate C1-continuous Cubic Hermite spline!
+      for(let k=snaps.length-1;k>=1;k--){
+        if(snaps[k-1].localT<=renderT&&renderT<=snaps[k].localT){
+          s0=snaps[k-1];s1=snaps[k];break;
+        }
+      }
+      const segMs=Math.max(1,s1.localT-s0.localT);
+      const u=clamp01((renderT-s0.localT)/segMs);
+      const dtSeg=Math.min(.4,segMs/1000);
+      const u2=u*u,u3=u2*u;
+      const h00=2*u3-3*u2+1,h10=u3-2*u2+u,h01=-2*u3+3*u2,h11=u3-u2;
+      _targetP.set(
+        h00*s0.pos.x+h10*s0.vel.x*dtSeg+h01*s1.pos.x+h11*s1.vel.x*dtSeg,
+        h00*s0.pos.y+h10*s0.vel.y*dtSeg+h01*s1.pos.y+h11*s1.vel.y*dtSeg,
+        h00*s0.pos.z+h10*s0.vel.z*dtSeg+h01*s1.pos.z+h11*s1.vel.z*dtSeg
+      );
+      _targetQ.copy(s0.quat).slerp(s1.quat,u);
+    }
+
+    if(rp.group.position.distanceToSquared(_targetP)>225){
+      rp.group.position.copy(_targetP);
+      rp.group.quaternion.copy(_targetQ);
+    }else{
+      rp.group.position.lerp(_targetP,smoothGain);
+      rp.group.quaternion.slerp(_targetQ,smoothGain);
+    }
+
     for(let i=0;i<rp.wheels.length;i++){
       rp.wheels[i].rotation.x-=rp.v*dt/wheelRadius;
       if(i===0||i===2)rp.wheels[i].rotation.y=rp.steer;
     }
-    // Emit sand dust behind fast-moving remote cars when nearby!
     if(Math.abs(rp.v)>4&&rp.group.position.distanceTo(car.position)<95&&Math.random()<.35){
       const p=rp.group.position;
       spawnDust(p.x+(Math.random()-.5)*1.4,p.y+.35,p.z+(Math.random()-.5)*1.4,(Math.random()-.5)*1.5,.9,(Math.random()-.5)*1.5,.75);
     }
-    // Gentle solid car-to-car bumper push
+    // Tight physical car-to-car bumper collision (only when actually touching & approaching!)
     const dx=car.position.x-rp.group.position.x,dz=car.position.z-rp.group.position.z;
     const d2=dx*dx+dz*dz;
-    if(d2<9.5&&Math.abs(car.position.y-rp.group.position.y)<2.2){
-      const d=Math.sqrt(d2)||.01,nx=dx/d,nz=dz/d,pen=Math.sqrt(9.5)-d;
+    if(d2<6.2&&Math.abs(car.position.y-rp.group.position.y)<2.1){
+      const d=Math.sqrt(d2)||.01,nx=dx/d,nz=dz/d,pen=Math.sqrt(6.2)-d;
       car.position.x+=nx*pen*.5;car.position.z+=nz*pen*.5;
-      knockVx+=nx*2.2;knockVz+=nz*2.2;
+      if(moveVx*nx+moveVz*nz<0){knockVx+=nx*1.8;knockVz+=nz*1.8;}
     }
   }
 
