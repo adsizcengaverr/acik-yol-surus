@@ -476,89 +476,338 @@ grassMesh.instanceColor.needsUpdate=true;
 scene.add(grassMesh);
 
 // ---------------------------------------------------------------------------
-// Desert Trees: Date Palms (mainly around oases) & Rare Desert Acacias
+// High-Poly PBR Desert Trees: Seamless Date Palms & Gnarled Desert Acacias
 // ---------------------------------------------------------------------------
 const trees=[];
-const trunkPalmMat=mat('#7c5c3c',.94),trunkAcaciaMat=mat('#5e4934',.95);
-const palmFrondMat=new THREE.MeshStandardMaterial({color:'#4d7238',roughness:.78,side:THREE.DoubleSide,envMapIntensity:.2});
-const acaciaLeafMat=mat('#6d7c46',.88);
-const dateMat=mat('#73381c',.75);
+
+// Procedural PBR Bark Albedo + Normal Map (seamless fibrous palm & cracked acacia bark)
+function makeBarkTextures(isPalm){
+  const S=256;
+  const colC=document.createElement('canvas');colC.width=colC.height=S;const cCtx=colC.getContext('2d');
+  const nrmC=document.createElement('canvas');nrmC.width=nrmC.height=S;const nCtx=nrmC.getContext('2d');
+  const cImg=cCtx.createImageData(S,S),nImg=nCtx.createImageData(S,S),hMap=new Float32Array(S*S);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const u=x/S*Math.PI*2,v=y/S*Math.PI*2;
+    let h=0;
+    if(isPalm){
+      // Overlapping diamond leaf-scar rings + vertical fibers
+      const ring=Math.sin(v*18+Math.sin(u*6)*.65)*.38+.5;
+      const diamond=Math.cos(u*8+v*9)*Math.cos(u*8-v*9)*.22;
+      const fiber=(hash2(x,Math.floor(y/2))-.5)*.18;
+      h=clamp01(ring+diamond+fiber);
+    }else{
+      // Deep vertical furrowed acacia bark
+      const furrow=.5+.28*Math.sin(u*11+Math.sin(v*3)*1.1)+.15*Math.sin(u*23-v*2);
+      const rough=(hash2(x,y)-.5)*.22;
+      h=clamp01(furrow+rough);
+    }
+    hMap[y*S+x]=h;
+    const idx=(y*S+x)*4;
+    const baseR=isPalm?126:98,baseG=isPalm?96:77,baseB=isPalm?64:54;
+    const sh=.62+.56*h;
+    cImg.data[idx]=Math.min(255,baseR*sh);
+    cImg.data[idx+1]=Math.min(255,baseG*sh);
+    cImg.data[idx+2]=Math.min(255,baseB*sh);
+    cImg.data[idx+3]=255;
+  }
+  const bAt=(x,y)=>hMap[((y%S+S)%S)*S+((x%S+S)%S)];
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const idx=(y*S+x)*4;
+    const dx=(bAt(x+1,y)-bAt(x-1,y))*3.6,dy=(bAt(x,y+1)-bAt(x,y-1))*3.6;
+    const inv=1/Math.hypot(dx,dy,1);
+    nImg.data[idx]=Math.round((-dx*inv*.5+.5)*255);
+    nImg.data[idx+1]=Math.round((-dy*inv*.5+.5)*255);
+    nImg.data[idx+2]=Math.round((inv*.5+.5)*255);
+    nImg.data[idx+3]=255;
+  }
+  cCtx.putImageData(cImg,0,0);nCtx.putImageData(nImg,0,0);
+  const map=new THREE.CanvasTexture(colC),normalMap=new THREE.CanvasTexture(nrmC);
+  map.colorSpace=THREE.SRGBColorSpace;
+  for(const t of [map,normalMap]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;}
+  return {map,normalMap};
+}
+
+// High-res Alpha-Tested Feathered Palm Frond Texture (dozens of fine pointed leaflets!)
+function makePalmFrondTexture(){
+  const W=512,H=1024;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  // Central woody rachis spine
+  const spGrad=ctx.createLinearGradient(0,H,0,0);
+  spGrad.addColorStop(0,'#7b6c3a');spGrad.addColorStop(.3,'#647c38');spGrad.addColorStop(1,'#7d9644');
+  ctx.strokeStyle=spGrad;ctx.lineCap='round';
+  for(let y=H-20;y>18;y-=4){
+    const t=1-y/H;
+    ctx.lineWidth=14*(1-t*.82);
+    ctx.beginPath();ctx.moveTo(W/2,y);ctx.lineTo(W/2,y-6);ctx.stroke();
+  }
+  // 42 pairs of long tapered V-angled leaflets radiating outward
+  const pairs=44;
+  for(let i=0;i<pairs;i++){
+    const t=i/(pairs-1);
+    const y=H-55-t*(H-85);
+    const env=Math.sin(Math.pow(t,.72)*Math.PI);
+    const len=(55+env*188)*(1-t*.22);
+    const w=7+env*8;
+    for(const side of [-1,1]){
+      const tipX=W/2+side*len;
+      const tipY=y-len*(.28+t*.48);
+      const midX=W/2+side*len*.52;
+      const midY=y-len*(.18+t*.25)-w*.7;
+      const g=ctx.createLinearGradient(W/2,y,tipX,tipY);
+      const vShade=(i%3)*8;
+      g.addColorStop(0,`rgb(${52+vShade},${88+vShade},${34})`);
+      g.addColorStop(.65,`rgb(${74+vShade},${116+vShade},${44})`);
+      g.addColorStop(1,`rgb(${124+vShade},${136+vShade},${62})`); // sun-kissed desert tip
+      ctx.fillStyle=g;
+      ctx.beginPath();
+      ctx.moveTo(W/2,y+w*.42);
+      ctx.quadraticCurveTo(midX,midY-w*.55,tipX,tipY);
+      ctx.quadraticCurveTo(midX,midY+w*.75,W/2,y-w*.42);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  const tex=new THREE.CanvasTexture(c);
+  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+  return tex;
+}
+
+// High-res Alpha-Tested Desert Acacia Bipinnate Leaf Cluster Texture
+function makeAcaciaCanopyTexture(){
+  const S=512;
+  const c=document.createElement('canvas');c.width=c.height=S;const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,S,S);
+  // Subtle dark woody twigs inside the cluster
+  ctx.strokeStyle='#4e3d2b';ctx.lineWidth=4;
+  for(let i=0;i<9;i++){
+    const a=(i/9)*Math.PI*2+.2;
+    ctx.beginPath();ctx.moveTo(S/2,S/2);ctx.lineTo(S/2+Math.cos(a)*155,S/2+Math.sin(a)*155);ctx.stroke();
+  }
+  // 520 crisp small desert-acacia leaflets forming a natural organic silhouette
+  let sRng=135791;
+  const sr=()=>{sRng=(sRng*1664525+1013904223)>>>0;return sRng/4294967296;};
+  for(let i=0;i<560;i++){
+    const ang=sr()*Math.PI*2;
+    const rad=Math.pow(sr(),.62)*228;
+    const x=S/2+Math.cos(ang)*rad,y=S/2+Math.sin(ang)*rad;
+    const rx=10+sr()*16,ry=4+sr()*7;
+    const shade=.72+sr()*.42-(rad/235)*.12;
+    const r=Math.round(92*shade),g=Math.round(118*shade),b=Math.round(54*shade);
+    ctx.fillStyle=`rgb(${r},${g},${b})`;
+    ctx.save();ctx.translate(x,y);ctx.rotate(ang+(sr()-.5)*1.2);
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+  const tex=new THREE.CanvasTexture(c);
+  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+  return tex;
+}
+
+const palmBarkTex=makeBarkTextures(true);
+const acaciaBarkTex=makeBarkTextures(false);
+const palmBarkMat=new THREE.MeshStandardMaterial({map:palmBarkTex.map,normalMap:palmBarkTex.normalMap,normalScale:new THREE.Vector2(1.4,1.4),roughness:.92,envMapIntensity:.18});
+const acaciaBarkMat=new THREE.MeshStandardMaterial({map:acaciaBarkTex.map,normalMap:acaciaBarkTex.normalMap,normalScale:new THREE.Vector2(1.5,1.5),roughness:.94,envMapIntensity:.16});
+const palmFrondMat=new THREE.MeshStandardMaterial({map:makePalmFrondTexture(),alphaTest:.35,roughness:.76,metalness:.02,side:THREE.DoubleSide,envMapIntensity:.28});
+const acaciaLeafMat=new THREE.MeshStandardMaterial({map:makeAcaciaCanopyTexture(),alphaTest:.38,roughness:.84,metalness:.02,side:THREE.DoubleSide,envMapIntensity:.22});
+const dateClusterMat=new THREE.MeshStandardMaterial({color:'#7a3d18',roughness:.55,metalness:.08,envMapIntensity:.35});
+
+// Build a single continuous, smooth, tapered curved tube mesh along a 3D spline (zero gaps!)
+function buildSmoothTaperedTrunk(curve,rBot,rTop,tubularSegs,radialSegs,uvRepeatY=6,palmRibs=false){
+  const frames=curve.computeFrenetFrames(tubularSegs,false);
+  const pos=[],norm=[],uv=[],idx=[];
+  const P=new THREE.Vector3(),N=new THREE.Vector3();
+  for(let i=0;i<=tubularSegs;i++){
+    const t=i/tubularSegs;
+    curve.getPointAt(t,P);
+    const flare=Math.exp(-t*10)*.34*rBot; // natural root buttress flare at ground
+    const rib=palmRibs?(.025*rBot*Math.sin(t*Math.PI*2*22)):0;
+    const rad=rBot*(1-t)+rTop*t+flare+rib;
+    const nVec=frames.normals[i],bVec=frames.binormals[i];
+    for(let j=0;j<=radialSegs;j++){
+      const u=j/radialSegs,ang=u*Math.PI*2;
+      const ca=Math.cos(ang),sa=Math.sin(ang);
+      N.set(ca*nVec.x+sa*bVec.x,ca*nVec.y+sa*bVec.y,ca*nVec.z+sa*bVec.z).normalize();
+      pos.push(P.x+N.x*rad,P.y+N.y*rad,P.z+N.z*rad);
+      norm.push(N.x,N.y,N.z);
+      uv.push(u*2,t*uvRepeatY);
+    }
+  }
+  const stride=radialSegs+1;
+  for(let i=0;i<tubularSegs;i++)for(let j=0;j<radialSegs;j++){
+    const a=i*stride+j,b=a+stride,c=b+1,d=a+1;
+    idx.push(a,b,d, b,c,d);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('normal',new THREE.Float32BufferAttribute(norm,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geo.setIndex(idx);
+  return geo;
+}
+
+// High-poly smoothly arched 3D V-folded palm frond mesh (shared geometry!)
+function buildCurvedPalmFrondGeo(){
+  const segL=14,segW=4;
+  const pos=[],uv=[],idx=[];
+  const len=4.2,halfW=1.08;
+  for(let il=0;il<=segL;il++){
+    const v=il/segL; // 0=base at crown, 1=drooping tip
+    const z=v*len;
+    // Graceful upward arch then natural drooping tip
+    const archY=Math.sin(v*Math.PI*.82)*1.05-v*v*1.45;
+    for(let iw=0;iw<=segW;iw++){
+      const u=iw/segW; // 0..1 across width
+      const s=u*2-1;   // -1..+1
+      const x=s*halfW;
+      // Realistic V-fold cross section so fronds have rich 3D volume from every angle
+      const foldY=-Math.abs(s)*.24*(1-v*.35);
+      pos.push(x,archY+foldY,z);
+      uv.push(u,v);
+    }
+  }
+  const stride=segW+1;
+  for(let il=0;il<segL;il++)for(let iw=0;iw<segW;iw++){
+    const a=il*stride+iw,b=a+stride,c=b+1,d=a+1;
+    idx.push(a,b,d, b,c,d);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+const sharedPalmFrondGeo=buildCurvedPalmFrondGeo();
+
+// Smoothly domed organic foliage pad geometry for acacia canopies (shared geometry!)
+function buildDomedCanopyGeo(){
+  const g=new THREE.PlaneGeometry(3.8,3.8,8,8);
+  g.rotateX(-Math.PI/2);
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z)/1.9;
+    p.setY(i,Math.max(0,1-r*r)*.52);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+const sharedAcaciaCanopyGeo=buildDomedCanopyGeo();
 
 function createDatePalm(x,z,scale=1){
   const y=terrainHeight(x,z);
   const g=new THREE.Group();
-  g.position.set(x,y-.08,z);
-  const segs=8,totalH=(5.8+rand()*2.6)*scale;
-  const curveX=(rand()-.5)*1.4*scale,curveZ=(rand()-.5)*1.4*scale;
-  let px=0,py=0,pz=0;
-  for(let s=0;s<segs;s++){
-    const t0=s/segs,t1=(s+1)/segs;
-    const nx=curveX*t1*t1,ny=totalH*t1,nz=curveZ*t1*t1;
-    const rBot=(.34-.15*t0)*scale,rTop=(.34-.15*t1)*scale;
-    const segLen=Math.hypot(nx-px,ny-py,nz-pz);
-    const seg=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBot,segLen+.08,8),trunkPalmMat);
-    seg.position.set((px+nx)*.5,(py+ny)*.5,(pz+nz)*.5);
-    seg.lookAt(x+nx,y+ny,z+nz);seg.rotateX(Math.PI/2);
-    seg.castShadow=true;seg.receiveShadow=true;
-    g.add(seg);
-    px=nx;py=ny;pz=nz;
-  }
-  // Crown of arching palm fronds
-  const crown=new THREE.Group();crown.position.set(px,py,pz);g.add(crown);
-  const nFronds=11;
-  for(let f=0;f<nFronds;f++){
-    const ang=(f/nFronds)*Math.PI*2+(rand()-.5)*.25;
-    const frond=new THREE.Group();frond.rotation.y=ang;
-    const len=(2.6+rand()*.9)*scale;
-    for(let k=0;k<4;k++){
-      const kt=k/4;
-      const blade=new THREE.Mesh(new THREE.BoxGeometry((.65-kt*.38)*scale,.06*scale,(len/4)*1.12),palmFrondMat);
-      blade.position.set(0,Math.sin(kt*Math.PI)*.42*scale-kt*kt*.95*scale,(kt+.12)*len);
-      blade.rotation.x=.18+kt*.62;
-      blade.castShadow=true;
-      frond.add(blade);
+  g.position.set(x,y-.18,z);
+  // Tall majestic desert palm (9.5m - 13.5m) with ONE continuous seamless curved trunk!
+  const totalH=(9.6+rand()*3.6)*scale;
+  const leanX=(rand()-.5)*2.4*scale,leanZ=(rand()-.5)*2.4*scale;
+  const curve=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0,0,0),
+    new THREE.Vector3(leanX*.22,totalH*.32,leanZ*.22),
+    new THREE.Vector3(leanX*.68,totalH*.68,leanZ*.68),
+    new THREE.Vector3(leanX,totalH,leanZ)
+  ]);
+  const trunkGeo=buildSmoothTaperedTrunk(curve,.40*scale,.19*scale,38,16,9,true);
+  const trunkMesh=new THREE.Mesh(trunkGeo,palmBarkMat);
+  trunkMesh.castShadow=true;trunkMesh.receiveShadow=true;
+  g.add(trunkMesh);
+
+  // Crown base & 17 lush feathered fronds in two natural tiers
+  const crown=new THREE.Group();
+  crown.position.set(leanX,totalH-.08,leanZ);
+  g.add(crown);
+  const heart=new THREE.Mesh(new THREE.SphereGeometry(.34*scale,14,10),palmBarkMat);
+  heart.scale.y=1.35;crown.add(heart);
+
+  for(let tier=0;tier<2;tier++){
+    const count=tier===0?10:7;
+    for(let f=0;f<count;f++){
+      const ang=(f/count)*Math.PI*2+tier*.32+(rand()-.5)*.22;
+      const fm=new THREE.Mesh(sharedPalmFrondGeo,palmFrondMat);
+      const fScale=(tier===0?.95+rand()*.22:.72+rand()*.18)*scale;
+      fm.scale.set(fScale,fScale,fScale);
+      fm.rotation.order='YXZ';
+      fm.rotation.y=ang;
+      fm.rotation.x=tier===0?(.14+rand()*.18):(-.28-rand()*.22);
+      fm.rotation.z=(rand()-.5)*.16;
+      fm.castShadow=true;fm.receiveShadow=true;
+      crown.add(fm);
     }
-    crown.add(frond);
   }
-  // Date clusters under crown
-  for(let d=0;d<3;d++){
-    const da=d*2.1;
-    const dtM=new THREE.Mesh(new THREE.DodecahedronGeometry(.22*scale,0),dateMat);
-    dtM.position.set(Math.cos(da)*.35*scale,-.35*scale,Math.sin(da)*.35*scale);
-    crown.add(dtM);
+  // Hanging amber-brown date fruit clusters
+  for(let d=0;d<4;d++){
+    const da=(d/4)*Math.PI*2+.4;
+    const cl=new THREE.Mesh(new THREE.SphereGeometry(.26*scale,10,8),dateClusterMat);
+    cl.scale.set(.85,1.45,.85);
+    cl.position.set(Math.cos(da)*.42*scale,-.48*scale,Math.sin(da)*.42*scale);
+    crown.add(cl);
   }
   scene.add(g);
-  trees.push({x,z,r:.42*scale,topY:y+totalH});
+  trees.push({x,z,r:.46*scale,topY:y+totalH});
 }
 
 function createDesertAcacia(x,z,scale=1){
   const y=terrainHeight(x,z);
   const g=new THREE.Group();
-  g.position.set(x,y-.08,z);
-  const trunkH=(2.4+rand()*1.1)*scale;
-  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*scale,.32*scale,trunkH,7),trunkAcaciaMat);
-  trunk.position.y=trunkH*.5;
-  trunk.rotation.z=(rand()-.5)*.16;
-  trunk.castShadow=true;trunk.receiveShadow=true;
-  g.add(trunk);
-  // 3-4 spreading branches with flat umbrella-like desert canopy pads
-  const nBr=3+Math.floor(rand()*2);
-  for(let b=0;b<nBr;b++){
-    const a=(b/nBr)*Math.PI*2+rand()*.6;
-    const brLen=(1.5+rand()*.9)*scale;
-    const br=new THREE.Mesh(new THREE.CylinderGeometry(.08*scale,.14*scale,brLen,6),trunkAcaciaMat);
-    br.position.set(Math.cos(a)*brLen*.35,trunkH+brLen*.28,Math.sin(a)*brLen*.35);
-    br.rotation.z=-Math.cos(a)*.78;br.rotation.x=Math.sin(a)*.78;
-    br.castShadow=true;
-    g.add(br);
-    const pad=new THREE.Mesh(new THREE.DodecahedronGeometry((1.15+rand()*.45)*scale,1),acaciaLeafMat);
-    pad.scale.set(1.4,.32,1.25);
-    pad.position.set(Math.cos(a)*brLen*.72,trunkH+brLen*.58,Math.sin(a)*brLen*.72);
-    pad.castShadow=true;pad.receiveShadow=true;
-    g.add(pad);
+  g.position.set(x,y-.18,z);
+  // Tall majestic Saharan umbrella-thorn acacia (6.0m - 8.4m) with seamless gnarled trunk & branching!
+  const trunkH=(3.8+rand()*1.4)*scale;
+  const bendX=(rand()-.5)*.9*scale,bendZ=(rand()-.5)*.9*scale;
+  const trunkCurve=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0,0,0),
+    new THREE.Vector3(bendX*.45,trunkH*.45,bendZ*.45),
+    new THREE.Vector3(bendX,trunkH,bendZ)
+  ]);
+  const trunkMesh=new THREE.Mesh(buildSmoothTaperedTrunk(trunkCurve,.38*scale,.21*scale,22,14,5,false),acaciaBarkMat);
+  trunkMesh.castShadow=true;trunkMesh.receiveShadow=true;
+  g.add(trunkMesh);
+
+  // 4-5 gracefully curving primary limbs + forked sub-branches + layered domed foliage canopies
+  const nLimbs=4+Math.floor(rand()*2);
+  let maxTop=trunkH;
+  for(let b=0;b<nLimbs;b++){
+    const a=(b/nLimbs)*Math.PI*2+(rand()-.5)*.45;
+    const reach=(2.4+rand()*1.4)*scale,rise=(1.9+rand()*1.2)*scale;
+    const midX=bendX+Math.cos(a)*reach*.52,midY=trunkH+rise*.58,midZ=bendZ+Math.sin(a)*reach*.52;
+    const endX=bendX+Math.cos(a)*reach,endY=trunkH+rise,endZ=bendZ+Math.sin(a)*reach;
+    maxTop=Math.max(maxTop,endY+1.2*scale);
+    const bCurve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(bendX,trunkH-.22*scale,bendZ),
+      new THREE.Vector3(midX,midY,midZ),
+      new THREE.Vector3(endX,endY,endZ)
+    ]);
+    const limb=new THREE.Mesh(buildSmoothTaperedTrunk(bCurve,.17*scale,.065*scale,14,10,3,false),acaciaBarkMat);
+    limb.castShadow=true;limb.receiveShadow=true;
+    g.add(limb);
+
+    // Secondary fork branch for natural organic density
+    const sa=a+(rand()<.5?1:-1)*(.55+rand()*.4);
+    const sEndX=midX+Math.cos(sa)*reach*.55,sEndY=midY+rise*.48,sEndZ=midZ+Math.sin(sa)*reach*.55;
+    const sCurve=new THREE.CatmullRomCurve3([
+      new THREE.Vector3(midX,midY,midZ),
+      new THREE.Vector3((midX+sEndX)*.5,midY+rise*.28,(midZ+sEndZ)*.5),
+      new THREE.Vector3(sEndX,sEndY,sEndZ)
+    ]);
+    const sub=new THREE.Mesh(buildSmoothTaperedTrunk(sCurve,.095*scale,.04*scale,10,8,2,false),acaciaBarkMat);
+    sub.castShadow=true;
+    g.add(sub);
+
+    // Layered high-detail leaf canopy decks at limb & sub-branch tips
+    for(const [cx,cy,cz,cs] of [[endX,endY,endZ,1.05+rand()*.3],[sEndX,sEndY,sEndZ,.8+rand()*.25]]){
+      for(let layer=0;layer<2;layer++){
+        const pad=new THREE.Mesh(sharedAcaciaCanopyGeo,acaciaLeafMat);
+        const s=cs*scale*(layer===0?1.0:.78);
+        pad.scale.set(s,s*(.85+layer*.35),s);
+        pad.position.set(cx,cy+layer*.34*scale-.12*scale,cz);
+        pad.rotation.y=rand()*Math.PI*2;
+        pad.rotation.x=(rand()-.5)*.14;pad.rotation.z=(rand()-.5)*.14;
+        pad.castShadow=true;pad.receiveShadow=true;
+        g.add(pad);
+      }
+    }
   }
   scene.add(g);
-  trees.push({x,z,r:.42*scale,topY:y+trunkH+1.8*scale});
+  trees.push({x,z,r:.46*scale,topY:y+maxTop});
 }
 
 // Denser desert trees within a small ring around each of the 2 oases
@@ -568,8 +817,8 @@ for(const o of oases){
     const a=(i/nOasisTrees)*Math.PI*2+(rand()-.5)*.35;
     const dist=o.waterR+3.5+rand()*(o.shoreR-o.waterR-2.5);
     const tx=o.x+Math.cos(a)*dist,tz=o.z+Math.sin(a)*dist;
-    if(rand()<.72)createDatePalm(tx,tz,.88+rand()*.38);
-    else createDesertAcacia(tx,tz,.85+rand()*.35);
+    if(rand()<.72)createDatePalm(tx,tz,.95+rand()*.32);
+    else createDesertAcacia(tx,tz,.95+rand()*.32);
   }
 }
 // Very rare solitary desert trees scattered across the open desert
@@ -582,8 +831,8 @@ for(let attempt=0,placed=0;attempt<250&&placed<16;attempt++){
   for(const tr of trees){if(Math.hypot(tx-tr.x,tz-tr.z)<36){tooClose=true;break;}}
   if(tooClose)continue;
   placed++;
-  if(rand()<.75)createDesertAcacia(tx,tz,.8+rand()*.45);
-  else createDatePalm(tx,tz,.82+rand()*.3);
+  if(rand()<.72)createDesertAcacia(tx,tz,.95+rand()*.35);
+  else createDatePalm(tx,tz,.92+rand()*.28);
 }
 
 // ---------------------------------------------------------------------------
