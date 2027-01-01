@@ -3,21 +3,76 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Boş Alan — Sürüş</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:120px}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright{position:absolute;right:30px;top:28px;padding:9px 12px;border-radius:30px;background:#fff2;color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750}.crosshair{position:absolute;left:50%;top:53%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.35}.crosshair:before,.crosshair:after{content:'';position:absolute;background:#fff}.crosshair:before{left:10px;top:0;width:1px;height:22px}.crosshair:after{top:10px;left:0;height:1px;width:22px}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}@media(max-width:600px){.brand{left:20px;top:20px}.panel{left:20px;bottom:20px}.topright{right:18px;top:20px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright{position:absolute;right:30px;top:28px;padding:9px 12px;border-radius:30px;background:#fff2;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750}.crosshair{position:absolute;left:50%;top:53%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.35}.crosshair:before,.crosshair:after{content:'';position:absolute;background:#fff}.crosshair:before{left:10px;top:0;width:1px;height:22px}.crosshair:after{top:10px;left:0;height:1px;width:22px}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}
+.touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.boost{height:52px;width:72px;font-size:11px;letter-spacing:.1em;color:#ffd27d}
+@media(hover:none)and (pointer:coarse){.touch-ui{display:block}.hint{display:none}.panel{bottom:108px}}
+@media(max-width:600px){.brand{left:20px;top:20px}.panel{left:20px}.topright{right:18px;top:20px}}
 </style>
-</head><body><div class="hud"><div class="brand"><div class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright">SERBEST SÜRÜŞ</div><div class="crosshair"></div><div class="panel"><div class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SHIFT</b> hızlan</div></div></div><div class="vignette"></div>
+</head><body><div class="hud"><div class="brand"><div class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright">SERBEST SÜRÜŞ</div><div class="crosshair"></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SHIFT</b> hızlan</div></div></div><div class="vignette"></div>
+<div class="touch-ui">
+  <div class="touch-group touch-left"><button class="tbtn" data-key="KeyA">◀</button><button class="tbtn" data-key="KeyD">▶</button></div>
+  <div class="touch-group touch-right"><button class="tbtn" data-key="KeyS">GERİ</button><div style="display:flex;flex-direction:column;gap:8px"><button class="tbtn boost" data-key="ShiftLeft">TURBO</button><button class="tbtn tall" data-key="KeyW">GAZ</button></div></div>
+</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color('#b9d6dc');scene.fog=new THREE.Fog('#b9d6dc',120,450);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.appendChild(renderer.domElement);
-const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
-scene.add(new THREE.HemisphereLight('#fff5df','#80633e',1.45));const sun=new THREE.DirectionalLight('#fff0d0',2.55);sun.position.set(-35,55,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-.0003;sun.shadow.normalBias=.035;scene.add(sun);scene.add(sun.target);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#c8dde0');
+scene.fog=new THREE.FogExp2('#d3dfd8',.0029);
+
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,550);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.16;
+document.body.appendChild(renderer.domElement);
+
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
+
+// Atmospheric gradient sky dome + warm desert sun glow
+const skyGeo=new THREE.SphereGeometry(480,32,20);
+const skyMat=new THREE.ShaderMaterial({
+  side:THREE.BackSide,depthWrite:false,fog:false,
+  uniforms:{
+    uTop:{value:new THREE.Color('#7fb4cf')},
+    uMid:{value:new THREE.Color('#c6dde2')},
+    uHor:{value:new THREE.Color('#ecdcc0')},
+    uSunDir:{value:new THREE.Vector3(-35,55,22).normalize()}
+  },
+  vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader:`uniform vec3 uTop,uMid,uHor,uSunDir;varying vec3 vDir;
+  void main(){
+    float h=clamp(vDir.y,0.0,1.0);
+    vec3 col=mix(uHor,uMid,smoothstep(0.0,0.22,h));
+    col=mix(col,uTop,smoothstep(0.20,0.85,h));
+    float s=max(dot(normalize(vDir),uSunDir),0.0);
+    col+=vec3(1.0,.94,.78)*(pow(s,96.0)*.9+pow(s,10.0)*.22);
+    gl_FragColor=vec4(col,1.0);
+  }`
+});
+const skyDome=new THREE.Mesh(skyGeo,skyMat);
+scene.add(skyDome);
+
+scene.add(new THREE.HemisphereLight('#fff5df','#9b794a',1.4));
+const sun=new THREE.DirectionalLight('#fff0cf',2.65);
+sun.position.set(-35,55,22);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;
+sun.shadow.bias=-.0003;sun.shadow.normalBias=.035;
+scene.add(sun);scene.add(sun.target);
+
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r,envMapIntensity:.2});
-// The plateau is mostly rolling ground, with several flat clearings and two hilly sections.
 const clamp01=v=>Math.max(0,Math.min(1,v)),smooth=(a,b,v)=>{const t=clamp01((v-a)/(b-a));return t*t*(3-2*t)};
+
+// Terrain heightfield
 const flatCenters=[[0,0],[-235,-220],[235,-220],[-235,220],[235,220]];
 const hillCenters=[[-130,145,68,52],[150,-155,68,52]];
 function terrainZones(x,z){
@@ -31,73 +86,209 @@ function terrainHeight(x,z){
   let hills=0;for(const [cx,cz,rx,rz] of hillCenters){const d=((x-cx)/rx)**2+((z-cz)/rz)**2;hills+=8.5*Math.exp(-d*1.65)-1.2*Math.exp(-(((Math.sqrt(d)-1.35)/.34)**2))}
   return rough+zones.hill*hills;
 }
-const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainUvs=[],terrainIndices=[],terrainSteps=260;
-const sandCanvas=document.createElement('canvas');sandCanvas.width=sandCanvas.height=1024;const sandCtx=sandCanvas.getContext('2d');sandCtx.fillStyle='#d5c08f';sandCtx.fillRect(0,0,1024,1024);
-const bumpCanvas=document.createElement('canvas');bumpCanvas.width=bumpCanvas.height=1024;const bumpCtx=bumpCanvas.getContext('2d');bumpCtx.fillStyle='#808080';bumpCtx.fillRect(0,0,1024,1024);
-const dispCanvas=document.createElement('canvas');dispCanvas.width=dispCanvas.height=512;const dispCtx=dispCanvas.getContext('2d');
-const dispImg=dispCtx.createImageData(512,512);
-for(let py=0;py<512;py++)for(let px=0;px<512;px++){
-  const u=px/512*Math.PI*2,v=py/512*Math.PI*2;
-  const warp=.42*Math.sin(u*2+v*3)+.28*Math.cos(u*3-v*2);
-  const ripple=.5+.26*Math.sin(u*6+v*2+warp)+.14*Math.sin(v*8-u*3-warp*.7)+.08*Math.cos((u+v)*10);
-  const grain=(Math.sin(px*12.9898+py*78.233)*43758.5453)%1;
-  const val=Math.max(0,Math.min(255,Math.round((ripple+(grain-.5)*.08)*255)));
-  const idx=(py*512+px)*4;dispImg.data[idx]=dispImg.data[idx+1]=dispImg.data[idx+2]=val;dispImg.data[idx+3]=255;
+function terrainNormal(x,z,out=new THREE.Vector3()){
+  const e=.45;
+  const hL=terrainHeight(x-e,z),hR=terrainHeight(x+e,z),hD=terrainHeight(x,z-e),hU=terrainHeight(x,z+e);
+  return out.set(hL-hR,2*e,hD-hU).normalize();
 }
+
+// ---------------------------------------------------------------------------
+// Granular Sand Material: fine micro-grain albedo + tangent normal + displacement + quartz sparkle
+// ---------------------------------------------------------------------------
+const TEX=512;
+const heightBuf=new Float32Array(TEX*TEX);
+const hash2=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453123;return s-Math.floor(s)};
+
+for(let py=0;py<TEX;py++)for(let px=0;px<TEX;px++){
+  const u=px/TEX*Math.PI*2,v=py/TEX*Math.PI*2;
+  // Wind-sculpted sand ripples (tileable integer frequencies)
+  const warp=.45*Math.sin(u*2+v*2)+.25*Math.cos(u*3-v*2);
+  const macroRipple=.5+.26*Math.sin(u*5+v*2+warp)+.14*Math.sin(u*9-v*3+warp*.6);
+  const fineRipple=.06*Math.sin(u*22+v*6+warp*1.4);
+  // Crisp individual sand grain noise (multi-octave high-frequency)
+  const g1=hash2(px,py),g2=hash2(Math.floor(px/2),Math.floor(py/2));
+  const grain=(g1-.5)*.22+(g2-.5)*.12;
+  heightBuf[py*TEX+px]=clamp01(macroRipple+fineRipple+grain);
+}
+
+const sandCanvas=document.createElement('canvas');sandCanvas.width=sandCanvas.height=TEX;
+const sandCtx=sandCanvas.getContext('2d');const sandImg=sandCtx.createImageData(TEX,TEX);
+const normCanvas=document.createElement('canvas');normCanvas.width=normCanvas.height=TEX;
+const normCtx=normCanvas.getContext('2d');const normImg=normCtx.createImageData(TEX,TEX);
+const dispCanvas=document.createElement('canvas');dispCanvas.width=dispCanvas.height=TEX;
+const dispCtx=dispCanvas.getContext('2d');const dispImg=dispCtx.createImageData(TEX,TEX);
+
+const hAt=(x,y)=>heightBuf[((y%TEX+TEX)%TEX)*TEX+((x%TEX+TEX)%TEX)];
+
+for(let py=0;py<TEX;py++)for(let px=0;px<TEX;px++){
+  const idx=(py*TEX+px)*4;
+  const h=heightBuf[py*TEX+px];
+  const g=hash2(px*1.3+17,py*1.7+31);
+  // Realistic warm desert sand grain palette (quartz light, ochre mid, mineral dark flecks)
+  let r=214,gr=186,b=132;
+  const shade=.86+.26*h;
+  if(g>.92){r=246;gr=231;b=194;}       // bright silica/quartz grain
+  else if(g<.09){r=148;gr=118;b=76;}   // dark mineral speck
+  else{const v=(g-.5)*26;r+=v;gr+=v*.88;b+=v*.65;}
+  sandImg.data[idx]=Math.max(0,Math.min(255,r*shade));
+  sandImg.data[idx+1]=Math.max(0,Math.min(255,gr*shade));
+  sandImg.data[idx+2]=Math.max(0,Math.min(255,b*shade));
+  sandImg.data[idx+3]=255;
+
+  // Tangent-space normal map from micro-grain + wind ripples
+  const dx=(hAt(px+1,py)-hAt(px-1,py))*3.2;
+  const dy=(hAt(px,py+1)-hAt(px,py-1))*3.2;
+  const inv=1/Math.hypot(dx,dy,1);
+  normImg.data[idx]=Math.round((-dx*inv*.5+.5)*255);
+  normImg.data[idx+1]=Math.round((-dy*inv*.5+.5)*255);
+  normImg.data[idx+2]=Math.round((inv*.5+.5)*255);
+  normImg.data[idx+3]=255;
+
+  // Smooth displacement map (macro wind ripples without noisy spike artifacts)
+  const u=px/TEX*Math.PI*2,v=py/TEX*Math.PI*2;
+  const warp=.45*Math.sin(u*2+v*2)+.25*Math.cos(u*3-v*2);
+  const dVal=clamp01(.5+.30*Math.sin(u*5+v*2+warp)+.15*Math.sin(u*9-v*3+warp*.6)+(h-.5)*.14);
+  const dv=Math.round(dVal*255);
+  dispImg.data[idx]=dispImg.data[idx+1]=dispImg.data[idx+2]=dv;dispImg.data[idx+3]=255;
+}
+sandCtx.putImageData(sandImg,0,0);
+normCtx.putImageData(normImg,0,0);
 dispCtx.putImageData(dispImg,0,0);
-const grainColors=['#ad8951','#f0d9a2','#9f7944','#f7e4b9','#c8a66b'];
-for(let i=0;i<36000;i++){const x=Math.random()*1024,y=Math.random()*1024,r=.7+Math.random()*2.5;sandCtx.globalAlpha=.38+Math.random()*.42;sandCtx.fillStyle=grainColors[i%grainColors.length];sandCtx.beginPath();sandCtx.ellipse(x,y,r,r*(.6+Math.random()*.75),Math.random()*Math.PI,0,Math.PI*2);sandCtx.fill();bumpCtx.globalAlpha=.24+Math.random()*.36;bumpCtx.fillStyle=Math.random()<.5?'#242424':'#f4f4f4';bumpCtx.beginPath();bumpCtx.arc(x,y,r,0,Math.PI*2);bumpCtx.fill()}
-const sandTexture=new THREE.CanvasTexture(sandCanvas),sandBump=new THREE.CanvasTexture(bumpCanvas),sandDisplacement=new THREE.CanvasTexture(dispCanvas);for(const texture of [sandTexture,sandBump,sandDisplacement]){texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=8}sandTexture.colorSpace=THREE.SRGBColorSpace;
-const flatColor=new THREE.Color('#ddc998'),highColor=new THREE.Color('#cfb27d');
+
+const sandTexture=new THREE.CanvasTexture(sandCanvas);
+const sandNormal=new THREE.CanvasTexture(normCanvas);
+const sandDisplacement=new THREE.CanvasTexture(dispCanvas);
+for(const t of [sandTexture,sandNormal,sandDisplacement]){
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+}
+sandTexture.colorSpace=THREE.SRGBColorSpace;
+
+const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainUvs=[],terrainIndices=[],terrainSteps=260;
+const flatColor=new THREE.Color('#e2cea0'),highColor=new THREE.Color('#d2b37c');
 const stepSize=700/terrainSteps;
 for(let iz=0;iz<=terrainSteps;iz++)for(let ix=0;ix<=terrainSteps;ix++){
-  const x=-350+ix*stepSize,z=-350+iz*stepSize,y=terrainHeight(x,z);terrainVerts.push(x,y,z);terrainUvs.push((x+350)/48,(z+350)/48);
+  const x=-350+ix*stepSize,z=-350+iz*stepSize,y=terrainHeight(x,z);
+  terrainVerts.push(x,y,z);
+  // Tight 14m tiling so individual sand grains & wind ripples are razor-sharp near the car!
+  terrainUvs.push((x+350)/14,(z+350)/14);
   const zones=terrainZones(x,z);
-  const tint=flatColor.clone().lerp(new THREE.Color('#b99e6c'),zones.rough*.42).lerp(new THREE.Color('#e2c58f'),zones.hill*.55).lerp(highColor,clamp01(y/9)*.3);
+  const tint=flatColor.clone().lerp(new THREE.Color('#c4a874'),zones.rough*.38).lerp(new THREE.Color('#e8cc96'),zones.hill*.5).lerp(highColor,clamp01(y/9)*.28);
   terrainColors.push(tint.r,tint.g,tint.b);
   if(ix<terrainSteps&&iz<terrainSteps){const a=iz*(terrainSteps+1)+ix,b=a+1,c=a+terrainSteps+1,d=c+1;terrainIndices.push(a,c,b,b,c,d)}
 }
-terrainGeo.setAttribute('position',new THREE.Float32BufferAttribute(terrainVerts,3));terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(terrainColors,3));terrainGeo.setAttribute('uv',new THREE.Float32BufferAttribute(terrainUvs,2));terrainGeo.setIndex(terrainIndices);terrainGeo.computeVertexNormals();
-const ground=new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({map:sandTexture,bumpMap:sandDisplacement,bumpScale:.65,displacementMap:sandDisplacement,displacementScale:.72,displacementBias:-.36,vertexColors:true,roughness:1,envMapIntensity:.18,side:THREE.DoubleSide}));ground.receiveShadow=true;scene.add(ground);
-// Contour rings make the uphill and downhill shapes easy to read.
+terrainGeo.setAttribute('position',new THREE.Float32BufferAttribute(terrainVerts,3));
+terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(terrainColors,3));
+terrainGeo.setAttribute('uv',new THREE.Float32BufferAttribute(terrainUvs,2));
+terrainGeo.setIndex(terrainIndices);
+terrainGeo.computeVertexNormals();
+
+const groundMat=new THREE.MeshStandardMaterial({
+  map:sandTexture,
+  normalMap:sandNormal,
+  normalScale:new THREE.Vector2(1.45,1.45),
+  displacementMap:sandDisplacement,
+  displacementScale:.42,
+  displacementBias:-.21,
+  vertexColors:true,
+  roughness:.92,
+  metalness:.03,
+  envMapIntensity:.22,
+  side:THREE.DoubleSide
+});
+// Inject view-dependent quartz sand-grain sparkle glints in sunlight!
+groundMat.onBeforeCompile=shader=>{
+  shader.vertexShader=shader.vertexShader
+    .replace('#include <common>',`#include <common>\nvarying vec3 vSandWorldPos;`)
+    .replace('#include <worldpos_vertex>',`#include <worldpos_vertex>\nvSandWorldPos=(modelMatrix*vec4(transformed,1.0)).xyz;`);
+  shader.fragmentShader=shader.fragmentShader
+    .replace('#include <common>',`#include <common>\nvarying vec3 vSandWorldPos;
+      float sandHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}`)
+    .replace('#include <dithering_fragment>',`
+      vec2 gCell=floor(vSandWorldPos.xz*26.0);
+      float gRnd=sandHash(gCell);
+      float gRnd2=sandHash(gCell+19.37);
+      vec3 viewDirW=normalize(cameraPosition-vSandWorldPos);
+      vec3 sunDirW=normalize(vec3(-35.0,55.0,22.0));
+      vec3 microN=normalize(vec3((gRnd-.5)*.9,1.0,(gRnd2-.5)*.9));
+      vec3 halfV=normalize(sunDirW+viewDirW);
+      float glint=pow(max(dot(microN,halfV),0.0),72.0)*step(.84,gRnd);
+      float distFade=1.0-smoothstep(10.0,48.0,length(cameraPosition-vSandWorldPos));
+      gl_FragColor.rgb+=vec3(1.0,.95,.82)*glint*distFade*.85;
+      #include <dithering_fragment>`);
+};
+const ground=new THREE.Mesh(terrainGeo,groundMat);
+ground.receiveShadow=true;
+scene.add(ground);
+
+// ---------------------------------------------------------------------------
+// 3D Scrolling Sand Granules & Desert Pebbles Field around the Car (InstancedMesh)
+// ---------------------------------------------------------------------------
+const GRAIN_COUNT=2200,GRAIN_SPAN=32;
+const grainGeo=new THREE.DodecahedronGeometry(.032,0);
+const grainMat=new THREE.MeshStandardMaterial({roughness:.88,metalness:.05,envMapIntensity:.2});
+const grainField=new THREE.InstancedMesh(grainGeo,grainMat,GRAIN_COUNT);
+grainField.receiveShadow=true;
+const grainData=[];
+const grainPalette=[new THREE.Color('#f2dbb0'),new THREE.Color('#d9ba82'),new THREE.Color('#b89259'),new THREE.Color('#e8cfa0'),new THREE.Color('#9c7b4b')];
+const _dummy=new THREE.Object3D();
+for(let i=0;i<GRAIN_COUNT;i++){
+  const ox=(Math.random()-.5)*GRAIN_SPAN,oz=(Math.random()-.5)*GRAIN_SPAN;
+  const s=.45+Math.random()*1.65;
+  const sy=s*(.35+Math.random()*.45);
+  grainData.push({ox,oz,sx:s,sy,sz:s*(.7+Math.random()*.6),ry:Math.random()*Math.PI*2,rx:Math.random()*.6});
+  grainField.setColorAt(i,grainPalette[i%grainPalette.length]);
+}
+grainField.instanceColor.needsUpdate=true;
+grainField.frustumCulled=false;
+scene.add(grainField);
+
+function updateGrainField(cx,cz){
+  const half=GRAIN_SPAN*.5;
+  for(let i=0;i<GRAIN_COUNT;i++){
+    const g=grainData[i];
+    // Seamless wrap-around relative to car so grains stay fixed in world space as you drive over them!
+    let wx=g.ox-Math.round((g.ox-cx)/GRAIN_SPAN)*GRAIN_SPAN;
+    let wz=g.oz-Math.round((g.oz-cz)/GRAIN_SPAN)*GRAIN_SPAN;
+    const wy=terrainHeight(wx,wz)+.012;
+    _dummy.position.set(wx,wy,wz);
+    _dummy.rotation.set(g.rx,g.ry,0);
+    _dummy.scale.set(g.sx,g.sy,g.sz);
+    _dummy.updateMatrix();
+    grainField.setMatrixAt(i,_dummy.matrix);
+  }
+  grainField.instanceMatrix.needsUpdate=true;
+}
+
+// Contour rings, scattered desert rocks, cliff rim & escarpment
 const contourMat=mat('#938b6c');
 for(const [cx,cz,rx,rz] of hillCenters)for(const scale of [.68,.98]){
-  const points=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,x=cx+Math.cos(a)*rx*scale,z=cz+Math.sin(a)*rz*scale;points.push(new THREE.Vector3(x,terrainHeight(x,z)+.055,z))}
-  const band=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),96,.13,5,false),contourMat);scene.add(band);
+  const points=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,x=cx+Math.cos(a)*rx*scale,z=cz+Math.sin(a)*rz*scale;points.push(new THREE.Vector3(x,terrainHeight(x,z)+.06,z))}
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),96,.13,5,false),contourMat));
 }
-// Scattered angular stones mark the widespread uneven ground without blocking the car.
 const roughStoneMats=[mat('#8d8875'),mat('#77796b'),mat('#a39a7c')];
 for(let i=0,placed=0;i<500&&placed<220;i++){
   const x=(Math.random()-.5)*620,z=(Math.random()-.5)*620;if(terrainZones(x,z).rough<.72)continue;placed++;
   const s=.45+Math.random()*.9,stone=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),roughStoneMats[i%roughStoneMats.length]);
   stone.position.set(x,terrainHeight(x,z)+s*.42,z);stone.scale.y=.5+Math.random()*.65;stone.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.4);stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
 }
-// A broad pale gravel lip warns that the grassland is about to break away.
 const rimMat=mat('#9a906d');
 for(const side of [{axis:'z',sign:-1},{axis:'z',sign:1},{axis:'x',sign:-1},{axis:'x',sign:1}]){
   const across=side.axis==='z';
   const rim=new THREE.Mesh(new THREE.PlaneGeometry(across?700:28,across?28:700),rimMat);
   rim.rotation.x=-Math.PI/2;rim.position.set(across?0:side.sign*336,.018,across?side.sign*336:0);scene.add(rim);
-}// A broad grassland plateau ends in a low-poly rock escarpment on every side.
+}
 const cliffMaterials=[mat('#756f5b'),mat('#847d65'),mat('#666653'),mat('#94866b'),mat('#5d6157')];
-const cliffTop=350,cliffBottom=-66;
-const cliffSides=[
-  {axis:'z',sign:-1},{axis:'z',sign:1},{axis:'x',sign:-1},{axis:'x',sign:1}
-];
-for(const side of cliffSides){
+for(const side of [{axis:'z',sign:-1},{axis:'z',sign:1},{axis:'x',sign:-1},{axis:'x',sign:1}]){
   const zSide=side.axis==='z';
   const wall=new THREE.Mesh(new THREE.BoxGeometry(zSide?700:9,66,zSide?9:700),mat('#746e5a'));
   wall.position.set(zSide?0:side.sign*351,-33,zSide?side.sign*351:0);wall.receiveShadow=true;wall.castShadow=true;scene.add(wall);
-  // Broken, angular rock shelves give the drop a layered silhouette.
   for(let i=0;i<42;i++){
-    const along=-338+i*16.1+(Math.random()-.5)*5;
-    const width=12+Math.random()*16,height=8+Math.random()*20,depth=4+Math.random()*8;
-    const y=-8-Math.random()*44;
+    const along=-338+i*16.1+(Math.random()-.5)*5,width=12+Math.random()*16,height=8+Math.random()*20,depth=4+Math.random()*8,y=-8-Math.random()*44;
     const rock=new THREE.Mesh(new THREE.BoxGeometry(zSide?width:depth,height,zSide?depth:width),cliffMaterials[Math.floor(Math.random()*cliffMaterials.length)]);
     rock.position.set(zSide?along:side.sign*(344+depth*.12),y,zSide?side.sign*(344+depth*.12):along);
     rock.rotation.y=(Math.random()-.5)*.1;rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
   }
-  // Thin horizontal strata visible along the cut face.
   for(const y of [-8,-17,-31,-48]){
     const ledge=new THREE.Mesh(new THREE.BoxGeometry(zSide?700:10,.72,zSide?10:700),cliffMaterials[y===-31?2:1]);
     ledge.position.set(zSide?0:side.sign*342,y,zSide?side.sign*342:0);scene.add(ledge);
@@ -105,44 +296,180 @@ for(const side of cliffSides){
 }
 const ravineFloor=new THREE.Mesh(new THREE.PlaneGeometry(820,820),mat('#59645e'));
 ravineFloor.rotation.x=-Math.PI/2;ravineFloor.position.y=-67;ravineFloor.receiveShadow=true;scene.add(ravineFloor);
-// Araba modeli: Yüksek detaylı Local Motors Rally Fighter (araba.glb)
+
+// ---------------------------------------------------------------------------
+// Persistent Tire Tracks in the Sand (InstancedMesh ring buffer)
+// ---------------------------------------------------------------------------
+const TRACK_MAX=560;
+const trackCanvas=document.createElement('canvas');trackCanvas.width=64;trackCanvas.height=128;
+const tCtx=trackCanvas.getContext('2d');
+tCtx.clearRect(0,0,64,128);
+const tGrad=tCtx.createLinearGradient(0,0,64,0);
+tGrad.addColorStop(0,'rgba(92,68,36,0)');tGrad.addColorStop(.2,'rgba(92,68,36,.42)');tGrad.addColorStop(.5,'rgba(76,55,28,.52)');tGrad.addColorStop(.8,'rgba(92,68,36,.42)');tGrad.addColorStop(1,'rgba(92,68,36,0)');
+tCtx.fillStyle=tGrad;tCtx.fillRect(0,0,64,128);
+// Knobby off-road tread ribs
+tCtx.fillStyle='rgba(58,40,18,.48)';
+for(let y=8;y<128;y+=22){tCtx.fillRect(8,y,20,8);tCtx.fillRect(36,y+10,20,8);}
+const trackTex=new THREE.CanvasTexture(trackCanvas);
+const trackGeo=new THREE.PlaneGeometry(.42,.86);trackGeo.rotateX(-Math.PI/2);
+const trackMat=new THREE.MeshBasicMaterial({map:trackTex,transparent:true,opacity:.72,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+const trackMesh=new THREE.InstancedMesh(trackGeo,trackMat,TRACK_MAX);
+trackMesh.frustumCulled=false;
+for(let i=0;i<TRACK_MAX;i++){_dummy.scale.set(0,0,0);_dummy.updateMatrix();trackMesh.setMatrixAt(i,_dummy.matrix);}
+trackMesh.instanceMatrix.needsUpdate=true;
+scene.add(trackMesh);
+let trackIdx=0,lastTrackDist=0;
+const _up=new THREE.Vector3(0,1,0),_tn=new THREE.Vector3(),_tq=new THREE.Quaternion(),_hq=new THREE.Quaternion();
+function stampTrack(wx,wz,ang){
+  const wy=terrainHeight(wx,wz)+.045;
+  terrainNormal(wx,wz,_tn);
+  _tq.setFromUnitVectors(_up,_tn);
+  _hq.setFromAxisAngle(_up,ang);
+  _dummy.position.set(wx,wy,wz);
+  _dummy.quaternion.copy(_tq).multiply(_hq);
+  _dummy.scale.set(1,1,1);
+  _dummy.updateMatrix();
+  trackMesh.setMatrixAt(trackIdx,_dummy.matrix);
+  trackIdx=(trackIdx+1)%TRACK_MAX;
+  trackMesh.instanceMatrix.needsUpdate=true;
+}
+
+// ---------------------------------------------------------------------------
+// Flying Sand Grains (Ballistic 3D Granules) & Billowing Desert Dust Plumes
+// ---------------------------------------------------------------------------
+const SAND_P=700;
+const sandPos=new Float32Array(SAND_P*3),sandVel=new Float32Array(SAND_P*3),sandLife=new Float32Array(SAND_P),sandMax=new Float32Array(SAND_P),sandCol=new Float32Array(SAND_P*3);
+for(let i=0;i<SAND_P;i++)sandPos[i*3+1]=-999;
+const sandPGeo=new THREE.BufferGeometry();
+sandPGeo.setAttribute('position',new THREE.BufferAttribute(sandPos,3));
+sandPGeo.setAttribute('color',new THREE.BufferAttribute(sandCol,3));
+// Crisp faceted sand grain sprite
+const gSprCanvas=document.createElement('canvas');gSprCanvas.width=gSprCanvas.height=32;
+const gsCtx=gSprCanvas.getContext('2d');
+gsCtx.fillStyle='#ffffff';gsCtx.beginPath();gsCtx.moveTo(16,3);gsCtx.lineTo(28,12);gsCtx.lineTo(24,27);gsCtx.lineTo(8,26);gsCtx.lineTo(4,13);gsCtx.closePath();gsCtx.fill();
+const sandPMat=new THREE.PointsMaterial({size:.15,map:new THREE.CanvasTexture(gSprCanvas),vertexColors:true,transparent:true,opacity:.95,alphaTest:.25,depthWrite:false,sizeAttenuation:true});
+const sandPoints=new THREE.Points(sandPGeo,sandPMat);
+sandPoints.frustumCulled=false;
+scene.add(sandPoints);
+let sandCursor=0;
+function spawnSandGrain(x,y,z,vx,vy,vz,life){
+  const i=sandCursor;sandCursor=(sandCursor+1)%SAND_P;
+  sandPos[i*3]=x;sandPos[i*3+1]=y;sandPos[i*3+2]=z;
+  sandVel[i*3]=vx;sandVel[i*3+1]=vy;sandVel[i*3+2]=vz;
+  sandLife[i]=life;sandMax[i]=life;
+  const c=grainPalette[Math.floor(Math.random()*grainPalette.length)];
+  sandCol[i*3]=c.r;sandCol[i*3+1]=c.g;sandCol[i*3+2]=c.b;
+}
+
+const DUST_P=180;
+const dustPos=new Float32Array(DUST_P*3),dustVel=new Float32Array(DUST_P*3),dustLife=new Float32Array(DUST_P),dustMax=new Float32Array(DUST_P);
+for(let i=0;i<DUST_P;i++)dustPos[i*3+1]=-999;
+const dustGeo=new THREE.BufferGeometry();
+dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
+const dSprCanvas=document.createElement('canvas');dSprCanvas.width=dSprCanvas.height=64;
+const dsCtx=dSprCanvas.getContext('2d');
+const dGrad=dsCtx.createRadialGradient(32,32,2,32,32,30);
+dGrad.addColorStop(0,'rgba(232,206,158,.46)');dGrad.addColorStop(.5,'rgba(218,189,138,.22)');dGrad.addColorStop(1,'rgba(218,189,138,0)');
+dsCtx.fillStyle=dGrad;dsCtx.fillRect(0,0,64,64);
+const dustMat=new THREE.PointsMaterial({size:2.35,map:new THREE.CanvasTexture(dSprCanvas),transparent:true,opacity:.78,depthWrite:false,sizeAttenuation:true});
+const dustPoints=new THREE.Points(dustGeo,dustMat);
+dustPoints.frustumCulled=false;
+scene.add(dustPoints);
+let dustCursor=0;
+function spawnDust(x,y,z,vx,vy,vz,life){
+  const i=dustCursor;dustCursor=(dustCursor+1)%DUST_P;
+  dustPos[i*3]=x;dustPos[i*3+1]=y;dustPos[i*3+2]=z;
+  dustVel[i*3]=vx;dustVel[i*3+1]=vy;dustVel[i*3+2]=vz;
+  dustLife[i]=life;dustMax[i]=life;
+}
+
+// Ambient sunlit airborne desert sand motes drifting in the wind
+const MOTE_N=160;
+const motePos=new Float32Array(MOTE_N*3);
+for(let i=0;i<MOTE_N;i++){motePos[i*3]=(Math.random()-.5)*44;motePos[i*3+1]=.4+Math.random()*7;motePos[i*3+2]=(Math.random()-.5)*44;}
+const moteGeo=new THREE.BufferGeometry();moteGeo.setAttribute('position',new THREE.BufferAttribute(motePos,3));
+const motePoints=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:'#fff3d6',size:.09,transparent:true,opacity:.45,depthWrite:false}));
+motePoints.frustumCulled=false;
+scene.add(motePoints);
+
+// ---------------------------------------------------------------------------
+// High-Poly Local Motors Rally Fighter (araba.glb)
+// ---------------------------------------------------------------------------
 const car=new THREE.Group();scene.add(car);
 const wheelMeshes=[];
+let tailLightMat=null;
 new GLTFLoader().load('./araba.glb?v=2',gltf=>{
-  gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material&&'envMapIntensity' in o.material)o.material.envMapIntensity=1.45}});
+  gltf.scene.traverse(o=>{
+    if(o.isMesh){
+      o.castShadow=true;o.receiveShadow=true;
+      if(o.material){
+        if('envMapIntensity' in o.material)o.material.envMapIntensity=1.45;
+        if(o.material.name==='taillight_red')tailLightMat=o.material;
+      }
+    }
+  });
   for(let i=0;i<4;i++){const w=gltf.scene.getObjectByName('Teker'+i);if(w){w.rotation.order='YXZ';wheelMeshes.push(w)}}
   car.add(gltf.scene);
 },undefined,err=>console.error('araba.glb yüklenemedi',err));
 car.position.set(0,terrainHeight(0,0),0);car.rotation.order='YXZ';
-const keys=new Set();addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys.add(e.code)});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
-let velocity=0,boostBlend=0,verticalVelocity=0,heading=0,grounded=true,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0;
+updateGrainField(0,0);
+
+// Controls (Keyboard + Mobile Touch)
+const keys=new Set();
+addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys.add(e.code)});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>keys.clear());
+for(const btn of document.querySelectorAll('.tbtn')){
+  const code=btn.dataset.key;
+  const down=e=>{e.preventDefault();keys.add(code);btn.classList.add('active')};
+  const up=e=>{e.preventDefault();keys.delete(code);btn.classList.remove('active')};
+  btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
+}
+
+let velocity=0,boostBlend=0,verticalVelocity=0,heading=0,grounded=true,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0;
 let previousWheels=Array(4).fill(terrainHeight(0,0));
-const speedEl=document.getElementById('speed'),clock=new THREE.Clock();const target=new THREE.Vector3();const desired=new THREE.Vector3();
+const speedEl=document.getElementById('speed'),speedBox=document.getElementById('speedBox'),clock=new THREE.Clock();
+const target=new THREE.Vector3(),desired=new THREE.Vector3();
 const wheelLayout=[[-1.08,-1.36],[-1.08,1.32],[1.08,-1.36],[1.08,1.32]],wheelRadius=.48;
+
 function frame(){
-  requestAnimationFrame(frame);const dt=Math.max(.001,Math.min(clock.getDelta(),.04));
+  requestAnimationFrame(frame);
+  const dt=Math.max(.001,Math.min(clock.getDelta(),.04));
   const forward=keys.has('KeyW')||keys.has('ArrowUp'),back=keys.has('KeyS')||keys.has('ArrowDown'),left=keys.has('KeyA')||keys.has('ArrowLeft'),right=keys.has('KeyD')||keys.has('ArrowRight');
-  const boost=keys.has('ShiftLeft')||keys.has('ShiftRight');boostBlend+=Math.sign((boost?1:0)-boostBlend)*Math.min(Math.abs((boost?1:0)-boostBlend),dt/3);
+  const boost=keys.has('ShiftLeft')||keys.has('ShiftRight');
+  boostBlend+=Math.sign((boost?1:0)-boostBlend)*Math.min(Math.abs((boost?1:0)-boostBlend),dt/3);
+  speedBox.classList.toggle('boosting',boost&&Math.abs(velocity)>4);
+  if(tailLightMat)tailLightMat.emissiveIntensity=back?2.6:1.0;
+
   const max=15+15*boostBlend,accel=19+9*boostBlend;
   if(forward)velocity=Math.min(max,velocity+accel*dt);else if(back)velocity=Math.max(-8,velocity-accel*dt);else if(velocity>15)velocity=Math.max(15,velocity-5*dt);else velocity*=Math.pow(.975,dt*60);
   if(Math.abs(velocity)<.04)velocity=0;
+
   const boostRatio=Math.max(0,Math.min(1,Math.abs(velocity)/15-1)),bumpScale=.9+.1*boostRatio;
   const steer=(left?1:0)-(right?1:0),speedRatio=Math.min(Math.abs(velocity)/30,1);
   const yawRate=steer*(.45+1.6*speedRatio)*Math.min(Math.abs(velocity)/2.5,1)*Math.sign(velocity||1);
   heading+=yawRate*dt;
-  car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;
-  const edgeLimit=340;if(Math.abs(car.position.x)>edgeLimit){car.position.x=Math.sign(car.position.x)*edgeLimit;velocity=0}if(Math.abs(car.position.z)>edgeLimit){car.position.z=Math.sign(car.position.z)*edgeLimit;velocity=0}
-  // Each wheel reads its own patch of ground, so suspension and impacts vary with the terrain.
-  const wheelGrounds=wheelLayout.map(([lx,lz])=>terrainHeight(car.position.x+Math.cos(heading)*lx+Math.sin(heading)*lz,car.position.z-Math.sin(heading)*lx+Math.cos(heading)*lz));
+  car.position.x-=Math.sin(heading)*velocity*dt;
+  car.position.z-=Math.cos(heading)*velocity*dt;
+  const edgeLimit=340;
+  if(Math.abs(car.position.x)>edgeLimit){car.position.x=Math.sign(car.position.x)*edgeLimit;velocity=0}
+  if(Math.abs(car.position.z)>edgeLimit){car.position.z=Math.sign(car.position.z)*edgeLimit;velocity=0}
+
+  const cosH=Math.cos(heading),sinH=Math.sin(heading);
+  const wheelWorld=wheelLayout.map(([lx,lz])=>{
+    const wx=car.position.x+cosH*lx+sinH*lz,wz=car.position.z-sinH*lx+cosH*lz;
+    return [wx,terrainHeight(wx,wz),wz];
+  });
+  const wheelGrounds=wheelWorld.map(w=>w[1]);
   const front=(wheelGrounds[0]+wheelGrounds[2])/2,rear=(wheelGrounds[1]+wheelGrounds[3])/2,leftSide=(wheelGrounds[0]+wheelGrounds[1])/2,rightSide=(wheelGrounds[2]+wheelGrounds[3])/2;
-  const pitchTarget=Math.atan2(front-rear,2.48),rollTarget=Math.atan2(rightSide-leftSide,2.14);
+  const pitchTarget=Math.atan2(front-rear,2.68),rollTarget=Math.atan2(rightSide-leftSide,2.16);
   const wheelRates=wheelGrounds.map((height,i)=>(height-previousWheels[i])/dt);previousWheels=wheelGrounds;
   const frontRate=(wheelRates[0]+wheelRates[2])/2,rearRate=(wheelRates[1]+wheelRates[3])/2,leftRate=(wheelRates[0]+wheelRates[1])/2,rightRate=(wheelRates[2]+wheelRates[3])/2;
+
   if(grounded){
     pitchVelocity+=(pitchTarget*bumpScale-car.rotation.x)*46*dt-pitchVelocity*11*dt+Math.max(-1.2,Math.min(1.2,(frontRate-rearRate)*.018))*bumpScale*dt;
     rollVelocity+=(rollTarget*bumpScale-car.rotation.z)*48*dt-rollVelocity*11*dt+Math.max(-1.25,Math.min(1.25,(rightRate-leftRate)*.02))*bumpScale*dt;
   }else{
-    // In the air, let the chassis carry its launch attitude instead of tracking the ground below.
     pitchVelocity+=(-car.rotation.x*.4-pitchVelocity*1.8)*dt;
     rollVelocity+=(-car.rotation.z*.4-rollVelocity*1.8)*dt;
   }
@@ -150,26 +477,153 @@ function frame(){
   car.rotation.x=Math.max(-.42,Math.min(.42,car.rotation.x+pitchVelocity*dt));
   car.rotation.z=Math.max(-.4,Math.min(.4,car.rotation.z+rollVelocity*dt));
   yawWobble=Math.max(-.16,Math.min(.16,yawWobble+yawVelocity*dt));yawVelocity*=Math.exp(-dt*4.2);car.rotation.y=heading+yawWobble;
-  // Keep the tires and the lower chassis clear of the ground while tilted or landing.
+
   const rotation=new THREE.Euler(car.rotation.x,car.rotation.y,car.rotation.z,'YXZ');let supportY=0;
   for(const [lx,lz] of wheelLayout){const offset=new THREE.Vector3(lx,wheelRadius,lz).applyEuler(rotation),wx=car.position.x+offset.x,wz=car.position.z+offset.z;supportY+=terrainHeight(wx,wz)+wheelRadius-offset.y}
   supportY=Math.max(supportY*.25,terrainHeight(car.position.x,car.position.z)+.02);
   const riseRate=(supportY-lastSupport)/dt;lastSupport=supportY;
   if(grounded&&supportY>car.position.y){car.position.y=supportY;const launch=Math.max(0,Math.min(1.35+1.7*boostRatio,riseRate*.07*bumpScale));if(launch>1.35){verticalVelocity=Math.max(verticalVelocity,launch);grounded=false}}
   if(grounded){car.position.y=supportY;verticalVelocity=0}
-  else{verticalVelocity-=46*dt;car.position.y+=verticalVelocity*dt;if(car.position.y<=supportY){const impact=Math.abs(verticalVelocity),rattle=Math.min(2.5,impact*.2)*bumpScale;car.position.y=supportY;pitchVelocity+=Math.max(-1.2,Math.min(1.2,(front-rear)*.3+Math.sign(velocity||1)*rattle*.45));rollVelocity+=Math.max(-1.2,Math.min(1.2,(rightSide-leftSide)*.3+(wheelRates[0]-wheelRates[3])*.003+rattle*.4));yawVelocity+=Math.max(-.5,Math.min(.5,(wheelRates[1]+wheelRates[2]-wheelRates[0]-wheelRates[3])*.006+rattle*.12));if(verticalVelocity<0)verticalVelocity=Math.abs(verticalVelocity)*(.008+.006*boostRatio);if(verticalVelocity<.4){verticalVelocity=0;grounded=true}}}
-  const kmh=Math.round(Math.abs(velocity)*3.6);speedEl.textContent=kmh;
+  else{
+    verticalVelocity-=46*dt;car.position.y+=verticalVelocity*dt;
+    if(car.position.y<=supportY){
+      const impact=Math.abs(verticalVelocity),rattle=Math.min(2.5,impact*.2)*bumpScale;
+      car.position.y=supportY;
+      // Landing sand splash burst + subtle camera thud!
+      if(impact>2.4){
+        camShake=Math.min(.45,impact*.035);
+        for(const [wx,wy,wz] of wheelWorld){
+          for(let k=0;k<14;k++){
+            const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*impact*.45;
+            spawnSandGrain(wx+(Math.random()-.5)*.35,wy+.06,wz+(Math.random()-.5)*.35,Math.cos(a)*sp,1.8+Math.random()*impact*.32,Math.sin(a)*sp,.45+Math.random()*.45);
+          }
+          spawnDust(wx,wy+.2,wz,(Math.random()-.5)*2,1.2+Math.random()*1.4,(Math.random()-.5)*2,.85+Math.random()*.5);
+        }
+      }
+      pitchVelocity+=Math.max(-1.2,Math.min(1.2,(front-rear)*.3+Math.sign(velocity||1)*rattle*.45));
+      rollVelocity+=Math.max(-1.2,Math.min(1.2,(rightSide-leftSide)*.3+(wheelRates[0]-wheelRates[3])*.003+rattle*.4));
+      yawVelocity+=Math.max(-.5,Math.min(.5,(wheelRates[1]+wheelRates[2]-wheelRates[0]-wheelRates[3])*.006+rattle*.12));
+      if(verticalVelocity<0)verticalVelocity=Math.abs(verticalVelocity)*(.008+.006*boostRatio);
+      if(verticalVelocity<.4){verticalVelocity=0;grounded=true}
+    }
+  }
+
+  // Emit flying sand grains & dust plumes from wheels while driving on sand
+  const absV=Math.abs(velocity);
+  if(grounded&&absV>1.2){
+    const dirSign=Math.sign(velocity||1);
+    const backX=sinH*dirSign,backZ=cosH*dirSign;
+    const rightX=cosH,rightZ=-sinH;
+    const driftFactor=Math.abs(steer)*speedRatio;
+    const intensity=Math.min(1.8,(absV/15)*(1+boostRatio*.7+driftFactor*.6));
+    for(let wi=0;wi<4;wi++){
+      const [wx,wy,wz]=wheelWorld[wi];
+      const isRear=wi===1||wi===3;
+      const count=Math.floor((isRear?3.2:1.6)*intensity+(Math.random()<.5?1:0));
+      for(let k=0;k<count;k++){
+        const spread=(Math.random()-.5)*(1.5+driftFactor*2.4);
+        const kick=(2.2+absV*.26)*(0.65+Math.random()*.75);
+        const lateral=-steer*(1.2+absV*.08)+spread;
+        spawnSandGrain(
+          wx+backX*.26+(Math.random()-.5)*.28,
+          wy+.06+Math.random()*.12,
+          wz+backZ*.26+(Math.random()-.5)*.28,
+          backX*kick+rightX*lateral,
+          1.4+Math.random()*(2.1+absV*.11),
+          backZ*kick+rightZ*lateral,
+          .38+Math.random()*.42
+        );
+      }
+      if(isRear&&Math.random()<.42*intensity){
+        spawnDust(
+          wx+backX*.35+(Math.random()-.5)*.3,
+          wy+.28,
+          wz+backZ*.35+(Math.random()-.5)*.3,
+          backX*(1.2+absV*.08)+.6+(Math.random()-.5)*.9,
+          .75+Math.random()*.9,
+          backZ*(1.2+absV*.08)+.3+(Math.random()-.5)*.9,
+          .75+Math.random()*.65
+        );
+      }
+    }
+    // Stamp persistent tire tracks in sand every ~0.55m
+    lastTrackDist+=absV*dt;
+    if(lastTrackDist>.55){
+      lastTrackDist=0;
+      for(let wi=0;wi<4;wi++)stampTrack(wheelWorld[wi][0],wheelWorld[wi][2],heading);
+    }
+  }
+
+  // Simulate ballistic sand grains
+  let sandDirty=false;
+  for(let i=0;i<SAND_P;i++){
+    if(sandLife[i]>0){
+      sandDirty=true;
+      sandLife[i]-=dt;
+      if(sandLife[i]<=0){sandPos[i*3+1]=-999;continue;}
+      sandVel[i*3]*=(1-dt*.9);
+      sandVel[i*3+1]-=22*dt;
+      sandVel[i*3+2]*=(1-dt*.9);
+      sandPos[i*3]+=sandVel[i*3]*dt;
+      sandPos[i*3+1]+=sandVel[i*3+1]*dt;
+      sandPos[i*3+2]+=sandVel[i*3+2]*dt;
+      const gh=terrainHeight(sandPos[i*3],sandPos[i*3+2])+.03;
+      if(sandPos[i*3+1]<gh){sandPos[i*3+1]=gh;sandVel[i*3+1]*=-.22;sandVel[i*3]*=.5;sandVel[i*3+2]*=.5;}
+    }
+  }
+  if(sandDirty){sandPGeo.attributes.position.needsUpdate=true;sandPGeo.attributes.color.needsUpdate=true;}
+
+  // Simulate rising desert dust clouds
+  let dustDirty=false;
+  for(let i=0;i<DUST_P;i++){
+    if(dustLife[i]>0){
+      dustDirty=true;
+      dustLife[i]-=dt;
+      if(dustLife[i]<=0){dustPos[i*3+1]=-999;continue;}
+      dustVel[i*3]+=.6*dt;dustVel[i*3+1]*=(1-dt*1.1);
+      dustPos[i*3]+=dustVel[i*3]*dt;dustPos[i*3+1]+=dustVel[i*3+1]*dt;dustPos[i*3+2]+=dustVel[i*3+2]*dt;
+    }
+  }
+  if(dustDirty)dustGeo.attributes.position.needsUpdate=true;
+
+  // Drift sunlit airborne desert dust motes around the car
+  for(let i=0;i<MOTE_N;i++){
+    let mx=motePos[i*3]+1.4*dt,my=motePos[i*3+1]+Math.sin(clock.elapsedTime+i)*.12*dt,mz=motePos[i*3+2]+.5*dt;
+    mx=car.position.x+((mx-car.position.x+22)%44+44)%44-22;
+    mz=car.position.z+((mz-car.position.z+22)%44+44)%44-22;
+    const minY=terrainHeight(mx,mz)+.35;
+    if(my<minY||my>minY+7.5)my=minY+Math.random()*6.5;
+    motePos[i*3]=mx;motePos[i*3+1]=my;motePos[i*3+2]=mz;
+  }
+  moteGeo.attributes.position.needsUpdate=true;
+
+  // Update 3D scrolling sand granules around car
+  updateGrainField(car.position.x,car.position.z);
+
+  const kmh=Math.round(absV*3.6);speedEl.textContent=kmh;
   steerVisual+=(steer*.38-steerVisual)*Math.min(1,dt*10);
   for(let i=0;i<wheelMeshes.length;i++){const wheel=wheelMeshes[i];wheel.rotation.x-=velocity*dt/wheelRadius;if(i===0||i===2)wheel.rotation.y=steerVisual}
-  sun.position.set(car.position.x-35,car.position.y+55,car.position.z+22);sun.target.position.set(car.position.x,car.position.y,car.position.z);
-  const behind=new THREE.Vector3(Math.sin(heading)*9.8,5.8,Math.cos(heading)*9.8);desired.copy(car.position).add(behind);camera.position.lerp(desired,1-Math.exp(-dt*10));
-  target.set(car.position.x,car.position.y+1.1,car.position.z);const edgeDistance=Math.min(350-Math.abs(car.position.x),350-Math.abs(car.position.z));const edgeLookahead=(1-Math.max(0,Math.min(1,edgeDistance/85)))*4;target.x=car.position.x-Math.sin(heading)*edgeLookahead;target.z=car.position.z-Math.cos(heading)*edgeLookahead;camera.lookAt(target);renderer.render(scene,camera);
+
+  // Sun, sky dome & dynamic camera (boost FOV + landing micro-shake)
+  skyDome.position.copy(car.position);
+  sun.position.set(car.position.x-35,car.position.y+55,car.position.z+22);
+  sun.target.position.set(car.position.x,car.position.y,car.position.z);
+  const targetFov=58+boostBlend*7.5+speedRatio*2.5;
+  if(Math.abs(camera.fov-targetFov)>.02){camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*6);camera.updateProjectionMatrix();}
+  camShake*=Math.exp(-dt*10);
+  const camDist=9.4+boostBlend*.9;
+  const behind=new THREE.Vector3(Math.sin(heading)*camDist,5.5+boostBlend*.25,Math.cos(heading)*camDist);
+  desired.copy(car.position).add(behind);
+  camera.position.lerp(desired,1-Math.exp(-dt*10));
+  if(camShake>.005){camera.position.x+=(Math.random()-.5)*camShake;camera.position.y+=(Math.random()-.5)*camShake;}
+  target.set(car.position.x,car.position.y+1.1,car.position.z);
+  const edgeDistance=Math.min(350-Math.abs(car.position.x),350-Math.abs(car.position.z));
+  const edgeLookahead=(1-Math.max(0,Math.min(1,edgeDistance/85)))*4;
+  target.x=car.position.x-Math.sin(heading)*edgeLookahead;
+  target.z=car.position.z-Math.cos(heading)*edgeLookahead;
+  camera.lookAt(target);
+  renderer.render(scene,camera);
 }
 frame();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
-
-
-
-
-
