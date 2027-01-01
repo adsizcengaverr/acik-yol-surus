@@ -111,6 +111,15 @@ const oases=[
   {x:-115,z:-108,waterR:18,shoreR:34,waterY:-1.15},
   {x:128,z:116,waterR:20,shoreR:36,waterY:-1.15}
 ];
+// Desert architecture & camp sites (gently leveled pads so buildings/tents sit cleanly!)
+const campSite={x:54,z:82,r:24};
+const soloHuts=[{x:-56,z:-44,rot:.42},{x:112,z:-68,rot:-1.15},{x:-142,z:112,rot:2.1}];
+const soloTents=[{x:64,z:-34,rot:-.55},{x:-86,z:74,rot:1.05}];
+const settlementPads=[
+  {x:campSite.x,z:campSite.z,r:campSite.r},
+  ...soloHuts.map(h=>({x:h.x,z:h.z,r:9})),
+  ...soloTents.map(t=>({x:t.x,z:t.z,r:8}))
+];
 function oasisInfo(x,z){
   let minDist=9999,hit=null;
   for(const o of oases){
@@ -137,6 +146,15 @@ function terrainHeight(x,z){
   const macroHills=fbm(x*.0055,z*.0055,4)*10.5;
   const microRoll=fbm(x*.028+31.2,z*.028-19.4,3)*1.6;
   let h=(dunes+macroHills+microRoll)*spawnMask;
+
+  // Gently level ground pads under the desert camp, huts, and tents
+  for(const p of settlementPads){
+    const d=Math.hypot(x-p.x,z-p.z);
+    if(d<p.r+16){
+      const flatM=1-smooth(p.r*.65,p.r+16,d);
+      h=h*(1-flatM)+1.2*flatM;
+    }
+  }
 
   // Carve smooth oasis basins below water level
   for(const o of oases){
@@ -833,6 +851,9 @@ for(let attempt=0,placed=0;attempt<250&&placed<16;attempt++){
   if(Math.hypot(tx,tz)<42)continue;
   const oi=oasisInfo(tx,tz);
   if(oi.d<oi.o.shoreR+18)continue;
+  let nearSet=false;
+  for(const p of settlementPads){if(Math.hypot(tx-p.x,tz-p.z)<p.r+8){nearSet=true;break;}}
+  if(nearSet)continue;
   let tooClose=false;
   for(const tr of trees){if(Math.hypot(tx-tr.x,tz-tr.z)<36){tooClose=true;break;}}
   if(tooClose)continue;
@@ -842,7 +863,326 @@ for(let attempt=0,placed=0;attempt<250&&placed<16;attempt++){
 }
 
 // ---------------------------------------------------------------------------
-// Scattered Desert Rocks & Cliff Escarpment (avoiding oases and trees)
+// High-Detail Middle Eastern Sandstone Huts, Draped Desert Tents & Encampment
+// ---------------------------------------------------------------------------
+const structures=[];
+
+// PBR Weathered Middle Eastern Sandstone Masonry + Plaster Albedo & Normal Map
+function makeSandstoneWallTextures(){
+  const S=512;
+  const cC=document.createElement('canvas');cC.width=cC.height=S;const cCtx=cC.getContext('2d');
+  const nC=document.createElement('canvas');nC.width=nC.height=S;const nCtx=nC.getContext('2d');
+  const cImg=cCtx.createImageData(S,S),nImg=nCtx.createImageData(S,S),hBuf=new Float32Array(S*S);
+  const rows=10,cols=5;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const row=Math.floor(y/(S/rows));
+    const offset=(row%2)*(S/(cols*2));
+    const bx=(x+offset)%(S/cols),by=y%(S/rows);
+    const mortar=(bx<4||by<4)?1:0;
+    const blockHash=hash2(Math.floor((x+offset)/(S/cols)),row);
+    const plaster=fbm(x/S*14,y/S*14,3)*.18+(hash2(x,y)-.5)*.10;
+    const plasterPatch=smooth(.05,.35,fbm(x/S*4+3.2,y/S*4-1.7,2));
+    const h=clamp01((mortar?(.28+plasterPatch*.25):(.66+blockHash*.14+plaster)));
+    hBuf[y*S+x]=h;
+    const idx=(y*S+x)*4;
+    const baseR=212,baseG=186,baseB=144;
+    const shade=.78+.34*h-(mortar&&plasterPatch<.5?.14:0);
+    const warm=(blockHash-.5)*14*(1-plasterPatch*.6);
+    cImg.data[idx]=Math.max(0,Math.min(255,(baseR+warm)*shade));
+    cImg.data[idx+1]=Math.max(0,Math.min(255,(baseG+warm*.7)*shade));
+    cImg.data[idx+2]=Math.max(0,Math.min(255,(baseB+warm*.4)*shade));
+    cImg.data[idx+3]=255;
+  }
+  const sAt=(x,y)=>hBuf[((y%S+S)%S)*S+((x%S+S)%S)];
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const idx=(y*S+x)*4;
+    const dx=(sAt(x+1,y)-sAt(x-1,y))*3.2,dy=(sAt(x,y+1)-sAt(x,y-1))*3.2;
+    const inv=1/Math.hypot(dx,dy,1);
+    nImg.data[idx]=Math.round((-dx*inv*.5+.5)*255);
+    nImg.data[idx+1]=Math.round((-dy*inv*.5+.5)*255);
+    nImg.data[idx+2]=Math.round((inv*.5+.5)*255);
+    nImg.data[idx+3]=255;
+  }
+  cCtx.putImageData(cImg,0,0);nCtx.putImageData(nImg,0,0);
+  const map=new THREE.CanvasTexture(cC),normalMap=new THREE.CanvasTexture(nC);
+  map.colorSpace=THREE.SRGBColorSpace;
+  for(const t of [map,normalMap]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;}
+  return {map,normalMap};
+}
+
+// PBR Woven Bedouin Desert Tent Fabric Texture (desert sand, terracotta, ochre & dark wool stripes)
+function makeBedouinFabricTexture(variant=0){
+  const S=512;
+  const c=document.createElement('canvas');c.width=c.height=S;const ctx=c.getContext('2d');
+  const palettes=[
+    ['#cdb58c','#9e5234','#594230','#dec9a2','#7d4228'],
+    ['#bfa57a','#634e3a','#b0753c','#d4be96','#4a3b2c'],
+    ['#c9af84','#8a482e','#3f3730','#d9c49c','#a36b38']
+  ];
+  const pal=palettes[variant%palettes.length];
+  ctx.fillStyle=pal[0];ctx.fillRect(0,0,S,S);
+  const stripes=[
+    [48,26,pal[1]],[82,12,pal[2]],[102,8,pal[3]],
+    [220,34,pal[2]],[264,18,pal[1]],[290,10,pal[4]],
+    [390,24,pal[1]],[422,12,pal[2]]
+  ];
+  for(const [y,h,col] of stripes){ctx.fillStyle=col;ctx.fillRect(0,y,S,h);}
+  ctx.fillStyle=pal[3];
+  for(let x=0;x<S;x+=24){
+    ctx.beginPath();ctx.moveTo(x+12,226);ctx.lineTo(x+20,237);ctx.lineTo(x+12,248);ctx.lineTo(x+4,237);ctx.closePath();ctx.fill();
+  }
+  ctx.fillStyle='rgba(80,58,34,0.08)';
+  for(let y=0;y<S;y+=4)ctx.fillRect(0,y,S,1);
+  for(let x=0;x<S;x+=4)ctx.fillRect(x,0,1,S);
+  const tex=new THREE.CanvasTexture(c);
+  tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=8;
+  return tex;
+}
+
+const sandstoneTex=makeSandstoneWallTextures();
+const sandstoneWallMat=new THREE.MeshStandardMaterial({map:sandstoneTex.map,normalMap:sandstoneTex.normalMap,normalScale:new THREE.Vector2(1.4,1.4),roughness:.90,envMapIntensity:.22});
+const sandstoneTrimMat=new THREE.MeshStandardMaterial({color:'#c9ac7c',map:sandstoneTex.map,normalMap:sandstoneTex.normalMap,normalScale:new THREE.Vector2(1.1,1.1),roughness:.92,envMapIntensity:.2});
+const cedarWoodMat=new THREE.MeshStandardMaterial({color:'#64452b',roughness:.88,envMapIntensity:.18});
+const darkWoodMat=new THREE.MeshStandardMaterial({color:'#3e2919',roughness:.82,envMapIntensity:.22});
+const ironMat=new THREE.MeshStandardMaterial({color:'#2c2b29',metalness:.8,roughness:.45});
+const clayPotMat=new THREE.MeshStandardMaterial({color:'#b56c45',roughness:.76,envMapIntensity:.28});
+const charredWoodMat=new THREE.MeshStandardMaterial({color:'#1d1b1a',roughness:.96,envMapIntensity:.08});
+const ashMat=new THREE.MeshStandardMaterial({color:'#918c84',roughness:.98,envMapIntensity:.1});
+const tentMats=[0,1,2].map(v=>new THREE.MeshStandardMaterial({map:makeBedouinFabricTexture(v),roughness:.92,side:THREE.DoubleSide,envMapIntensity:.18}));
+const ropeMat=new THREE.MeshStandardMaterial({color:'#b89d72',roughness:.95});
+const rugMat=new THREE.MeshStandardMaterial({map:makeBedouinFabricTexture(0),roughness:.95,envMapIntensity:.15});
+
+// High-Detail Single-Story Middle Eastern Sandstone Desert Hut (~5.4m x 4.4m)
+function createDesertHut(x,z,rotY=0,withDome=true){
+  const y=terrainHeight(x,z);
+  const g=new THREE.Group();
+  g.position.set(x,y-.05,z);
+  g.rotation.y=rotY;
+  const W=5.4,D=4.4,H=3.1;
+
+  // 1. Stepped sandstone foundation plinth (sunk deep into sand so zero gaps on slopes)
+  const plinth=new THREE.Mesh(new THREE.BoxGeometry(W+.45,1.2,D+.45),sandstoneTrimMat);
+  plinth.position.y=-.42;plinth.receiveShadow=true;plinth.castShadow=true;g.add(plinth);
+
+  // 2. Main thick sandstone body with rounded corner pilasters
+  const body=new THREE.Mesh(new THREE.BoxGeometry(W,H,D),sandstoneWallMat);
+  body.position.y=H*.5+.16;body.castShadow=true;body.receiveShadow=true;g.add(body);
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(.26,.32,H+.3,12),sandstoneTrimMat);
+    col.position.set(sx*W*.5,H*.5+.16,sz*D*.5);col.castShadow=true;col.receiveShadow=true;g.add(col);
+  }
+
+  // 3. Rooftop parapet walls + traditional Middle Eastern stepped merlons
+  const roofY=H+.16,pH=.62,pT=.26;
+  const pF=new THREE.Mesh(new THREE.BoxGeometry(W+.12,pH,pT),sandstoneWallMat);pF.position.set(0,roofY+pH*.5,D*.5-pT*.4);pF.castShadow=true;g.add(pF);
+  const pB=pF.clone();pB.position.z=-(D*.5-pT*.4);g.add(pB);
+  const pL=new THREE.Mesh(new THREE.BoxGeometry(pT,pH,D+.12),sandstoneWallMat);pL.position.set(-(W*.5-pT*.4),roofY+pH*.5,0);pL.castShadow=true;g.add(pL);
+  const pR=pL.clone();pR.position.x=W*.5-pT*.4;g.add(pR);
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+    const mer=new THREE.Mesh(new THREE.BoxGeometry(.48,.34,.48),sandstoneTrimMat);
+    mer.position.set(sx*(W*.5-.1),roofY+pH+.14,sz*(D*.5-.1));mer.castShadow=true;g.add(mer);
+  }
+
+  // 4. Protruding cedar roof beams (vigas) along cornice
+  for(let i=-2;i<=2;i++){
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,D+.95,10),cedarWoodMat);
+    beam.rotation.x=Math.PI/2;beam.position.set(i*1.05,roofY-.12,0);beam.castShadow=true;g.add(beam);
+  }
+
+  // 5. Smooth sandstone dome + finial OR rooftop woven shade awning
+  if(withDome){
+    const drum=new THREE.Mesh(new THREE.CylinderGeometry(1.38,1.45,.42,24),sandstoneTrimMat);
+    drum.position.set(-.35,roofY+.2,0);drum.castShadow=true;g.add(drum);
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(1.34,28,16,0,Math.PI*2,0,Math.PI*.52),sandstoneWallMat);
+    dome.position.set(-.35,roofY+.38,0);dome.scale.y=.92;dome.castShadow=true;dome.receiveShadow=true;g.add(dome);
+    const spire=new THREE.Mesh(new THREE.CylinderGeometry(.02,.055,.45,10),ironMat);
+    spire.position.set(-.35,roofY+1.78,0);g.add(spire);
+  }else{
+    for(const sx of [-1,1]){
+      const post=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,1.35,8),cedarWoodMat);
+      post.position.set(sx*1.3,roofY+.72,-.6);post.castShadow=true;g.add(post);
+    }
+    const awning=new THREE.Mesh(new THREE.BoxGeometry(2.8,.05,1.8),tentMats[1]);
+    awning.position.set(0,roofY+1.35,-.6);awning.rotation.x=.12;awning.castShadow=true;g.add(awning);
+  }
+
+  // 6. Recessed Middle Eastern arched doorway + carved cedar double door + stone step
+  const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(1.68,2.28,.24),sandstoneTrimMat);
+  doorFrame.position.set(.45,1.28,D*.5+.04);doorFrame.castShadow=true;g.add(doorFrame);
+  const doorArch=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.26,20,1,false,0,Math.PI),sandstoneTrimMat);
+  doorArch.rotation.z=Math.PI/2;doorArch.rotation.y=Math.PI/2;doorArch.position.set(.45,2.22,D*.5+.04);g.add(doorArch);
+  const doorLeaf=new THREE.Mesh(new THREE.BoxGeometry(1.24,1.98,.14),darkWoodMat);
+  doorLeaf.position.set(.45,1.16,D*.5+.10);doorLeaf.castShadow=true;g.add(doorLeaf);
+  const doorTopArch=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.14,18,1,false,0,Math.PI),darkWoodMat);
+  doorTopArch.rotation.z=Math.PI/2;doorTopArch.rotation.y=Math.PI/2;doorTopArch.position.set(.45,2.14,D*.5+.10);g.add(doorTopArch);
+  for(const sx of [-.18,.18]){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.055,.014,8,14),ironMat);
+    ring.position.set(.45+sx,1.15,D*.5+.19);g.add(ring);
+  }
+  const step=new THREE.Mesh(new THREE.BoxGeometry(1.9,.22,.65),sandstoneTrimMat);
+  step.position.set(.45,.11,D*.5+.36);step.receiveShadow=true;step.castShadow=true;g.add(step);
+
+  // 7. Recessed Mashrabiya Wooden Lattice Windows
+  const addWindow=(wx,wy,wz,ry)=>{
+    const wg=new THREE.Group();wg.position.set(wx,wy,wz);wg.rotation.y=ry;
+    wg.add(new THREE.Mesh(new THREE.BoxGeometry(.96,1.08,.18),sandstoneTrimMat));
+    const recess=new THREE.Mesh(new THREE.BoxGeometry(.74,.86,.16),new THREE.MeshStandardMaterial({color:'#1d1610',roughness:.95}));
+    recess.position.z=.03;wg.add(recess);
+    for(let k=-2;k<=2;k++){
+      const vb=new THREE.Mesh(new THREE.BoxGeometry(.035,.84,.04),cedarWoodMat);vb.position.set(k*.15,0,.10);wg.add(vb);
+      const hb=new THREE.Mesh(new THREE.BoxGeometry(.72,.035,.04),cedarWoodMat);hb.position.set(0,k*.17,.10);wg.add(hb);
+    }
+    const sill=new THREE.Mesh(new THREE.BoxGeometry(1.06,.1,.28),sandstoneTrimMat);sill.position.set(0,-.56,.06);wg.add(sill);
+    g.add(wg);
+  };
+  addWindow(-1.35,1.72,D*.5+.02,0);
+  addWindow(-W*.5-.02,1.72,0,-Math.PI/2);
+  addWindow(W*.5+.02,1.72,0,Math.PI/2);
+
+  // 8. Sculpted terracotta amphorae clay pots & wooden crate beside entrance
+  const potProfile=[new THREE.Vector2(0,0),new THREE.Vector2(.18,0),new THREE.Vector2(.28,.24),new THREE.Vector2(.24,.56),new THREE.Vector2(.11,.74),new THREE.Vector2(.15,.84),new THREE.Vector2(.11,.84)];
+  const potGeo=new THREE.LatheGeometry(potProfile,16);
+  const pot1=new THREE.Mesh(potGeo,clayPotMat);pot1.position.set(-1.75,.14,D*.5+.48);pot1.castShadow=true;g.add(pot1);
+  const pot2=new THREE.Mesh(potGeo,clayPotMat);pot2.scale.set(.74,.78,.74);pot2.position.set(-1.28,.14,D*.5+.56);pot2.castShadow=true;g.add(pot2);
+  const crate=new THREE.Mesh(new THREE.BoxGeometry(.72,.58,.68),cedarWoodMat);crate.position.set(1.95,.42,D*.5+.46);crate.rotation.y=.18;crate.castShadow=true;crate.receiveShadow=true;g.add(crate);
+
+  scene.add(g);
+  structures.push({x,z,hx:W*.5+.35,hz:D*.5+.35,cos:Math.cos(rotY),sin:Math.sin(rotY),topY:y+H+1.6,isStone:true});
+}
+
+// High-Detail Catenary-Draped Bedouin Desert Tent (curved sagging canvas, poles, guy ropes & rug!)
+function createDesertTent(x,z,rotY=0,variant=0,scale=1){
+  const y=terrainHeight(x,z);
+  const g=new THREE.Group();
+  g.position.set(x,y-.04,z);
+  g.rotation.y=rotY;
+  const W=4.6*scale,D=3.6*scale,peakH=2.45*scale,eaveH=1.48*scale;
+
+  const nx=22,nz=18;
+  const verts=[],uvs=[],idx=[];
+  for(let iz=0;iz<=nz;iz++)for(let ix=0;ix<=nx;ix++){
+    const u=ix/nx,v=iz/nz;
+    const px=(u-.5)*W,pz=(v-.5)*D;
+    const dRidge=Math.abs(pz)/(D*.5);
+    const poleL=Math.hypot(px+.95*scale,pz)/(W*.55);
+    const poleR=Math.hypot(px-.95*scale,pz)/(W*.55);
+    const tentPeak=Math.max(Math.exp(-poleL*poleL*2.2),Math.exp(-poleR*poleR*2.2));
+    const sag=Math.sin(dRidge*Math.PI)*.24*scale;
+    const ridgeSag=Math.sin(u*Math.PI)*.10*scale;
+    const py=eaveH+(peakH-eaveH)*(1-Math.pow(dRidge,.85))*(.72+.28*tentPeak)-sag+ridgeSag;
+    verts.push(px,py,pz);
+    uvs.push(u*1.6,v*1.6);
+  }
+  const st=nx+1;
+  for(let iz=0;iz<nz;iz++)for(let ix=0;ix<nx;ix++){
+    const a=iz*st+ix,b=a+1,c=a+st,d=c+1;
+    idx.push(a,c,b,b,c,d);
+  }
+  const roofGeo=new THREE.BufferGeometry();
+  roofGeo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  roofGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+  roofGeo.setIndex(idx);
+  roofGeo.computeVertexNormals();
+  const roofMesh=new THREE.Mesh(roofGeo,tentMats[variant%tentMats.length]);
+  roofMesh.castShadow=true;roofMesh.receiveShadow=true;g.add(roofMesh);
+
+  const makeSideWall=(x0,z0,x1,z1)=>{
+    const sw=new THREE.PlaneGeometry(Math.hypot(x1-x0,z1-z0),eaveH+.25,10,6);
+    const p=sw.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const vx=p.getX(i),vy=p.getY(i);
+      const t=(vy/(eaveH+.25))+.5;
+      p.setZ(i,Math.sin(vx*1.8)*.06*scale+(1-t)*.22*scale);
+    }
+    sw.computeVertexNormals();
+    const m=new THREE.Mesh(sw,tentMats[variant%tentMats.length]);
+    m.position.set((x0+x1)*.5,(eaveH-.05)*.5,(z0+z1)*.5);
+    m.rotation.y=Math.atan2(x1-x0,z1-z0)-Math.PI/2;
+    m.castShadow=true;m.receiveShadow=true;g.add(m);
+  };
+  makeSideWall(-W*.5,-D*.5,W*.5,-D*.5);
+  makeSideWall(-W*.5,D*.5,-W*.5,-D*.5);
+  makeSideWall(W*.5,-D*.5,W*.5,D*.5);
+
+  for(const sx of [-.95,.95]){
+    const p=new THREE.Mesh(new THREE.CylinderGeometry(.05*scale,.065*scale,peakH+.12,10),cedarWoodMat);
+    p.position.set(sx*scale,peakH*.5,0);p.castShadow=true;g.add(p);
+  }
+  const corners=[[-W*.5,-D*.5],[W*.5,-D*.5],[-W*.5,D*.5],[W*.5,D*.5]];
+  for(const [cx,cz] of corners){
+    const cp=new THREE.Mesh(new THREE.CylinderGeometry(.042*scale,.052*scale,eaveH+.18,8),cedarWoodMat);
+    cp.position.set(cx,eaveH*.5,cz);cp.castShadow=true;g.add(cp);
+    const sx=cx*1.32,sz=cz*1.38;
+    const vRope=new THREE.Vector3(sx-cx,-(eaveH+.04),sz-cz);
+    const rope=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,vRope.length(),6),ropeMat);
+    rope.position.set((cx+sx)*.5,eaveH*.5,(cz+sz)*.5);
+    rope.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),vRope.clone().normalize());
+    g.add(rope);
+    const stake=new THREE.Mesh(new THREE.CylinderGeometry(.028,.012,.32,6),darkWoodMat);
+    stake.position.set(sx,.1,sz);g.add(stake);
+  }
+
+  const rug=new THREE.Mesh(new THREE.PlaneGeometry(W*.72,D*.68),rugMat);
+  rug.rotation.x=-Math.PI/2;rug.position.set(0,.05,D*.06);rug.receiveShadow=true;g.add(rug);
+  const crate=new THREE.Mesh(new THREE.BoxGeometry(.65*scale,.46*scale,.52*scale),cedarWoodMat);
+  crate.position.set(-W*.26,.24*scale,-D*.18);crate.rotation.y=.22;crate.castShadow=true;g.add(crate);
+
+  scene.add(g);
+  structures.push({x,z,hx:W*.5+.2,hz:D*.5+.2,cos:Math.cos(rotY),sin:Math.sin(rotY),topY:y+peakH+.2,isStone:false});
+}
+
+// High-Detail Extinguished Campfire (stone ring, cold grey ash bed, charred black logs & log seats)
+function createExtinguishedCampfire(x,z){
+  const y=terrainHeight(x,z);
+  const g=new THREE.Group();
+  g.position.set(x,y-.02,z);
+
+  const ash=new THREE.Mesh(new THREE.CylinderGeometry(.68,1.18,.22,24),ashMat);
+  ash.position.y=.08;ash.receiveShadow=true;g.add(ash);
+
+  const nStones=14;
+  for(let i=0;i<nStones;i++){
+    const a=(i/nStones)*Math.PI*2+(rand()-.5)*.14;
+    const r=1.18+(rand()-.5)*.12,sr=.22+rand()*.14;
+    const st=new THREE.Mesh(new THREE.DodecahedronGeometry(sr,1),new THREE.MeshStandardMaterial({color:i%2?'#6b665d':'#524e48',roughness:.94}));
+    st.scale.set(1.15,.68+rand()*.25,1.0);
+    st.position.set(Math.cos(a)*r,sr*.42,Math.sin(a)*r);
+    st.rotation.set(rand()*.4,rand()*Math.PI,rand()*.4);
+    st.castShadow=true;st.receiveShadow=true;g.add(st);
+  }
+  for(let i=0;i<6;i++){
+    const a=(i/6)*Math.PI*2+(rand()-.5)*.3,logLen=1.15+rand()*.35;
+    const log=new THREE.Mesh(new THREE.CylinderGeometry(.075,.095,logLen,10),charredWoodMat);
+    log.position.set(Math.cos(a)*.32,.26+rand()*.08,Math.sin(a)*.32);
+    log.rotation.z=Math.cos(a)*1.12;log.rotation.x=-Math.sin(a)*1.12;
+    log.castShadow=true;log.receiveShadow=true;g.add(log);
+  }
+  for(const a of [.45,3.4]){
+    const seat=new THREE.Mesh(new THREE.CylinderGeometry(.22,.24,2.1,12),cedarWoodMat);
+    seat.rotation.z=Math.PI/2;seat.rotation.y=a;
+    seat.position.set(Math.cos(a+Math.PI/2)*2.65,.20,Math.sin(a+Math.PI/2)*2.65);
+    seat.castShadow=true;seat.receiveShadow=true;g.add(seat);
+  }
+  scene.add(g);
+}
+
+// 3 standalone Middle Eastern sandstone desert huts
+for(let i=0;i<soloHuts.length;i++)createDesertHut(soloHuts[i].x,soloHuts[i].z,soloHuts[i].rot,i!==1);
+// 2 standalone desert-themed tent sites
+for(let i=0;i<soloTents.length;i++)createDesertTent(soloTents[i].x,soloTents[i].z,soloTents[i].rot,i,1.05);
+// 1 Desert Encampment: 2 Sandstone Huts + 3 Desert Tents + 1 Extinguished Campfire in center!
+{
+  const cx=campSite.x,cz=campSite.z;
+  createExtinguishedCampfire(cx,cz);
+  createDesertHut(cx-10.5,cz-6.5,Math.atan2(10.5,6.5),true);
+  createDesertHut(cx+10.5,cz-7.0,Math.atan2(-10.5,7.0),false);
+  createDesertTent(cx-11.0,cz+7.5,Math.atan2(11.0,-7.5),0,1.02);
+  createDesertTent(cx+0.5,cz+12.2,Math.atan2(-0.5,-12.2),1,1.08);
+  createDesertTent(cx+11.5,cz+6.8,Math.atan2(-11.5,-6.8),2,1.0);
+}
+
+// ---------------------------------------------------------------------------
+// Scattered Desert Rocks (avoiding oases, trees, huts, tents & desert camp)
 // ---------------------------------------------------------------------------
 const roughStoneMats=[mat('#8d8875'),mat('#77796b'),mat('#a39a7c')];
 const stones=[];
@@ -851,6 +1191,9 @@ for(let i=0,placed=0;i<700&&placed<200;i++){
   if(Math.hypot(x,z)<24)continue;
   const oi=oasisInfo(x,z);
   if(oi.d<oi.o.waterR+4)continue;
+  let nearSet=false;
+  for(const p of settlementPads){if(Math.hypot(x-p.x,z-p.z)<p.r+4){nearSet=true;break;}}
+  if(nearSet)continue;
   if(fbm(x*.018-11,z*.018+29,2)<.02)continue;
   let clash=false;
   for(const tr of trees){if(Math.hypot(x-tr.x,z-tr.z)<4.5){clash=true;break;}}
@@ -1237,6 +1580,49 @@ function frame(){
     {cx:car.position.x-fSin*1.15,cz:car.position.z-fCos*1.15,cr:1.06,sign:1},
     {cx:car.position.x+fSin*1.15,cz:car.position.z+fCos*1.15,cr:1.06,sign:-1}
   ];
+
+  // -------------------------------------------------------------------------
+  // Building & Tent Oriented-Box Collisions
+  // -------------------------------------------------------------------------
+  for(let bi=0;bi<structures.length;bi++){
+    const b=structures[bi];
+    if(Math.abs(car.position.x-b.x)>8||Math.abs(car.position.z-b.z)>8)continue;
+    if(car.position.y>b.topY+.4)continue;
+    for(let ci=0;ci<2;ci++){
+      const col=colliders[ci];
+      const relX=col.cx-b.x,relZ=col.cz-b.z;
+      const lx=relX*b.cos-relZ*b.sin,lz=relX*b.sin+relZ*b.cos;
+      const clx=Math.max(-b.hx,Math.min(b.hx,lx)),clz=Math.max(-b.hz,Math.min(b.hz,lz));
+      const dlx=lx-clx,dlz=lz-clz;
+      const d2=dlx*dlx+dlz*dlz;
+      if(d2<col.cr*col.cr){
+        const d=Math.sqrt(d2)||.001;
+        let lnx=dlx/d,lnz=dlz/d,pen=col.cr-d;
+        if(d2<.0001){
+          const ox=b.hx-Math.abs(lx),oz=b.hz-Math.abs(lz);
+          if(ox<oz){lnx=lx>=0?1:-1;lnz=0;pen=ox+col.cr;}else{lnx=0;lnz=lz>=0?1:-1;pen=oz+col.cr;}
+        }
+        const nx=lnx*b.cos+lnz*b.sin,nz=-lnx*b.sin+lnz*b.cos;
+        car.position.x+=nx*(pen+.08);car.position.z+=nz*(pen+.08);
+        colliders[0].cx+=nx*(pen+.08);colliders[0].cz+=nz*(pen+.08);
+        colliders[1].cx+=nx*(pen+.08);colliders[1].cz+=nz*(pen+.08);
+        const vx=-fSin*velocity+knockVx,vz=-fCos*velocity+knockVz;
+        const vn=vx*nx+vz*nz;
+        if(vn<0){
+          const hitSpd=-vn;
+          const fwdDot=Math.abs(-fSin*nx-fCos*nz);
+          if(fwdDot>.5){velocity*=(b.isStone?-.22:-.12);overdriveTime=0;}
+          else{velocity*=.55;if(hitSpd>6)overdriveTime=0;}
+          if(hitSpd>2.5){
+            camShake=Math.min(.55,Math.max(camShake,hitSpd*.03));
+            const hitY=terrainHeight(col.cx,col.cz)+.6;
+            for(let k=0;k<12;k++)spawnSandGrain(col.cx,hitY,col.cz,nx*(2+Math.random()*5)+(Math.random()-.5)*4,2+Math.random()*3.5,nz*(2+Math.random()*5)+(Math.random()-.5)*4,.4+Math.random()*.4);
+            spawnDust(col.cx,hitY,col.cz,nx*2.2,1.2,nz*2.2,.85);
+          }
+        }
+      }
+    }
+  }
 
   // -------------------------------------------------------------------------
   // Tree Trunk Collisions (regardless of tree size: >= 145 km/sa rebounds to OPPOSITE side of impact & flips!)
