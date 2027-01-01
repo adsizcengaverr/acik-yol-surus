@@ -5,10 +5,34 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright{position:absolute;right:30px;top:28px;padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.crosshair{position:absolute;left:50%;top:53%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.35}.crosshair:before,.crosshair:after{content:'';position:absolute;background:#fff}.crosshair:before{left:10px;top:0;width:1px;height:22px}.crosshair:after{top:10px;left:0;height:1px;width:22px}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.boost{height:52px;width:72px;font-size:11px;letter-spacing:.1em;color:#ffd27d}
-@media(hover:none)and (pointer:coarse){.touch-ui{display:block}.hint{display:none}.panel{bottom:108px}}
+@media(hover:none)and (pointer:coarse){body.started .touch-ui{display:block}.hint{display:none}.panel{bottom:108px}}
 @media(max-width:600px){.brand{left:20px;top:20px}.panel{left:20px}.topright{right:18px;top:20px}}
+#joinOverlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 45%,#0b211c78,#071613c4);backdrop-filter:blur(8px);transition:opacity .35s ease}
+#joinOverlay.hidden{opacity:0;pointer-events:none}
+.join-card{width:100%;max-width:390px;background:#11312be8;border:1px solid #d9efdf3d;border-radius:24px;padding:30px 28px 26px;box-shadow:0 28px 70px #0614118c;text-align:center}
+.join-card .eyebrow{font-size:10px;letter-spacing:.26em;color:#a9d4be}
+.join-card h2{margin:10px 0 8px;font-size:26px;letter-spacing:-.04em;font-weight:760;color:#fff}
+.join-card p{margin:0 0 22px;font-size:13px;line-height:1.5;color:#d6ede1b8}
+.join-input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid #d9efdf44;background:#0a221dc8;color:#fff;font:600 15px Inter,system-ui,sans-serif;outline:none;text-align:center;letter-spacing:.01em;transition:border-color .2s,box-shadow .2s;user-select:text;-webkit-user-select:text}
+.join-input::placeholder{color:#a8cbb978;font-weight:500}
+.join-input:focus{border-color:#ffd27dcc;box-shadow:0 0 0 3px #ffd27d29}
+.join-input.err{border-color:#ff7b7bcc;box-shadow:0 0 0 3px #ff7b7b2e}
+.join-err{height:18px;margin:8px 0 10px;font-size:11px;font-weight:600;color:#ff9e9e}
+.join-btn{width:100%;padding:14px 18px;border:none;border-radius:14px;background:linear-gradient(135deg,#e6b85c,#cf9334);color:#14261f;font:800 14px Inter,system-ui,sans-serif;letter-spacing:.12em;cursor:pointer;box-shadow:0 12px 30px #d49b3944;transition:transform .12s,filter .15s}
+.join-btn:hover{filter:brightness(1.06)}
+.join-btn:active{transform:scale(.98)}
 </style>
-</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">BAĞLANIYOR...</span></div><div class="crosshair"></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SHIFT</b> hızlan</div></div></div><div class="vignette"></div>
+</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div id="brandEyebrow" class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><div class="crosshair"></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SHIFT</b> hızlan</div></div></div><div class="vignette"></div>
+<div id="joinOverlay">
+  <div class="join-card">
+    <div class="eyebrow">AÇIK YOL · ÇOK OYUNCULU</div>
+    <h2>Çöle Katıl</h2>
+    <p>Haritada diğer sürücülerle birlikte görünmek için bir kullanıcı adı gir.</p>
+    <input id="nameInput" class="join-input" type="text" maxlength="18" autocomplete="nickname" placeholder="Kullanıcı adın..." />
+    <div id="joinErr" class="join-err"></div>
+    <button id="startBtn" class="join-btn" type="button">OYUNA BAŞLA</button>
+  </div>
+</div>
 <div class="touch-ui">
   <div class="touch-group touch-left"><button class="tbtn" data-key="KeyA">◀</button><button class="tbtn" data-key="KeyD">▶</button></div>
   <div class="touch-group touch-right"><button class="tbtn" data-key="KeyS">GERİ</button><div style="display:flex;flex-direction:column;gap:8px"><button class="tbtn boost" data-key="ShiftLeft">TURBO</button><button class="tbtn tall" data-key="KeyW">GAZ</button></div></div>
@@ -1522,30 +1546,66 @@ car.position.set(mySpawn.x,terrainHeight(mySpawn.x,mySpawn.z),mySpawn.z);
 car.rotation.order='YXZ';
 updateGrainField(mySpawn.x,mySpawn.z);
 
-// Floating name pill sprite for remote players
+// Dynamic floating name pill sprite for remote players (auto-fits custom usernames!)
 function makePlayerBadge(label,hue){
-  const c=document.createElement('canvas');c.width=256;c.height=64;
+  const text=String(label||'Oyuncu').trim().slice(0,18)||'Oyuncu';
+  const c=document.createElement('canvas');c.width=384;c.height=72;
   const ctx=c.getContext('2d');
-  ctx.fillStyle='rgba(16,42,36,0.82)';
-  ctx.beginPath();ctx.roundRect(14,10,228,44,22);ctx.fill();
-  ctx.strokeStyle=`hsl(${hue},82%,68%)`;ctx.lineWidth=3;ctx.stroke();
+  ctx.font='700 26px Inter,system-ui,sans-serif';
+  const tw=Math.min(280,ctx.measureText(text).width);
+  const pw=Math.max(130,tw+68),px=(c.width-pw)*.5;
+  ctx.fillStyle='rgba(14,38,33,0.86)';
+  ctx.beginPath();ctx.roundRect(px,10,pw,52,26);ctx.fill();
+  ctx.strokeStyle=`hsl(${hue},82%,68%)`;ctx.lineWidth=3.2;ctx.stroke();
   ctx.fillStyle=`hsl(${hue},85%,72%)`;
-  ctx.beginPath();ctx.arc(38,32,6,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#ffffff';ctx.font='700 22px Inter,system-ui,sans-serif';ctx.textBaseline='middle';
-  ctx.fillText(label,56,33);
+  ctx.beginPath();ctx.arc(px+26,36,6.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.textBaseline='middle';
+  ctx.fillText(text,px+44,37,280);
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:true,depthWrite:false}));
-  sp.scale.set(3.2,.8,1);sp.position.y=2.85;
+  sp.scale.set(4.5,.85,1);sp.position.y=2.95;
   return sp;
 }
 
 const remotePlayers=new Map();
 const myId='p_'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
-const myNum=100+Math.floor(Math.random()*900);
-const myName='SÜRÜCÜ '+myNum;
+let myName='';
+let gameStarted=false;
 const myHue=Math.floor(Math.random()*360);
 const mpDot=document.getElementById('mpDot'),mpStatus=document.getElementById('mpStatus');
+const brandEyebrow=document.getElementById('brandEyebrow');
+const joinOverlay=document.getElementById('joinOverlay'),nameInput=document.getElementById('nameInput'),joinErr=document.getElementById('joinErr'),startBtn=document.getElementById('startBtn');
 let mqttClient=null,mpConnected=false,lastMqttSend=0,lastP2pSend=0;
+
+// Pre-fill previously used username if saved on this device
+try{const saved=localStorage.getItem('ays_player_name');if(saved)nameInput.value=saved;}catch(_){}
+setTimeout(()=>nameInput.focus(),80);
+
+function startGame(){
+  const raw=nameInput.value.trim().replace(/\s+/g,' ').slice(0,18);
+  if(!raw){
+    joinErr.textContent='Lütfen devam etmek için bir isim gir.';
+    nameInput.classList.add('err');
+    nameInput.focus();
+    return;
+  }
+  myName=raw;
+  try{localStorage.setItem('ays_player_name',myName);}catch(_){}
+  joinErr.textContent='';
+  nameInput.classList.remove('err');
+  brandEyebrow.textContent=`AÇIK YOL · ${myName.toUpperCase()}`;
+  gameStarted=true;
+  document.body.classList.add('started');
+  joinOverlay.classList.add('hidden');
+  setTimeout(()=>{joinOverlay.style.display='none';},360);
+  mpStatus.textContent='BAĞLANIYOR...';
+  connectMultiplayer(0);
+}
+startBtn.addEventListener('click',startGame);
+nameInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();startGame();}
+  else{joinErr.textContent='';nameInput.classList.remove('err');}
+});
 
 const ROOM_PREFIX='acik-yol-surus/v1/desert/p/';
 const SIG_PREFIX='acik-yol-surus/v1/desert/sig/';
@@ -1571,6 +1631,7 @@ function attachRemoteCarMesh(rp){
 }
 
 function pushRemoteSnapshot(rp,d,viaP2p){
+  if(d.n&&d.n!==rp.name)getOrCreateRemote(rp.id,d.n,d.c);
   const now=performance.now();
   const senderT=typeof d.t==='number'?d.t:now;
   // Drop stale out-of-order UDP packets
@@ -1651,12 +1712,14 @@ function ensurePeerConnection(rp,initiator){
 
 function getOrCreateRemote(id,name,hue){
   let rp=remotePlayers.get(id);
+  const cleanName=(name&&String(name).trim())||'Oyuncu';
   if(!rp){
     const grp=new THREE.Group();
-    grp.add(makePlayerBadge(name||'SÜRÜCÜ',hue??160));
+    const badge=makePlayerBadge(cleanName,hue??160);
+    grp.add(badge);
     scene.add(grp);
     rp={
-      id,group:grp,wheels:[],meshReady:false,
+      id,name:cleanName,hue:hue??160,badge,group:grp,wheels:[],meshReady:false,
       snaps:[],clockOffset:null,lastSenderT:null,
       v:0,steer:0,lastSeen:performance.now(),lastP2pSeen:0,hasState:false,
       pc:null,dc:null,p2pOpen:false,p2pTryTime:0,p2pRetries:0,iceQueue:[]
@@ -1664,8 +1727,12 @@ function getOrCreateRemote(id,name,hue){
     attachRemoteCarMesh(rp);
     remotePlayers.set(id,rp);
     updateMpHud();
-    // Deterministic initiator: lexicographically smaller ID starts direct WebRTC P2P!
     if(myId<id)ensurePeerConnection(rp,true);
+  }else if(name&&cleanName!==rp.name){
+    rp.name=cleanName;
+    if(rp.badge){rp.group.remove(rp.badge);rp.badge.material.map.dispose();rp.badge.material.dispose();}
+    rp.badge=makePlayerBadge(cleanName,hue??rp.hue);
+    rp.group.add(rp.badge);
   }
   return rp;
 }
@@ -1756,7 +1823,6 @@ addEventListener('beforeunload',()=>{
   for(const rp of remotePlayers.values()){if(rp.p2pOpen&&rp.dc){try{rp.dc.send(bye);}catch(_){}}}
   if(mqttClient&&mpConnected){try{mqttClient.publish(ROOM_PREFIX+myId,bye);}catch(_){}}
 });
-connectMultiplayer(0);
 
 new GLTFLoader().load('./araba.glb?v=2',gltf=>{
   gltf.scene.traverse(o=>{
@@ -1778,9 +1844,13 @@ new GLTFLoader().load('./araba.glb?v=2',gltf=>{
   for(const rp of remotePlayers.values())attachRemoteCarMesh(rp);
 },undefined,err=>console.error('araba.glb yüklenemedi',err));
 
-// Controls (Keyboard + Mobile Touch)
+// Controls (Keyboard + Mobile Touch — disabled while typing username on start screen!)
 const keys=new Set();
-addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys.add(e.code)});
+addEventListener('keydown',e=>{
+  if(!gameStarted)return;
+  if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  keys.add(e.code);
+});
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>keys.clear());
 for(const btn of document.querySelectorAll('.tbtn')){
