@@ -1600,10 +1600,6 @@ function startGame(){
   setTimeout(()=>{joinOverlay.style.display='none';},360);
   mpStatus.textContent='BAĞLANIYOR...';
   connectMultiplayer(0);
-  // Engage smooth pointer-lock mouse look on desktop right away (ESC releases, click/drag also works)
-  if(matchMedia('(hover:hover)').matches&&renderer.domElement.requestPointerLock){
-    try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}
-  }
 }
 startBtn.addEventListener('click',startGame);
 nameInput.addEventListener('keydown',e=>{
@@ -1864,57 +1860,31 @@ for(const btn of document.querySelectorAll('.tbtn')){
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 }
 
-// Mouse & Touch Car-Centered Horizontal Orbit Camera (±55° left/right only; ESC unlocks cursor)
+// Unlocked Mouse & Touch Car-Centered Horizontal Orbit Camera (±55° left/right)
+// Cursor stays 100% free & visible so left-click is completely available for aiming/throwing!
 const MAX_LOOK=55*Math.PI/180;
-let lookYaw=0,smoothLookYaw=0,isDraggingCam=false,lastPtrX=0;
-function applyLookDelta(dx,sens=.0032){
-  lookYaw=Math.max(-MAX_LOOK,Math.min(MAX_LOOK,lookYaw+dx*sens));
-}
-renderer.domElement.addEventListener('pointerdown',e=>{
-  if(!gameStarted)return;
-  if(e.pointerType==='mouse'&&e.button===0){
-    isDraggingCam=true;lastPtrX=e.clientX;
-    if(document.pointerLockElement!==renderer.domElement&&renderer.domElement.requestPointerLock){
-      try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}
-    }
-  }else if(e.pointerType==='touch'){
-    isDraggingCam=true;lastPtrX=e.clientX;
-  }
-});
-addEventListener('pointerup',()=>{isDraggingCam=false;});
-addEventListener('pointercancel',()=>{isDraggingCam=false;});
+let lookYaw=0,smoothLookYaw=0,isTouchDragging=false,lastTouchX=0;
 addEventListener('mousemove',e=>{
   if(!gameStarted)return;
-  if(document.pointerLockElement===renderer.domElement){
-    applyLookDelta(e.movementX,.0026);
-  }
+  // Normalized cursor X in [-1, +1] with a gentle center deadzone so straight driving feels steady
+  const nx=(e.clientX/Math.max(1,innerWidth))*2-1;
+  const dead=.12;
+  const mag=Math.abs(nx)<=dead?0:(Math.abs(nx)-dead)/(1-dead);
+  lookYaw=Math.sign(nx)*Math.pow(mag,1.25)*MAX_LOOK;
 });
+addEventListener('mouseleave',()=>{lookYaw=0;});
+renderer.domElement.addEventListener('pointerdown',e=>{
+  if(!gameStarted||e.pointerType!=='touch')return;
+  isTouchDragging=true;lastTouchX=e.clientX;
+});
+addEventListener('pointerup',()=>{isTouchDragging=false;});
+addEventListener('pointercancel',()=>{isTouchDragging=false;});
 addEventListener('pointermove',e=>{
-  if(!gameStarted||!isDraggingCam||document.pointerLockElement===renderer.domElement)return;
-  const dx=e.clientX-lastPtrX;
-  lastPtrX=e.clientX;
-  applyLookDelta(dx,e.pointerType==='touch'?.0055:.0038);
+  if(!gameStarted||!isTouchDragging||e.pointerType!=='touch')return;
+  const dx=e.clientX-lastTouchX;lastTouchX=e.clientX;
+  lookYaw=Math.max(-MAX_LOOK,Math.min(MAX_LOOK,lookYaw+dx*.0055));
 });
-// Right-click or pressing C recenters camera quickly; ESC always unlocks pointer & restores cursor
-renderer.domElement.addEventListener('contextmenu',e=>{if(gameStarted){e.preventDefault();lookYaw=0;}});
-addEventListener('keydown',e=>{
-  if(e.code==='Escape'){
-    isDraggingCam=false;
-    if(document.pointerLockElement&&document.exitPointerLock){try{document.exitPointerLock();}catch(_){}}
-    document.body.style.cursor='default';
-    renderer.domElement.style.cursor='default';
-  }else if(gameStarted&&e.code==='KeyC'){
-    lookYaw=0;
-  }
-});
-document.addEventListener('pointerlockchange',()=>{
-  const locked=document.pointerLockElement===renderer.domElement;
-  if(!locked){
-    isDraggingCam=false;
-    document.body.style.cursor='default';
-    renderer.domElement.style.cursor='default';
-  }
-});
+addEventListener('keydown',e=>{if(gameStarted&&e.code==='KeyC')lookYaw=0;});
 
 let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,knockVx=0,knockVz=0,heading=spawnHeading,grounded=true,tumbling=false,rockLaunchCd=0,treeLaunchCd=0,mountainHitCd=0,structHitCd=0,lastSupport=terrainHeight(mySpawn.x,mySpawn.z),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
 let previousWheels=Array(4).fill(terrainHeight(mySpawn.x,mySpawn.z));
