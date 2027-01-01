@@ -149,19 +149,6 @@ function terrainHeight(x,z){
       h=h*(1-basinMask)+targetH*basinMask;
     }
   }
-
-  // Towering surrounding desert mountain range rising seamlessly from the desert floor!
-  const me=mountainEdgeDist(x,z);
-  if(me.d>-22){
-    const footSlope=smooth(-22,4,me.d);
-    const wallRise=smooth(-3,55,me.d);
-    const ridge1=ridgedDune(x*.013+4.2,z*.013-8.7);
-    const ridge2=ridgedDune(x*.029-13.5,z*.029+6.1);
-    const ridge3=ridgedDune(x*.058+9.1,z*.058-3.4);
-    const crag=fbm(x*.042,z*.042,3)*7.5;
-    const peakH=48+ridge1*54+ridge2*26+ridge3*10+crag;
-    h+=footSlope*9.5+Math.pow(wallRise,1.18)*peakH;
-  }
   return h;
 }
 function terrainNormal(x,z,out=new THREE.Vector3()){
@@ -244,10 +231,9 @@ for(const t of [sandTexture,sandNormal,sandDisplacement]){
 }
 sandTexture.colorSpace=THREE.SRGBColorSpace;
 
-const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainUvs=[],terrainIndices=[],terrainSteps=280;
+const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainUvs=[],terrainIndices=[],terrainSteps=260;
 const flatColor=new THREE.Color('#e3cea0'),crestColor=new THREE.Color('#eccf96'),troughColor=new THREE.Color('#c2a16c'),wetSandColor=new THREE.Color('#8e7a52'),oasisGrassColor=new THREE.Color('#7f9459');
-const rockLowColor=new THREE.Color('#a88358'),rockMidColor=new THREE.Color('#826345'),rockPeakColor=new THREE.Color('#66513e');
-const worldSpan=860,halfSpan=worldSpan/2,stepSize=worldSpan/terrainSteps;
+const worldSpan=740,halfSpan=worldSpan/2,stepSize=worldSpan/terrainSteps;
 for(let iz=0;iz<=terrainSteps;iz++)for(let ix=0;ix<=terrainSteps;ix++){
   const x=-halfSpan+ix*stepSize,z=-halfSpan+iz*stepSize,y=terrainHeight(x,z);
   terrainVerts.push(x,y,z);
@@ -260,14 +246,6 @@ for(let iz=0;iz<=terrainSteps;iz++)for(let ix=0;ix<=terrainSteps;ix++){
     const wet=1-smooth(oi.o.waterR-2,oi.o.waterR+5.5,oi.d);
     const lush=(1-smooth(oi.o.waterR+3,oi.o.shoreR+4,oi.d))*smooth(oi.o.waterR-.5,oi.o.waterR+4,oi.d);
     tint.lerp(wetSandColor,wet*.82).lerp(oasisGrassColor,lush*.58);
-  }
-  // Sandstone & dark rocky mountain strata coloring on the surrounding mountain range
-  const me=mountainEdgeDist(x,z);
-  if(me.d>-14){
-    const mMask=smooth(-14,12,me.d);
-    const strata=.5+.5*Math.sin(y*.42+fbm(x*.03,z*.03,2)*3.5);
-    const rockTint=rockLowColor.clone().lerp(rockMidColor,clamp01((y-10)/35)*.85+strata*.2).lerp(rockPeakColor,clamp01((y-45)/45)*.75);
-    tint.lerp(rockTint,mMask);
   }
   terrainColors.push(tint.r,tint.g,tint.b);
   if(ix<terrainSteps&&iz<terrainSteps){const a=iz*(terrainSteps+1)+ix,b=a+1,c=a+terrainSteps+1,d=c+1;terrainIndices.push(a,c,b,b,c,d)}
@@ -884,7 +862,142 @@ for(let i=0,placed=0;i<700&&placed<200;i++){
   stones.push({x,z,topY:groundY+s*(.42+sy*.95),r:s*.92,isBig:s>=.95});
 }
 
-// Mountain ring is sculpted seamlessly into the high-res terrain mesh itself (no blobby spheres!)
+// ---------------------------------------------------------------------------
+// High-Detail Sharp-Peaked Rocky Stone Mountain Range (separate PBR stone mesh!)
+// Sheer unclimbable granite/slate cliffs rising abruptly out of the desert sand
+// ---------------------------------------------------------------------------
+function makeMountainRockTextures(){
+  const S=512;
+  const cC=document.createElement('canvas');cC.width=cC.height=S;const cCtx=cC.getContext('2d');
+  const nC=document.createElement('canvas');nC.width=nC.height=S;const nCtx=nC.getContext('2d');
+  const cImg=cCtx.createImageData(S,S),nImg=nCtx.createImageData(S,S),hBuf=new Float32Array(S*S);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const u=x/S*Math.PI*2,v=y/S*Math.PI*2;
+    // Sharp angular rock fractures + horizontal sedimentary strata + vertical cliff cracks
+    const strata=Math.sin(v*14+Math.sin(u*4)*1.2)*.22+Math.sin(v*31-Math.cos(u*7)*.8)*.10;
+    const crack=Math.abs(Math.sin(u*9+Math.sin(v*5)*1.4))*.28+Math.abs(Math.cos(u*19-v*11))*.14;
+    const micro=(hash2(x,y)-.5)*.16+(hash2(Math.floor(x/3),Math.floor(y/3))-.5)*.18;
+    const h=clamp01(.48+strata+crack*.55+micro);
+    hBuf[y*S+x]=h;
+    const idx=(y*S+x)*4;
+    // Cool-neutral weathered canyon stone (unmistakably rocky granite/slate, NOT sand!)
+    const baseR=112,baseG=106,baseB=99;
+    const shade=.52+.78*h;
+    const fissure=crack<.08?.65:1.0;
+    cImg.data[idx]=Math.min(255,baseR*shade*fissure);
+    cImg.data[idx+1]=Math.min(255,baseG*shade*fissure);
+    cImg.data[idx+2]=Math.min(255,baseB*shade*fissure);
+    cImg.data[idx+3]=255;
+  }
+  const rAt=(x,y)=>hBuf[((y%S+S)%S)*S+((x%S+S)%S)];
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const idx=(y*S+x)*4;
+    const dx=(rAt(x+1,y)-rAt(x-1,y))*5.2,dy=(rAt(x,y+1)-rAt(x,y-1))*5.2;
+    const inv=1/Math.hypot(dx,dy,1);
+    nImg.data[idx]=Math.round((-dx*inv*.5+.5)*255);
+    nImg.data[idx+1]=Math.round((-dy*inv*.5+.5)*255);
+    nImg.data[idx+2]=Math.round((inv*.5+.5)*255);
+    nImg.data[idx+3]=255;
+  }
+  cCtx.putImageData(cImg,0,0);nCtx.putImageData(nImg,0,0);
+  const map=new THREE.CanvasTexture(cC),normalMap=new THREE.CanvasTexture(nC);
+  map.colorSpace=THREE.SRGBColorSpace;
+  for(const t of [map,normalMap]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;}
+  return {map,normalMap};
+}
+
+function buildRockyMountainRange(){
+  const rockTex=makeMountainRockTextures();
+  const rockMat=new THREE.MeshStandardMaterial({
+    map:rockTex.map,
+    normalMap:rockTex.normalMap,
+    normalScale:new THREE.Vector2(2.2,2.2),
+    vertexColors:true,
+    roughness:.93,
+    metalness:.06,
+    envMapIntensity:.22,
+    flatShading:false
+  });
+
+  // Sharp knife-edge ridged rock peak function
+  const sharpRidge=(x,z)=>{
+    const r1=Math.pow(1-Math.abs(noise2D(x*.013+3.1,z*.013-7.4)),2.3);
+    const r2=Math.pow(1-Math.abs(noise2D(x*.028-11.2,z*.028+5.9)),2.1);
+    const r3=Math.pow(1-Math.abs(noise2D(x*.062+17.5,z*.062-12.3)),1.8);
+    return r1*.60+r2*.28+r3*.12;
+  };
+
+  // Build 4 seamless interlocking sheer mountain walls around the desert perimeter
+  // Depth profile tightly packed at d=0..12 so the cliff face shoots straight up (unclimbable!)
+  const dProfile=[-3.5,-0.8,0.8,3.2,6.5,11,17,25,35,48,64,84,108,132];
+  const nD=dProfile.length,nAlong=110;
+  const colFoot=new THREE.Color('#5a534a'),colCliff=new THREE.Color('#706b63'),colCrest=new THREE.Color('#9e9990'),colDark=new THREE.Color('#3b3834');
+
+  const sides=[
+    {axis:'z',sign:-1},{axis:'z',sign:1},{axis:'x',sign:-1},{axis:'x',sign:1}
+  ];
+  for(const side of sides){
+    const zSide=side.axis==='z';
+    const verts=[],cols=[],uvs=[],indices=[];
+    for(let ia=0;ia<=nAlong;ia++){
+      // Extend past corners so all 4 mountain ranges interlock seamlessly at corners!
+      const along=-445+(ia/nAlong)*890;
+      const edgeBase=322+noise2D(along*.0085,zSide?-29.1:17.3)*14;
+      for(let id=0;id<nD;id++){
+        const d=dProfile[id];
+        const dist=edgeBase+d;
+        // Slight jagged horizontal rock displacement along cliff face
+        const jag=id>1?fbm(along*.035,d*.04,2)*4.2:0;
+        const x=zSide?along:side.sign*(dist+jag);
+        const z=zSide?side.sign*(dist+jag):along;
+        const baseY=terrainHeight(Math.max(-350,Math.min(350,x)),Math.max(-350,Math.min(350,z)));
+
+        let y=baseY-6;
+        if(id===0){
+          y=baseY-6; // buried cleanly below sand floor
+        }else if(id===1){
+          y=baseY-.6; // exact rocky cliff foot meeting the sand!
+        }else{
+          const sr=sharpRidge(x,z);
+          const peakMod=.65+sr*1.55;
+          // Sheer vertical cliff wall right at d=0.8..11m (22-38m vertical rock wall!)
+          // then towering jagged mountain spires up to 115-145m behind it!
+          const sheerWall=Math.min(1,Math.pow(Math.max(0,d)/11,.58))*(22+sr*26);
+          const mainPeakEnv=Math.sin(clamp01((d-4)/118)*Math.PI);
+          const spireH=Math.pow(mainPeakEnv,.78)*(58+sr*88)*peakMod;
+          const microCrag=fbm(x*.06,z*.06,3)*5.5;
+          y=baseY+sheerWall+spireH+microCrag;
+        }
+        verts.push(x,y,z);
+        uvs.push(along/26,y/22);
+
+        // Rich realistic stone shading: dark crevices, grey-brown rock walls, crisp pale rocky peaks
+        const hNorm=clamp01((y-baseY)/110);
+        const crevice=clamp01(fbm(x*.05+5,z*.05-5,2)*.5+.5);
+        const c=colFoot.clone()
+          .lerp(colCliff,smooth(.02,.25,hNorm))
+          .lerp(colCrest,smooth(.52,.95,hNorm)*.85)
+          .lerp(colDark,(1-crevice)*.38);
+        cols.push(c.r,c.g,c.b);
+      }
+    }
+    for(let ia=0;ia<nAlong;ia++)for(let id=0;id<nD-1;id++){
+      const a=ia*nD+id,b=a+1,c=a+nD,d=c+1;
+      if((zSide&&side.sign>0)||(!zSide&&side.sign<0))indices.push(a,b,d,a,d,c);
+      else indices.push(a,d,b,a,c,d);
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    const mesh=new THREE.Mesh(geo,rockMat);
+    mesh.castShadow=true;mesh.receiveShadow=true;
+    scene.add(mesh);
+  }
+}
+buildRockyMountainRange();
 
 // ---------------------------------------------------------------------------
 // Persistent Tire Tracks in the Sand (InstancedMesh ring buffer)
