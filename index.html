@@ -21,9 +21,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#c8dde0');
-scene.fog=new THREE.FogExp2('#d3dfd8',.0029);
+scene.fog=new THREE.FogExp2('#d7e0d6',.00185);
 
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,550);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,780);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
@@ -37,7 +37,7 @@ const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
 
 // Atmospheric gradient sky dome + warm desert sun glow
-const skyGeo=new THREE.SphereGeometry(480,32,20);
+const skyGeo=new THREE.SphereGeometry(720,32,20);
 const skyMat=new THREE.ShaderMaterial({
   side:THREE.BackSide,depthWrite:false,fog:false,
   uniforms:{
@@ -120,6 +120,13 @@ function oasisInfo(x,z){
   return {d:minDist,o:hit};
 }
 
+// Organic wavy mountain ring perimeter (~322m from center, replacing the old invisible wall)
+function mountainEdgeDist(x,z){
+  const ex=322+noise2D(z*.0085,17.3)*14;
+  const ez=322+noise2D(x*.0085,-29.1)*14;
+  return {d:Math.max(Math.abs(x)-ex,Math.abs(z)-ez),ex,ez};
+}
+
 function terrainHeight(x,z){
   // Spawn clearing at (0,0) so car starts on gentle sand
   const spawnMask=smooth(24,62,Math.hypot(x,z));
@@ -136,12 +143,23 @@ function terrainHeight(x,z){
     const d=Math.hypot(x-o.x,z-o.z);
     if(d<o.shoreR+26){
       const basinMask=1-smooth(o.shoreR-4,o.shoreR+26,d);
-      // Flatten surrounding dune height smoothly toward oasis rim, then dip into pond
       const rimH=.55;
       const pondDip=1-smooth(o.waterR*.45,o.waterR+6,d);
       const targetH=rimH-pondDip*3.4;
       h=h*(1-basinMask)+targetH*basinMask;
     }
+  }
+
+  // Towering surrounding desert mountain range rising seamlessly from the desert floor!
+  const me=mountainEdgeDist(x,z);
+  if(me.d>-18){
+    const footSlope=smooth(-18,4,me.d);
+    const wallRise=smooth(-2,58,me.d);
+    const ridge1=ridgedDune(x*.012+4.2,z*.012-8.7);
+    const ridge2=ridgedDune(x*.026-13.5,z*.026+6.1);
+    const crag=fbm(x*.045,z*.045,3)*6.5;
+    const peakH=38+ridge1*42+ridge2*22+crag;
+    h+=footSlope*7.5+Math.pow(wallRise,1.25)*peakH;
   }
   return h;
 }
@@ -225,13 +243,14 @@ for(const t of [sandTexture,sandNormal,sandDisplacement]){
 }
 sandTexture.colorSpace=THREE.SRGBColorSpace;
 
-const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainUvs=[],terrainIndices=[],terrainSteps=260;
+const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainUvs=[],terrainIndices=[],terrainSteps=280;
 const flatColor=new THREE.Color('#e3cea0'),crestColor=new THREE.Color('#eccf96'),troughColor=new THREE.Color('#c2a16c'),wetSandColor=new THREE.Color('#8e7a52'),oasisGrassColor=new THREE.Color('#7f9459');
-const stepSize=700/terrainSteps;
+const rockLowColor=new THREE.Color('#a88358'),rockMidColor=new THREE.Color('#826345'),rockPeakColor=new THREE.Color('#66513e');
+const worldSpan=860,halfSpan=worldSpan/2,stepSize=worldSpan/terrainSteps;
 for(let iz=0;iz<=terrainSteps;iz++)for(let ix=0;ix<=terrainSteps;ix++){
-  const x=-350+ix*stepSize,z=-350+iz*stepSize,y=terrainHeight(x,z);
+  const x=-halfSpan+ix*stepSize,z=-halfSpan+iz*stepSize,y=terrainHeight(x,z);
   terrainVerts.push(x,y,z);
-  terrainUvs.push((x+350)/14,(z+350)/14);
+  terrainUvs.push((x+halfSpan)/14,(z+halfSpan)/14);
   const nBiome=fbm(x*.012-19,z*.012+27,2)*.5+.5;
   const tint=flatColor.clone().lerp(troughColor,clamp01((1-nBiome)*.45)).lerp(crestColor,clamp01(y/8)*.42);
   // Darkened wet sand + lush desert-green shore ring around the two oases
@@ -240,6 +259,14 @@ for(let iz=0;iz<=terrainSteps;iz++)for(let ix=0;ix<=terrainSteps;ix++){
     const wet=1-smooth(oi.o.waterR-2,oi.o.waterR+5.5,oi.d);
     const lush=(1-smooth(oi.o.waterR+3,oi.o.shoreR+4,oi.d))*smooth(oi.o.waterR-.5,oi.o.waterR+4,oi.d);
     tint.lerp(wetSandColor,wet*.82).lerp(oasisGrassColor,lush*.58);
+  }
+  // Sandstone & dark rocky mountain strata coloring on the surrounding mountain range
+  const me=mountainEdgeDist(x,z);
+  if(me.d>-14){
+    const mMask=smooth(-14,12,me.d);
+    const strata=.5+.5*Math.sin(y*.42+fbm(x*.03,z*.03,2)*3.5);
+    const rockTint=rockLowColor.clone().lerp(rockMidColor,clamp01((y-10)/35)*.85+strata*.2).lerp(rockPeakColor,clamp01((y-45)/45)*.75);
+    tint.lerp(rockTint,mMask);
   }
   terrainColors.push(tint.r,tint.g,tint.b);
   if(ix<terrainSteps&&iz<terrainSteps){const a=iz*(terrainSteps+1)+ix,b=a+1,c=a+terrainSteps+1,d=c+1;terrainIndices.push(a,c,b,b,c,d)}
@@ -856,24 +883,25 @@ for(let i=0,placed=0;i<700&&placed<200;i++){
   stones.push({x,z,topY:groundY+s*(.42+sy*.95),r:s*.92,isBig:s>=.95});
 }
 
-const cliffMaterials=[mat('#756f5b'),mat('#847d65'),mat('#666653'),mat('#94866b'),mat('#5d6157')];
+// Dramatic sandstone mountain crags & cliff buttresses along the mountain base
+const cliffMaterials=[mat('#967552',.95),mat('#7e6144',.96),mat('#ad8a62',.94),mat('#6b543f',.96)];
 for(const side of [{axis:'z',sign:-1},{axis:'z',sign:1},{axis:'x',sign:-1},{axis:'x',sign:1}]){
   const zSide=side.axis==='z';
-  const wall=new THREE.Mesh(new THREE.BoxGeometry(zSide?700:9,66,zSide?9:700),mat('#746e5a'));
-  wall.position.set(zSide?0:side.sign*351,-33,zSide?side.sign*351:0);wall.receiveShadow=true;wall.castShadow=true;scene.add(wall);
-  for(let i=0;i<42;i++){
-    const along=-338+i*16.1+(rand()-.5)*5,width=12+rand()*16,height=8+rand()*20,depth=4+rand()*8,y=-8-rand()*44;
-    const rock=new THREE.Mesh(new THREE.BoxGeometry(zSide?width:depth,height,zSide?depth:width),cliffMaterials[Math.floor(rand()*cliffMaterials.length)]);
-    rock.position.set(zSide?along:side.sign*(344+depth*.12),y,zSide?side.sign*(344+depth*.12):along);
-    rock.rotation.y=(rand()-.5)*.1;rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
-  }
-  for(const y of [-8,-17,-31,-48]){
-    const ledge=new THREE.Mesh(new THREE.BoxGeometry(zSide?700:10,.72,zSide?10:700),cliffMaterials[y===-31?2:1]);
-    ledge.position.set(zSide?0:side.sign*342,y,zSide?side.sign*342:0);scene.add(ledge);
+  for(let i=0;i<36;i++){
+    const along=-325+i*18.5+(rand()-.5)*7;
+    const edgeOff=322+noise2D(along*.0085,zSide?-29.1:17.3)*14;
+    const dist=edgeOff+12+rand()*26;
+    const bx=zSide?along:side.sign*dist,bz=zSide?side.sign*dist:along;
+    const by=terrainHeight(bx,bz);
+    const rad=11+rand()*16;
+    const crag=new THREE.Mesh(new THREE.DodecahedronGeometry(rad,1),cliffMaterials[Math.floor(rand()*cliffMaterials.length)]);
+    crag.scale.set(1.1+rand()*.6,1.4+rand()*1.3,1.1+rand()*.6);
+    crag.position.set(bx,by+rad*.25,bz);
+    crag.rotation.set((rand()-.5)*.4,rand()*Math.PI*2,(rand()-.5)*.4);
+    crag.castShadow=true;crag.receiveShadow=true;
+    scene.add(crag);
   }
 }
-const ravineFloor=new THREE.Mesh(new THREE.PlaneGeometry(820,820),mat('#59645e'));
-ravineFloor.rotation.x=-Math.PI/2;ravineFloor.position.y=-67;ravineFloor.receiveShadow=true;scene.add(ravineFloor);
 
 // ---------------------------------------------------------------------------
 // Persistent Tire Tracks in the Sand (InstancedMesh ring buffer)
@@ -1030,7 +1058,7 @@ for(const btn of document.querySelectorAll('.tbtn')){
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 }
 
-let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,knockVx=0,knockVz=0,heading=0,grounded=true,tumbling=false,rockLaunchCd=0,treeLaunchCd=0,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
+let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,knockVx=0,knockVz=0,heading=0,grounded=true,tumbling=false,rockLaunchCd=0,treeLaunchCd=0,mountainHitCd=0,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
 let previousWheels=Array(4).fill(terrainHeight(0,0));
 const speedEl=document.getElementById('speed'),speedBox=document.getElementById('speedBox'),clock=new THREE.Clock();
 const target=new THREE.Vector3(),desired=new THREE.Vector3();
@@ -1097,6 +1125,7 @@ function frame(){
 
   if(rockLaunchCd>0)rockLaunchCd-=dt;
   if(treeLaunchCd>0)treeLaunchCd-=dt;
+  if(mountainHitCd>0)mountainHitCd-=dt;
 
   const fSin=Math.sin(heading),fCos=Math.cos(heading);
   const colliders=[
@@ -1251,9 +1280,76 @@ function frame(){
     }
   }
 
-  const edgeLimit=340;
-  if(Math.abs(car.position.x)>edgeLimit){car.position.x=Math.sign(car.position.x)*edgeLimit;velocity=0;knockVx=0;overdriveTime=0}
-  if(Math.abs(car.position.z)>edgeLimit){car.position.z=Math.sign(car.position.z)*edgeLimit;velocity=0;knockVz=0;overdriveTime=0}
+  // -------------------------------------------------------------------------
+  // Surrounding Desert Mountain Range Collision (replaces old invisible wall!)
+  // >= 144 km/sa: always rebounds backward; >= 150 km/sa: rebounds & flips opposite to movement!
+  // -------------------------------------------------------------------------
+  const mEdge=mountainEdgeDist(car.position.x,car.position.z);
+  if(mEdge.d>=0){
+    let nx=0,nz=0;
+    if(Math.abs(car.position.x)-mEdge.ex>=0){
+      nx=-Math.sign(car.position.x);
+      car.position.x=Math.sign(car.position.x)*(mEdge.ex-.15);
+    }
+    if(Math.abs(car.position.z)-mEdge.ez>=0){
+      nz=-Math.sign(car.position.z);
+      car.position.z=Math.sign(car.position.z)*(mEdge.ez-.15);
+    }
+    const nLen=Math.hypot(nx,nz)||1;nx/=nLen;nz/=nLen;
+    const vx=-fSin*velocity+knockVx,vz=-fCos*velocity+knockVz;
+    const vn=vx*nx+vz*nz;
+    const preKmh=Math.hypot(vx,vz)*3.6;
+    const sideDot=fCos*nx-fSin*nz;
+    if(vn<0&&preKmh>=143.5&&mountainHitCd<=0){
+      mountainHitCd=.5;
+      grounded=false;
+      tumbling=true;
+      overdriveTime=0;
+      const sideSign=sideDot>=0?1:-1;
+      const hitY=terrainHeight(car.position.x,car.position.z)+.6;
+      if(preKmh>=149.5){
+        // 150+ km/sa (any speed up to 165): violent backward rebound & reverse somersault flip!
+        const overRatio=clamp01((preKmh-150)/15);
+        velocity=-Math.sign(velocity||1)*Math.abs(velocity)*(.48+.16*overRatio);
+        knockVx=nx*(9+overRatio*9);
+        knockVz=nz*(9+overRatio*9);
+        verticalVelocity=Math.max(verticalVelocity,19.5+overRatio*10.5);
+        pitchVelocity=-(8.8+overRatio*4.6);
+        rollVelocity=sideSign*(5.4+overRatio*4.6);
+        camShake=Math.min(.72,.38+overRatio*.34);
+      }else{
+        // 144-149 km/sa: strong backward rebound off the mountain face
+        const r144=clamp01((preKmh-144)/6);
+        velocity=-Math.sign(velocity||1)*Math.abs(velocity)*(.42+.08*r144);
+        knockVx=nx*(6+r144*4);
+        knockVz=nz*(6+r144*4);
+        verticalVelocity=Math.max(verticalVelocity,10.5+r144*4.5);
+        pitchVelocity=-(2.4+r144*2.2);
+        rollVelocity=sideSign*(1.6+r144*1.8);
+        camShake=.34;
+      }
+      for(let k=0;k<30;k++){
+        const a=Math.random()*Math.PI*2,sp=3+Math.random()*12;
+        spawnSandGrain(car.position.x,hitY,car.position.z,Math.cos(a)*sp+nx*6,4+Math.random()*9,Math.sin(a)*sp+nz*6,.55+Math.random()*.55);
+      }
+      for(let k=0;k<6;k++){
+        spawnDust(car.position.x+(Math.random()-.5)*1.4,hitY,car.position.z+(Math.random()-.5)*1.4,nx*4+(Math.random()-.5)*4,2.2+Math.random()*2.5,nz*4+(Math.random()-.5)*4,1.1+Math.random()*.6);
+      }
+    }else if(vn<0){
+      // < 144 km/sa solid mountain wall stop/bounce
+      const hitSpd=-vn;
+      const fwdDot=Math.abs(-fSin*nx-fCos*nz);
+      if(fwdDot>.5){velocity*=-.18;overdriveTime=0;}
+      else{velocity*=.58;if(hitSpd>6)overdriveTime=0;}
+      knockVx=nx*Math.min(5,hitSpd*.2);knockVz=nz*Math.min(5,hitSpd*.2);
+      if(hitSpd>2.5){
+        camShake=Math.min(.48,Math.max(camShake,hitSpd*.028));
+        const hitY=terrainHeight(car.position.x,car.position.z)+.5;
+        for(let k=0;k<12;k++)spawnSandGrain(car.position.x,hitY,car.position.z,nx*(2+Math.random()*5)+(Math.random()-.5)*4,2+Math.random()*3.5,nz*(2+Math.random()*5)+(Math.random()-.5)*4,.45+Math.random()*.4);
+        spawnDust(car.position.x,hitY,car.position.z,nx*2.5,1.4,nz*2.5,.85);
+      }
+    }
+  }
 
   const cosH=Math.cos(heading),sinH=Math.sin(heading);
   const wheelWorld=wheelLayout.map(([lx,lz])=>{
