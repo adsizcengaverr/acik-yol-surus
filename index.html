@@ -22,7 +22,7 @@
 .join-btn:hover{filter:brightness(1.06)}
 .join-btn:active{transform:scale(.98)}
 </style>
-</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div id="brandEyebrow" class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><div class="crosshair"></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SHIFT</b> hızlan</div></div></div><div class="vignette"></div>
+</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div id="brandEyebrow" class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><div class="crosshair"></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri &nbsp; <b>SHIFT</b> hızlan<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>FARE</b> etrafa bak</div></div></div><div class="vignette"></div>
 <div id="joinOverlay">
   <div class="join-card">
     <div class="eyebrow">AÇIK YOL · ÇOK OYUNCULU</div>
@@ -1600,6 +1600,10 @@ function startGame(){
   setTimeout(()=>{joinOverlay.style.display='none';},360);
   mpStatus.textContent='BAĞLANIYOR...';
   connectMultiplayer(0);
+  // Engage smooth pointer-lock mouse look on desktop right away (ESC releases, click/drag also works)
+  if(matchMedia('(hover:hover)').matches&&renderer.domElement.requestPointerLock){
+    try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}
+  }
 }
 startBtn.addEventListener('click',startGame);
 nameInput.addEventListener('keydown',e=>{
@@ -1859,6 +1863,43 @@ for(const btn of document.querySelectorAll('.tbtn')){
   const up=e=>{e.preventDefault();keys.delete(code);btn.classList.remove('active')};
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 }
+
+// Mouse & Touch Look-Around Camera:
+// Left/Right clamped strictly to ±80°, Up clamped strictly to 0°..+80° (never down, never behind!)
+const MAX_LOOK=80*Math.PI/180;
+let lookYaw=0,lookPitch=0,smoothLookYaw=0,smoothLookPitch=0,isDraggingCam=false,lastPtrX=0,lastPtrY=0;
+function applyLookDelta(dx,dy,sens=.0032){
+  lookYaw=Math.max(-MAX_LOOK,Math.min(MAX_LOOK,lookYaw+dx*sens));
+  lookPitch=Math.max(0,Math.min(MAX_LOOK,lookPitch-dy*sens));
+}
+renderer.domElement.addEventListener('pointerdown',e=>{
+  if(!gameStarted)return;
+  if(e.pointerType==='mouse'&&e.button===0){
+    isDraggingCam=true;lastPtrX=e.clientX;lastPtrY=e.clientY;
+    if(document.pointerLockElement!==renderer.domElement&&renderer.domElement.requestPointerLock){
+      try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}
+    }
+  }else if(e.pointerType==='touch'){
+    isDraggingCam=true;lastPtrX=e.clientX;lastPtrY=e.clientY;
+  }
+});
+addEventListener('pointerup',()=>{isDraggingCam=false;});
+addEventListener('pointercancel',()=>{isDraggingCam=false;});
+addEventListener('mousemove',e=>{
+  if(!gameStarted)return;
+  if(document.pointerLockElement===renderer.domElement){
+    applyLookDelta(e.movementX,e.movementY,.0026);
+  }
+});
+addEventListener('pointermove',e=>{
+  if(!gameStarted||!isDraggingCam||document.pointerLockElement===renderer.domElement)return;
+  const dx=e.clientX-lastPtrX,dy=e.clientY-lastPtrY;
+  lastPtrX=e.clientX;lastPtrY=e.clientY;
+  applyLookDelta(dx,dy,e.pointerType==='touch'?.0055:.0038);
+});
+// Right-click or pressing C recenters camera quickly
+renderer.domElement.addEventListener('contextmenu',e=>{if(gameStarted){e.preventDefault();lookYaw=0;lookPitch=0;}});
+addEventListener('keydown',e=>{if(gameStarted&&e.code==='KeyC'){lookYaw=0;lookPitch=0;}});
 
 let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,knockVx=0,knockVz=0,heading=spawnHeading,grounded=true,tumbling=false,rockLaunchCd=0,treeLaunchCd=0,mountainHitCd=0,structHitCd=0,lastSupport=terrainHeight(mySpawn.x,mySpawn.z),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
 let previousWheels=Array(4).fill(terrainHeight(mySpawn.x,mySpawn.z));
@@ -2567,16 +2608,33 @@ function frame(){
   camShake*=Math.exp(-dt*10);
   const speedJitter=windSmooth>1?(windSmooth-1)*.008:0;
   const camDist=9.8+boostBlend*.85+windSmooth*.14;
-  const behind=new THREE.Vector3(Math.sin(heading)*camDist,4.35+boostBlend*.2,Math.cos(heading)*camDist);
+  const camHeight=4.35+boostBlend*.2;
+  // Smooth mouse-look angles (left/right ±80°, up 0°..+80°, never down or behind)
+  const lookSmooth=1-Math.exp(-dt*18);
+  smoothLookYaw+=(lookYaw-smoothLookYaw)*lookSmooth;
+  smoothLookPitch+=(lookPitch-smoothLookPitch)*lookSmooth;
+
+  // Gently orbit camera flank opposite lookYaw so the car stays nicely framed when looking left/right
+  const camOrbitHeading=heading-smoothLookYaw*.32;
+  const behind=new THREE.Vector3(Math.sin(camOrbitHeading)*camDist,camHeight,Math.cos(camOrbitHeading)*camDist);
   desired.copy(car.position).add(behind);
   camera.position.lerp(desired,1-Math.exp(-dt*10));
+  const minCamY=terrainHeight(camera.position.x,camera.position.z)+1.25;
+  if(camera.position.y<minCamY)camera.position.y=minCamY;
   const totalShake=camShake+speedJitter;
   if(totalShake>.003){camera.position.x+=(Math.random()-.5)*totalShake;camera.position.y+=(Math.random()-.5)*totalShake;}
-  target.set(car.position.x,car.position.y+1.85,car.position.z);
-  const edgeDistance=Math.min(350-Math.abs(car.position.x),350-Math.abs(car.position.z));
-  const edgeLookahead=(1-Math.max(0,Math.min(1,edgeDistance/85)))*4;
-  target.x=car.position.x-Math.sin(heading)*edgeLookahead;
-  target.z=car.position.z-Math.cos(heading)*edgeLookahead;
+
+  // Compute clamped forward look direction: ±80° left/right around car heading, 0°..+80° upward
+  const basePitch=Math.atan2(1.85-camHeight,camDist);
+  const viewYaw=heading-smoothLookYaw;
+  const viewPitch=basePitch+smoothLookPitch;
+  const cosP=Math.cos(viewPitch),sinP=Math.sin(viewPitch);
+  const lookDist=24;
+  target.set(
+    camera.position.x-Math.sin(viewYaw)*cosP*lookDist,
+    camera.position.y+sinP*lookDist,
+    camera.position.z-Math.cos(viewYaw)*cosP*lookDist
+  );
   camera.lookAt(target);
   renderer.render(scene,camera);
 }
