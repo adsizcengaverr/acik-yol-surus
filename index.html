@@ -1602,15 +1602,26 @@ function triggerExplosion(x,y,z){
     spawnDust(x+(Math.random()-.5)*1.2,y+.5,z+(Math.random()-.5)*1.2,(Math.random()-.5)*3.2,1.8+Math.random()*2.2,(Math.random()-.5)*3.2,.95+Math.random()*.55);
   }
 
-  // Blast shockwave nudge & camera shake if near local car
+  // Blast shockwave: cars inside the explosion radius launch sky-high doing wild flips!
   const dx=car.position.x-x,dz=car.position.z-z,d=Math.hypot(dx,dz);
-  if(d<22){
-    const falloff=1-d/22;
-    camShake=Math.min(.65,Math.max(camShake,falloff*.42));
-    if(d<10&&d>.2){
-      const push=(1-d/10)*10;
-      knockVx+=(dx/d)*push;knockVz+=(dz/d)*push;
-      if(d<6.5&&grounded){verticalVelocity=Math.max(verticalVelocity,(1-d/6.5)*7.5);grounded=false;}
+  if(d<24){
+    const falloff=1-d/24;
+    camShake=Math.min(.85,Math.max(camShake,falloff*.62));
+    if(d<10.5){
+      const blast=clamp01(1-d/10.5);
+      const dirX=d>.35?dx/d:Math.cos(Math.random()*Math.PI*2);
+      const dirZ=d>.35?dz/d:Math.sin(Math.random()*Math.PI*2);
+      grounded=false;
+      tumbling=true;
+      overdriveTime=0;
+      // Huge upward blast launch (~8m - 17m high!) + outward shockwave + wild multi-flips!
+      verticalVelocity=Math.max(verticalVelocity,22+blast*18);
+      const push=9+blast*17;
+      knockVx+=dirX*push;knockVz+=dirZ*push;
+      const sideSign=Math.random()<.5?1:-1;
+      const pitchSign=Math.random()<.5?1:-1;
+      pitchVelocity=pitchSign*(9.2+blast*7.5);
+      rollVelocity=sideSign*(8.4+blast*7.2);
     }
   }
 }
@@ -1655,7 +1666,7 @@ function raycastClickPoint(clientX,clientY){
 
 function fireBazookaAt(clientX,clientY){
   const now=performance.now();
-  if(!gameStarted||now-lastFireMs<380)return;
+  if(!gameStarted||now-lastFireMs<700)return;
   lastFireMs=now;
   const hit=raycastClickPoint(clientX,clientY);
   const sx=car.position.x-Math.sin(heading)*.8,sy=car.position.y+2.05,sz=car.position.z-Math.cos(heading)*.8;
