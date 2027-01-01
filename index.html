@@ -459,7 +459,7 @@ for(const btn of document.querySelectorAll('.tbtn')){
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 }
 
-let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,heading=0,grounded=true,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
+let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,heading=0,grounded=true,tumbling=false,rockLaunchCd=0,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
 let previousWheels=Array(4).fill(terrainHeight(0,0));
 const speedEl=document.getElementById('speed'),speedBox=document.getElementById('speedBox'),clock=new THREE.Clock();
 const target=new THREE.Vector3(),desired=new THREE.Vector3();
@@ -507,7 +507,9 @@ function frame(){
   car.position.x-=Math.sin(heading)*velocity*dt;
   car.position.z-=Math.cos(heading)*velocity*dt;
 
-  // Solid rock collision (dual front/rear car colliders for realistic impact, bounce & deflection)
+  if(rockLaunchCd>0)rockLaunchCd-=dt;
+  // Solid rock collision (dual front/rear car colliders)
+  // < 144 km/sa: normal solid bounce; >= 144 km/sa: scales from gentle airborne hop up to full flip at 165 km/sa!
   const fSin=Math.sin(heading),fCos=Math.cos(heading);
   const colliders=[
     {cx:car.position.x-fSin*1.15,cz:car.position.z-fCos*1.15,cr:1.06,sign:1},
@@ -524,15 +526,42 @@ function frame(){
       const d2=dx*dx+dz*dz;
       if(d2<minD*minD){
         const d=Math.sqrt(d2)||.001,nx=dx/d,nz=dz/d,pen=minD-d;
-        // Push car cleanly outside the rock
+        const vx=-fSin*velocity,vz=-fCos*velocity;
+        const vn=vx*nx+vz*nz;
+        const preKmh=Math.abs(velocity)*3.6;
+        const sideDot=fCos*nx-fSin*nz;
+        if(vn<0&&preKmh>=143.5&&rockLaunchCd<=0){
+          // High-speed rock launch! Scales smoothly from 144 km/sa (0) to 165 km/sa (1)
+          const overRatio=clamp01((preKmh-144)/21);
+          rockLaunchCd=.45;
+          grounded=false;
+          tumbling=true;
+          overdriveTime=0;
+          car.position.y=Math.max(car.position.y,st.topY+.15);
+          verticalVelocity=Math.max(verticalVelocity,11.5+overRatio*17.5);
+          velocity*=(.52+.16*overRatio);
+          const sideSign=sideDot>=0?1:-1;
+          // At 144 km/sa: light airborne lift & tilt; toward 165 km/sa: full barrel-roll / somersault flip!
+          pitchVelocity=(1.5+overRatio*7.8)*(Math.random()<.5?1:-1)*(.75+.25*overRatio);
+          rollVelocity=sideSign*(1.3+overRatio*9.8);
+          camShake=Math.min(.65,.28+overRatio*.35);
+          const hitX=st.x+nx*st.r,hitZ=st.z+nz*st.r,hitY=terrainHeight(hitX,hitZ)+.4;
+          const nP=Math.floor(18+overRatio*24);
+          for(let k=0;k<nP;k++){
+            const a=Math.random()*Math.PI*2,sp=3+Math.random()*(7+overRatio*8);
+            spawnSandGrain(hitX,hitY,hitZ,Math.cos(a)*sp,3.5+Math.random()*(6+overRatio*7),Math.sin(a)*sp,.55+Math.random()*.55);
+          }
+          for(let k=0;k<4;k++){
+            spawnDust(hitX+(Math.random()-.5)*.8,hitY+.25,hitZ+(Math.random()-.5)*.8,(Math.random()-.5)*4,2.0+Math.random()*2.5,(Math.random()-.5)*4,1.0+Math.random()*.6);
+          }
+          break;
+        }
+        // Normal < 144 km/sa solid bounce & deflection
         car.position.x+=nx*pen;car.position.z+=nz*pen;
         colliders[0].cx+=nx*pen;colliders[0].cz+=nz*pen;
         colliders[1].cx+=nx*pen;colliders[1].cz+=nz*pen;
-        const vx=-fSin*velocity,vz=-fCos*velocity;
-        const vn=vx*nx+vz*nz;
         if(vn<0){
           const hitSpd=-vn;
-          // Forward alignment determines head-on stop/bounce vs glancing slide
           const fwdDot=Math.abs(-fSin*nx-fCos*nz);
           if(fwdDot>.55){
             velocity*=-.12;
@@ -541,8 +570,6 @@ function frame(){
             velocity*=(1-Math.min(.5,fwdDot*.65));
             if(hitSpd>6)overdriveTime=0;
           }
-          // Brief chassis jolt & camera shake (without permanently offsetting car heading)
-          const sideDot=fCos*nx-fSin*nz;
           yawVelocity+=Math.max(-.7,Math.min(.7,sideDot*col.sign*hitSpd*.025));
           pitchVelocity+=Math.max(-1.2,Math.min(1.2,-col.sign*hitSpd*.05));
           rollVelocity+=Math.max(-1.2,Math.min(1.2,-sideDot*hitSpd*.05));
@@ -578,21 +605,36 @@ function frame(){
   if(grounded){
     pitchVelocity+=(pitchTarget*bumpScale-car.rotation.x)*46*dt-pitchVelocity*11*dt+Math.max(-1.2,Math.min(1.2,(frontRate-rearRate)*.018))*bumpScale*dt;
     rollVelocity+=(rollTarget*bumpScale-car.rotation.z)*48*dt-rollVelocity*11*dt+Math.max(-1.25,Math.min(1.25,(rightRate-leftRate)*.02))*bumpScale*dt;
+  }else if(tumbling){
+    // Free 360-degree airborne spin/flip with light air drag
+    pitchVelocity*=Math.exp(-dt*.45);
+    rollVelocity*=Math.exp(-dt*.45);
   }else{
     pitchVelocity+=(-car.rotation.x*.4-pitchVelocity*1.8)*dt;
     rollVelocity+=(-car.rotation.z*.4-rollVelocity*1.8)*dt;
   }
   yawVelocity+=Math.max(-.45,Math.min(.45,(wheelRates[1]+wheelRates[2]-wheelRates[0]-wheelRates[3])*.0025))*bumpScale*dt;
   yawVelocity+=(-yawWobble*26-yawVelocity*7.5)*dt;
-  car.rotation.x=Math.max(-.42,Math.min(.42,car.rotation.x+pitchVelocity*dt));
-  car.rotation.z=Math.max(-.4,Math.min(.4,car.rotation.z+rollVelocity*dt));
+  if(tumbling){
+    car.rotation.x+=pitchVelocity*dt;
+    car.rotation.z+=rollVelocity*dt;
+  }else{
+    car.rotation.x+=pitchVelocity*dt;
+    car.rotation.z+=rollVelocity*dt;
+    if(Math.abs(car.rotation.x)<=.42)car.rotation.x=Math.max(-.42,Math.min(.42,car.rotation.x));
+    if(Math.abs(car.rotation.z)<=.4)car.rotation.z=Math.max(-.4,Math.min(.4,car.rotation.z));
+  }
   yawWobble=Math.max(-.09,Math.min(.09,yawWobble+yawVelocity*dt));
   if(Math.abs(yawWobble)<.0005&&Math.abs(yawVelocity)<.005){yawWobble=0;yawVelocity=0;}
   car.rotation.y=heading+yawWobble;
 
   const rotation=new THREE.Euler(car.rotation.x,car.rotation.y,car.rotation.z,'YXZ');let supportY=0;
-  for(const [lx,lz] of wheelLayout){const offset=new THREE.Vector3(lx,wheelRadius,lz).applyEuler(rotation),wx=car.position.x+offset.x,wz=car.position.z+offset.z;supportY+=terrainHeight(wx,wz)+wheelRadius-offset.y}
-  supportY=Math.max(supportY*.25,terrainHeight(car.position.x,car.position.z)+.02);
+  if(tumbling){
+    supportY=terrainHeight(car.position.x,car.position.z)+.55;
+  }else{
+    for(const [lx,lz] of wheelLayout){const offset=new THREE.Vector3(lx,wheelRadius,lz).applyEuler(rotation),wx=car.position.x+offset.x,wz=car.position.z+offset.z;supportY+=terrainHeight(wx,wz)+wheelRadius-offset.y}
+    supportY=Math.max(supportY*.25,terrainHeight(car.position.x,car.position.z)+.02);
+  }
   const riseRate=(supportY-lastSupport)/dt;lastSupport=supportY;
   if(grounded&&supportY>car.position.y){car.position.y=supportY;const launch=Math.max(0,Math.min(1.35+1.7*boostRatio,riseRate*.07*bumpScale));if(launch>1.35){verticalVelocity=Math.max(verticalVelocity,launch);grounded=false}}
   if(grounded){car.position.y=supportY;verticalVelocity=0}
@@ -601,9 +643,18 @@ function frame(){
     if(car.position.y<=supportY){
       const impact=Math.abs(verticalVelocity),rattle=Math.min(2.5,impact*.2)*bumpScale;
       car.position.y=supportY;
+      // Wrap full flip angles smoothly back to [-PI, PI] and right the chassis on landing
+      const wrapPi=a=>Math.atan2(Math.sin(a),Math.cos(a));
+      const wasTumbling=tumbling;
+      if(wasTumbling){
+        car.rotation.x=wrapPi(car.rotation.x);
+        car.rotation.z=wrapPi(car.rotation.z);
+        pitchVelocity*=.25;rollVelocity*=.25;
+        tumbling=false;
+      }
       // Landing sand splash burst + subtle camera thud!
       if(impact>2.4){
-        camShake=Math.min(.45,impact*.035);
+        camShake=Math.min(.55,impact*.035);
         for(const [wx,wy,wz] of wheelWorld){
           for(let k=0;k<14;k++){
             const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*impact*.45;
@@ -615,7 +666,7 @@ function frame(){
       pitchVelocity+=Math.max(-1.2,Math.min(1.2,(front-rear)*.3+Math.sign(velocity||1)*rattle*.45));
       rollVelocity+=Math.max(-1.2,Math.min(1.2,(rightSide-leftSide)*.3+(wheelRates[0]-wheelRates[3])*.003+rattle*.4));
       yawVelocity+=Math.max(-.5,Math.min(.5,(wheelRates[1]+wheelRates[2]-wheelRates[0]-wheelRates[3])*.006+rattle*.12));
-      if(verticalVelocity<0)verticalVelocity=Math.abs(verticalVelocity)*(.008+.006*boostRatio);
+      if(verticalVelocity<0)verticalVelocity=Math.abs(verticalVelocity)*(wasTumbling?.22:(.008+.006*boostRatio));
       if(verticalVelocity<.4){verticalVelocity=0;grounded=true}
     }
   }
