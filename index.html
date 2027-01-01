@@ -10,10 +10,12 @@
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color('#b9d6dc');scene.fog=new THREE.Fog('#b9d6dc',120,450);
-const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.appendChild(renderer.domElement);
+const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
 scene.add(new THREE.HemisphereLight('#fff5df','#80633e',1.45));const sun=new THREE.DirectionalLight('#fff0d0',2.55);sun.position.set(-35,55,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;sun.shadow.bias=-.0003;sun.shadow.normalBias=.035;scene.add(sun);scene.add(sun.target);
-const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r,envMapIntensity:.2});
 // The plateau is mostly rolling ground, with several flat clearings and two hilly sections.
 const clamp01=v=>Math.max(0,Math.min(1,v)),smooth=(a,b,v)=>{const t=clamp01((v-a)/(b-a));return t*t*(3-2*t)};
 const flatCenters=[[0,0],[-235,-220],[235,-220],[-235,220],[235,220]];
@@ -29,22 +31,34 @@ function terrainHeight(x,z){
   let hills=0;for(const [cx,cz,rx,rz] of hillCenters){const d=((x-cx)/rx)**2+((z-cz)/rz)**2;hills+=8.5*Math.exp(-d*1.65)-1.2*Math.exp(-(((Math.sqrt(d)-1.35)/.34)**2))}
   return rough+zones.hill*hills;
 }
-const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainUvs=[],terrainIndices=[],terrainSteps=140;
+const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainUvs=[],terrainIndices=[],terrainSteps=260;
 const sandCanvas=document.createElement('canvas');sandCanvas.width=sandCanvas.height=1024;const sandCtx=sandCanvas.getContext('2d');sandCtx.fillStyle='#d5c08f';sandCtx.fillRect(0,0,1024,1024);
 const bumpCanvas=document.createElement('canvas');bumpCanvas.width=bumpCanvas.height=1024;const bumpCtx=bumpCanvas.getContext('2d');bumpCtx.fillStyle='#808080';bumpCtx.fillRect(0,0,1024,1024);
+const dispCanvas=document.createElement('canvas');dispCanvas.width=dispCanvas.height=512;const dispCtx=dispCanvas.getContext('2d');
+const dispImg=dispCtx.createImageData(512,512);
+for(let py=0;py<512;py++)for(let px=0;px<512;px++){
+  const u=px/512*Math.PI*2,v=py/512*Math.PI*2;
+  const warp=.42*Math.sin(u*2+v*3)+.28*Math.cos(u*3-v*2);
+  const ripple=.5+.26*Math.sin(u*6+v*2+warp)+.14*Math.sin(v*8-u*3-warp*.7)+.08*Math.cos((u+v)*10);
+  const grain=(Math.sin(px*12.9898+py*78.233)*43758.5453)%1;
+  const val=Math.max(0,Math.min(255,Math.round((ripple+(grain-.5)*.08)*255)));
+  const idx=(py*512+px)*4;dispImg.data[idx]=dispImg.data[idx+1]=dispImg.data[idx+2]=val;dispImg.data[idx+3]=255;
+}
+dispCtx.putImageData(dispImg,0,0);
 const grainColors=['#ad8951','#f0d9a2','#9f7944','#f7e4b9','#c8a66b'];
 for(let i=0;i<36000;i++){const x=Math.random()*1024,y=Math.random()*1024,r=.7+Math.random()*2.5;sandCtx.globalAlpha=.38+Math.random()*.42;sandCtx.fillStyle=grainColors[i%grainColors.length];sandCtx.beginPath();sandCtx.ellipse(x,y,r,r*(.6+Math.random()*.75),Math.random()*Math.PI,0,Math.PI*2);sandCtx.fill();bumpCtx.globalAlpha=.24+Math.random()*.36;bumpCtx.fillStyle=Math.random()<.5?'#242424':'#f4f4f4';bumpCtx.beginPath();bumpCtx.arc(x,y,r,0,Math.PI*2);bumpCtx.fill()}
-const sandTexture=new THREE.CanvasTexture(sandCanvas),sandBump=new THREE.CanvasTexture(bumpCanvas);for(const texture of [sandTexture,sandBump]){texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=8}sandTexture.colorSpace=THREE.SRGBColorSpace;
+const sandTexture=new THREE.CanvasTexture(sandCanvas),sandBump=new THREE.CanvasTexture(bumpCanvas),sandDisplacement=new THREE.CanvasTexture(dispCanvas);for(const texture of [sandTexture,sandBump,sandDisplacement]){texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=8}sandTexture.colorSpace=THREE.SRGBColorSpace;
 const flatColor=new THREE.Color('#ddc998'),highColor=new THREE.Color('#cfb27d');
+const stepSize=700/terrainSteps;
 for(let iz=0;iz<=terrainSteps;iz++)for(let ix=0;ix<=terrainSteps;ix++){
-  const x=-350+ix*5,z=-350+iz*5,y=terrainHeight(x,z);terrainVerts.push(x,y,z);terrainUvs.push((x+350)/48,(z+350)/48);
+  const x=-350+ix*stepSize,z=-350+iz*stepSize,y=terrainHeight(x,z);terrainVerts.push(x,y,z);terrainUvs.push((x+350)/48,(z+350)/48);
   const zones=terrainZones(x,z);
   const tint=flatColor.clone().lerp(new THREE.Color('#b99e6c'),zones.rough*.42).lerp(new THREE.Color('#e2c58f'),zones.hill*.55).lerp(highColor,clamp01(y/9)*.3);
   terrainColors.push(tint.r,tint.g,tint.b);
   if(ix<terrainSteps&&iz<terrainSteps){const a=iz*(terrainSteps+1)+ix,b=a+1,c=a+terrainSteps+1,d=c+1;terrainIndices.push(a,c,b,b,c,d)}
 }
 terrainGeo.setAttribute('position',new THREE.Float32BufferAttribute(terrainVerts,3));terrainGeo.setAttribute('color',new THREE.Float32BufferAttribute(terrainColors,3));terrainGeo.setAttribute('uv',new THREE.Float32BufferAttribute(terrainUvs,2));terrainGeo.setIndex(terrainIndices);terrainGeo.computeVertexNormals();
-const ground=new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({map:sandTexture,bumpMap:sandBump,bumpScale:.32,vertexColors:true,roughness:1,side:THREE.DoubleSide}));ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(terrainGeo,new THREE.MeshStandardMaterial({map:sandTexture,bumpMap:sandDisplacement,bumpScale:.65,displacementMap:sandDisplacement,displacementScale:.72,displacementBias:-.36,vertexColors:true,roughness:1,envMapIntensity:.18,side:THREE.DoubleSide}));ground.receiveShadow=true;scene.add(ground);
 // Contour rings make the uphill and downhill shapes easy to read.
 const contourMat=mat('#938b6c');
 for(const [cx,cz,rx,rz] of hillCenters)for(const scale of [.68,.98]){
@@ -91,20 +105,20 @@ for(const side of cliffSides){
 }
 const ravineFloor=new THREE.Mesh(new THREE.PlaneGeometry(820,820),mat('#59645e'));
 ravineFloor.rotation.x=-Math.PI/2;ravineFloor.position.y=-67;ravineFloor.receiveShadow=true;scene.add(ravineFloor);
-// Araba modeli: araba.py ile Blender'da üretilen araba.glb
+// Araba modeli: Yüksek detaylı Local Motors Rally Fighter (araba.glb)
 const car=new THREE.Group();scene.add(car);
 const wheelMeshes=[];
 new GLTFLoader().load('./araba.glb',gltf=>{
-  gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-  for(let i=0;i<4;i++)wheelMeshes.push(gltf.scene.getObjectByName('Teker'+i));
+  gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material&&'envMapIntensity' in o.material)o.material.envMapIntensity=1.45}});
+  for(let i=0;i<4;i++){const w=gltf.scene.getObjectByName('Teker'+i);if(w){w.rotation.order='YXZ';wheelMeshes.push(w)}}
   car.add(gltf.scene);
 },undefined,err=>console.error('araba.glb yüklenemedi',err));
 car.position.set(0,terrainHeight(0,0),0);car.rotation.order='YXZ';
 const keys=new Set();addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys.add(e.code)});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
-let velocity=0,boostBlend=0,verticalVelocity=0,heading=0,grounded=true,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0;
+let velocity=0,boostBlend=0,verticalVelocity=0,heading=0,grounded=true,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0;
 let previousWheels=Array(4).fill(terrainHeight(0,0));
 const speedEl=document.getElementById('speed'),clock=new THREE.Clock();const target=new THREE.Vector3();const desired=new THREE.Vector3();
-const wheelLayout=[[-1.08,-1.3],[-1.08,1.3],[1.08,-1.3],[1.08,1.3]];
+const wheelLayout=[[-1.08,-1.36],[-1.08,1.32],[1.08,-1.36],[1.08,1.32]],wheelRadius=.48;
 function frame(){
   requestAnimationFrame(frame);const dt=Math.max(.001,Math.min(clock.getDelta(),.04));
   const forward=keys.has('KeyW')||keys.has('ArrowUp'),back=keys.has('KeyS')||keys.has('ArrowDown'),left=keys.has('KeyA')||keys.has('ArrowLeft'),right=keys.has('KeyD')||keys.has('ArrowRight');
@@ -138,16 +152,17 @@ function frame(){
   yawWobble=Math.max(-.16,Math.min(.16,yawWobble+yawVelocity*dt));yawVelocity*=Math.exp(-dt*4.2);car.rotation.y=heading+yawWobble;
   // Keep the tires and the lower chassis clear of the ground while tilted or landing.
   const rotation=new THREE.Euler(car.rotation.x,car.rotation.y,car.rotation.z,'YXZ');let supportY=0;
-  for(const [lx,lz] of wheelLayout){const offset=new THREE.Vector3(lx,.42,lz).applyEuler(rotation),wx=car.position.x+offset.x,wz=car.position.z+offset.z;supportY+=terrainHeight(wx,wz)+.42-offset.y}
+  for(const [lx,lz] of wheelLayout){const offset=new THREE.Vector3(lx,wheelRadius,lz).applyEuler(rotation),wx=car.position.x+offset.x,wz=car.position.z+offset.z;supportY+=terrainHeight(wx,wz)+wheelRadius-offset.y}
   supportY=Math.max(supportY*.25,terrainHeight(car.position.x,car.position.z)+.02);
   const riseRate=(supportY-lastSupport)/dt;lastSupport=supportY;
   if(grounded&&supportY>car.position.y){car.position.y=supportY;const launch=Math.max(0,Math.min(1.35+1.7*boostRatio,riseRate*.07*bumpScale));if(launch>1.35){verticalVelocity=Math.max(verticalVelocity,launch);grounded=false}}
   if(grounded){car.position.y=supportY;verticalVelocity=0}
   else{verticalVelocity-=46*dt;car.position.y+=verticalVelocity*dt;if(car.position.y<=supportY){const impact=Math.abs(verticalVelocity),rattle=Math.min(2.5,impact*.2)*bumpScale;car.position.y=supportY;pitchVelocity+=Math.max(-1.2,Math.min(1.2,(front-rear)*.3+Math.sign(velocity||1)*rattle*.45));rollVelocity+=Math.max(-1.2,Math.min(1.2,(rightSide-leftSide)*.3+(wheelRates[0]-wheelRates[3])*.003+rattle*.4));yawVelocity+=Math.max(-.5,Math.min(.5,(wheelRates[1]+wheelRates[2]-wheelRates[0]-wheelRates[3])*.006+rattle*.12));if(verticalVelocity<0)verticalVelocity=Math.abs(verticalVelocity)*(.008+.006*boostRatio);if(verticalVelocity<.4){verticalVelocity=0;grounded=true}}}
   const kmh=Math.round(Math.abs(velocity)*3.6);speedEl.textContent=kmh;
-  for(const wheel of wheelMeshes)wheel.rotation.x-=velocity*dt/.42;
+  steerVisual+=(steer*.38-steerVisual)*Math.min(1,dt*10);
+  for(let i=0;i<wheelMeshes.length;i++){const wheel=wheelMeshes[i];wheel.rotation.x-=velocity*dt/wheelRadius;if(i===0||i===2)wheel.rotation.y=steerVisual}
   sun.position.set(car.position.x-35,car.position.y+55,car.position.z+22);sun.target.position.set(car.position.x,car.position.y,car.position.z);
-  const behind=new THREE.Vector3(Math.sin(heading)*10.5,7,Math.cos(heading)*10.5);desired.copy(car.position).add(behind);camera.position.lerp(desired,1-Math.exp(-dt*10));
+  const behind=new THREE.Vector3(Math.sin(heading)*9.8,5.8,Math.cos(heading)*9.8);desired.copy(car.position).add(behind);camera.position.lerp(desired,1-Math.exp(-dt*10));
   target.set(car.position.x,car.position.y+1.1,car.position.z);const edgeDistance=Math.min(350-Math.abs(car.position.x),350-Math.abs(car.position.z));const edgeLookahead=(1-Math.max(0,Math.min(1,edgeDistance/85)))*4;target.x=car.position.x-Math.sin(heading)*edgeLookahead;target.z=car.position.z-Math.cos(heading)*edgeLookahead;camera.lookAt(target);renderer.render(scene,camera);
 }
 frame();
