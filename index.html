@@ -72,24 +72,91 @@ scene.add(sun);scene.add(sun.target);
 const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r,envMapIntensity:.2});
 const clamp01=v=>Math.max(0,Math.min(1,v)),smooth=(a,b,v)=>{const t=clamp01((v-a)/(b-a));return t*t*(3-2*t)};
 
-// Terrain heightfield
-const flatCenters=[[0,0],[-235,-220],[235,-220],[-235,220],[235,220]];
-const hillCenters=[[-130,145,68,52],[150,-155,68,52]];
-function terrainZones(x,z){
-  let flat=0;for(const [cx,cz] of flatCenters)flat=Math.max(flat,1-smooth(54,76,Math.hypot(x-cx,z-cz)));
-  let hill=0;for(const [cx,cz,rx,rz] of hillCenters)hill=Math.max(hill,1-smooth(.78,1.28,Math.hypot((x-cx)/rx,(z-cz)/rz)));
-  return {flat,hill,rough:1-Math.max(flat,hill)};
+// ---------------------------------------------------------------------------
+// Procedural Noise Desert (Seeded 2D Gradient Noise, fBm, Ridged Dunes + 2 Oases)
+// ---------------------------------------------------------------------------
+const perm=new Uint8Array(512);
+{
+  const p=new Uint8Array(256);for(let i=0;i<256;i++)p[i]=i;
+  let seed=421337;
+  for(let i=255;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);const t=p[i];p[i]=p[j];p[j]=t;}
+  for(let i=0;i<512;i++)perm[i]=p[i&255];
 }
+const grad2=[[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+function noise2D(x,y){
+  const xi=Math.floor(x),yi=Math.floor(y);
+  const xf=x-xi,yf=y-yi;
+  const u=xf*xf*xf*(xf*(xf*6-15)+10),v=yf*yf*yf*(yf*(yf*6-15)+10);
+  const X=xi&255,Y=yi&255;
+  const g00=grad2[perm[perm[X]+Y]&7],g10=grad2[perm[perm[X+1]+Y]&7];
+  const g01=grad2[perm[perm[X]+Y+1]&7],g11=grad2[perm[perm[X+1]+Y+1]&7];
+  const d00=g00[0]*xf+g00[1]*yf,d10=g10[0]*(xf-1)+g10[1]*yf;
+  const d01=g01[0]*xf+g01[1]*(yf-1),d11=g11[0]*(xf-1)+g11[1]*(yf-1);
+  const nx0=d00+(d10-d00)*u,nx1=d01+(d11-d01)*u;
+  return nx0+(nx1-nx0)*v;
+}
+function fbm(x,y,oct=4){
+  let sum=0,amp=.5,freq=1,norm=0;
+  for(let i=0;i<oct;i++){sum+=amp*noise2D(x*freq,y*freq);norm+=amp;amp*=.5;freq*=2.03;}
+  return sum/norm;
+}
+function ridgedDune(x,y){
+  const n=noise2D(x,y);
+  const r=1-Math.abs(n);
+  return r*r;
+}
+
+// Two scenic desert oases with depressed water basins
+const oases=[
+  {x:-115,z:-108,waterR:18,shoreR:34,waterY:-1.15},
+  {x:128,z:116,waterR:20,shoreR:36,waterY:-1.15}
+];
+function oasisInfo(x,z){
+  let minDist=9999,hit=null;
+  for(const o of oases){
+    const d=Math.hypot(x-o.x,z-o.z);
+    if(d<minDist){minDist=d;hit=o;}
+  }
+  return {d:minDist,o:hit};
+}
+
 function terrainHeight(x,z){
-  const zones=terrainZones(x,z);
-  const rough=zones.rough*(2.15*Math.sin(x*.075+z*.035)+1.65*Math.sin(z*.105-x*.058)+.85*Math.cos(x*.17+z*.13));
-  let hills=0;for(const [cx,cz,rx,rz] of hillCenters){const d=((x-cx)/rx)**2+((z-cz)/rz)**2;hills+=8.5*Math.exp(-d*1.65)-1.2*Math.exp(-(((Math.sqrt(d)-1.35)/.34)**2))}
-  return rough+zones.hill*hills;
+  // Spawn clearing at (0,0) so car starts on gentle sand
+  const spawnMask=smooth(24,62,Math.hypot(x,z));
+  // Domain-warped procedural desert dunes (wind-swept ridges + macro rolling fBm + micro undulation)
+  const wx=x*.009+fbm(x*.004+11.3,z*.004-7.1,2)*1.6;
+  const wz=z*.009+fbm(x*.004-5.7,z*.004+13.9,2)*1.6;
+  const dunes=ridgedDune(wx*1.15+wz*.45,wz*.75-wx*.25)*5.8;
+  const macroHills=fbm(x*.0055,z*.0055,4)*10.5;
+  const microRoll=fbm(x*.028+31.2,z*.028-19.4,3)*1.6;
+  let h=(dunes+macroHills+microRoll)*spawnMask;
+
+  // Carve smooth oasis basins below water level
+  for(const o of oases){
+    const d=Math.hypot(x-o.x,z-o.z);
+    if(d<o.shoreR+26){
+      const basinMask=1-smooth(o.shoreR-4,o.shoreR+26,d);
+      // Flatten surrounding dune height smoothly toward oasis rim, then dip into pond
+      const rimH=.55;
+      const pondDip=1-smooth(o.waterR*.45,o.waterR+6,d);
+      const targetH=rimH-pondDip*3.4;
+      h=h*(1-basinMask)+targetH*basinMask;
+    }
+  }
+  return h;
 }
 function terrainNormal(x,z,out=new THREE.Vector3()){
   const e=.45;
   const hL=terrainHeight(x-e,z),hR=terrainHeight(x+e,z),hD=terrainHeight(x,z-e),hU=terrainHeight(x,z+e);
   return out.set(hL-hR,2*e,hD-hU).normalize();
+}
+function grassDensity(x,z){
+  const oi=oasisInfo(x,z);
+  if(oi.d<oi.o.waterR+1.5)return 0;
+  // Lush ring around oasis + patchy procedural noise clusters across the desert
+  const oasisBoost=(1-smooth(oi.o.waterR+2,oi.o.shoreR+10,oi.d))*.85;
+  const patch=smooth(.12,.42,fbm(x*.019+73.1,z*.019-41.7,3));
+  return clamp01(Math.max(patch,oasisBoost));
 }
 
 // ---------------------------------------------------------------------------
@@ -101,11 +168,9 @@ const hash2=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453123;return s-Mat
 
 for(let py=0;py<TEX;py++)for(let px=0;px<TEX;px++){
   const u=px/TEX*Math.PI*2,v=py/TEX*Math.PI*2;
-  // Wind-sculpted sand ripples (tileable integer frequencies)
   const warp=.45*Math.sin(u*2+v*2)+.25*Math.cos(u*3-v*2);
   const macroRipple=.5+.26*Math.sin(u*5+v*2+warp)+.14*Math.sin(u*9-v*3+warp*.6);
   const fineRipple=.06*Math.sin(u*22+v*6+warp*1.4);
-  // Crisp individual sand grain noise (multi-octave high-frequency)
   const g1=hash2(px,py),g2=hash2(Math.floor(px/2),Math.floor(py/2));
   const grain=(g1-.5)*.22+(g2-.5)*.12;
   heightBuf[py*TEX+px]=clamp01(macroRipple+fineRipple+grain);
@@ -117,25 +182,22 @@ const normCanvas=document.createElement('canvas');normCanvas.width=normCanvas.he
 const normCtx=normCanvas.getContext('2d');const normImg=normCtx.createImageData(TEX,TEX);
 const dispCanvas=document.createElement('canvas');dispCanvas.width=dispCanvas.height=TEX;
 const dispCtx=dispCanvas.getContext('2d');const dispImg=dispCtx.createImageData(TEX,TEX);
-
 const hAt=(x,y)=>heightBuf[((y%TEX+TEX)%TEX)*TEX+((x%TEX+TEX)%TEX)];
 
 for(let py=0;py<TEX;py++)for(let px=0;px<TEX;px++){
   const idx=(py*TEX+px)*4;
   const h=heightBuf[py*TEX+px];
   const g=hash2(px*1.3+17,py*1.7+31);
-  // Realistic warm desert sand grain palette (quartz light, ochre mid, mineral dark flecks)
   let r=214,gr=186,b=132;
   const shade=.86+.26*h;
-  if(g>.92){r=246;gr=231;b=194;}       // bright silica/quartz grain
-  else if(g<.09){r=148;gr=118;b=76;}   // dark mineral speck
+  if(g>.92){r=246;gr=231;b=194;}
+  else if(g<.09){r=148;gr=118;b=76;}
   else{const v=(g-.5)*26;r+=v;gr+=v*.88;b+=v*.65;}
   sandImg.data[idx]=Math.max(0,Math.min(255,r*shade));
   sandImg.data[idx+1]=Math.max(0,Math.min(255,gr*shade));
   sandImg.data[idx+2]=Math.max(0,Math.min(255,b*shade));
   sandImg.data[idx+3]=255;
 
-  // Tangent-space normal map from micro-grain + wind ripples
   const dx=(hAt(px+1,py)-hAt(px-1,py))*3.2;
   const dy=(hAt(px,py+1)-hAt(px,py-1))*3.2;
   const inv=1/Math.hypot(dx,dy,1);
@@ -144,7 +206,6 @@ for(let py=0;py<TEX;py++)for(let px=0;px<TEX;px++){
   normImg.data[idx+2]=Math.round((inv*.5+.5)*255);
   normImg.data[idx+3]=255;
 
-  // Smooth displacement map (macro wind ripples without noisy spike artifacts)
   const u=px/TEX*Math.PI*2,v=py/TEX*Math.PI*2;
   const warp=.45*Math.sin(u*2+v*2)+.25*Math.cos(u*3-v*2);
   const dVal=clamp01(.5+.30*Math.sin(u*5+v*2+warp)+.15*Math.sin(u*9-v*3+warp*.6)+(h-.5)*.14);
@@ -165,15 +226,21 @@ for(const t of [sandTexture,sandNormal,sandDisplacement]){
 sandTexture.colorSpace=THREE.SRGBColorSpace;
 
 const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainUvs=[],terrainIndices=[],terrainSteps=260;
-const flatColor=new THREE.Color('#e2cea0'),highColor=new THREE.Color('#d2b37c');
+const flatColor=new THREE.Color('#e3cea0'),crestColor=new THREE.Color('#eccf96'),troughColor=new THREE.Color('#c2a16c'),wetSandColor=new THREE.Color('#8e7a52'),oasisGrassColor=new THREE.Color('#7f9459');
 const stepSize=700/terrainSteps;
 for(let iz=0;iz<=terrainSteps;iz++)for(let ix=0;ix<=terrainSteps;ix++){
   const x=-350+ix*stepSize,z=-350+iz*stepSize,y=terrainHeight(x,z);
   terrainVerts.push(x,y,z);
-  // Tight 14m tiling so individual sand grains & wind ripples are razor-sharp near the car!
   terrainUvs.push((x+350)/14,(z+350)/14);
-  const zones=terrainZones(x,z);
-  const tint=flatColor.clone().lerp(new THREE.Color('#c4a874'),zones.rough*.38).lerp(new THREE.Color('#e8cc96'),zones.hill*.5).lerp(highColor,clamp01(y/9)*.28);
+  const nBiome=fbm(x*.012-19,z*.012+27,2)*.5+.5;
+  const tint=flatColor.clone().lerp(troughColor,clamp01((1-nBiome)*.45)).lerp(crestColor,clamp01(y/8)*.42);
+  // Darkened wet sand + lush desert-green shore ring around the two oases
+  const oi=oasisInfo(x,z);
+  if(oi.d<oi.o.shoreR+10){
+    const wet=1-smooth(oi.o.waterR-2,oi.o.waterR+5.5,oi.d);
+    const lush=(1-smooth(oi.o.waterR+3,oi.o.shoreR+4,oi.d))*smooth(oi.o.waterR-.5,oi.o.waterR+4,oi.d);
+    tint.lerp(wetSandColor,wet*.82).lerp(oasisGrassColor,lush*.58);
+  }
   terrainColors.push(tint.r,tint.g,tint.b);
   if(ix<terrainSteps&&iz<terrainSteps){const a=iz*(terrainSteps+1)+ix,b=a+1,c=a+terrainSteps+1,d=c+1;terrainIndices.push(a,c,b,b,c,d)}
 }
@@ -196,7 +263,6 @@ const groundMat=new THREE.MeshStandardMaterial({
   envMapIntensity:.22,
   side:THREE.DoubleSide
 });
-// Inject view-dependent quartz sand-grain sparkle glints in sunlight!
 groundMat.onBeforeCompile=shader=>{
   shader.vertexShader=shader.vertexShader
     .replace('#include <common>',`#include <common>\nvarying vec3 vSandWorldPos;`)
@@ -222,6 +288,40 @@ ground.receiveShadow=true;
 scene.add(ground);
 
 // ---------------------------------------------------------------------------
+// Two Desert Oasis Water Ponds (animated shimmering turquoise water)
+// ---------------------------------------------------------------------------
+const waterUniforms={uTime:{value:0},uSunDir:{value:new THREE.Vector3(-35,55,22).normalize()}};
+const waterMat=new THREE.ShaderMaterial({
+  transparent:true,
+  uniforms:waterUniforms,
+  vertexShader:`varying vec3 vWPos;varying vec2 vUv;void main(){vUv=uv;vec4 wp=modelMatrix*vec4(position,1.0);vWPos=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader:`uniform float uTime;uniform vec3 uSunDir;varying vec3 vWPos;varying vec2 vUv;
+  void main(){
+    float r=length(vUv*2.0-1.0);
+    if(r>1.0)discard;
+    float w1=sin(vWPos.x*.9+uTime*1.8)*cos(vWPos.z*.85-uTime*1.4);
+    float w2=sin((vWPos.x-vWPos.z)*1.6+uTime*2.3);
+    vec3 n=normalize(vec3((w1+w2*.5)*.08,1.0,(w1-w2*.5)*.08));
+    vec3 viewD=normalize(cameraPosition-vWPos);
+    float fres=pow(1.0-max(dot(viewD,n),0.0),3.0);
+    vec3 deep=vec3(.08,.44,.47),shallow=vec3(.24,.66,.60),sky=vec3(.78,.89,.92);
+    vec3 col=mix(deep,shallow,smoothstep(.25,.95,r));
+    col=mix(col,sky,fres*.55);
+    vec3 halfV=normalize(uSunDir+viewD);
+    float spec=pow(max(dot(n,halfV),0.0),96.0);
+    col+=vec3(1.0,.96,.84)*spec*.9;
+    float edgeAlpha=smoothstep(1.0,.78,r)*(.86-.18*r);
+    gl_FragColor=vec4(col,edgeAlpha);
+  }`
+});
+for(const o of oases){
+  const pond=new THREE.Mesh(new THREE.CircleGeometry(o.waterR+4.5,48),waterMat);
+  pond.rotation.x=-Math.PI/2;
+  pond.position.set(o.x,o.waterY,o.z);
+  scene.add(pond);
+}
+
+// ---------------------------------------------------------------------------
 // 3D Scrolling Sand Granules & Desert Pebbles Field around the Car (InstancedMesh)
 // ---------------------------------------------------------------------------
 const GRAIN_COUNT=2200,GRAIN_SPAN=32;
@@ -234,8 +334,7 @@ const grainPalette=[new THREE.Color('#f2dbb0'),new THREE.Color('#d9ba82'),new TH
 const _dummy=new THREE.Object3D();
 for(let i=0;i<GRAIN_COUNT;i++){
   const ox=(Math.random()-.5)*GRAIN_SPAN,oz=(Math.random()-.5)*GRAIN_SPAN;
-  const s=.45+Math.random()*1.65;
-  const sy=s*(.35+Math.random()*.45);
+  const s=.45+Math.random()*1.65,sy=s*(.35+Math.random()*.45);
   grainData.push({ox,oz,sx:s,sy,sz:s*(.7+Math.random()*.6),ry:Math.random()*Math.PI*2,rx:Math.random()*.6});
   grainField.setColorAt(i,grainPalette[i%grainPalette.length]);
 }
@@ -244,12 +343,10 @@ grainField.frustumCulled=false;
 scene.add(grainField);
 
 function updateGrainField(cx,cz){
-  const half=GRAIN_SPAN*.5;
   for(let i=0;i<GRAIN_COUNT;i++){
     const g=grainData[i];
-    // Seamless wrap-around relative to car so grains stay fixed in world space as you drive over them!
-    let wx=g.ox-Math.round((g.ox-cx)/GRAIN_SPAN)*GRAIN_SPAN;
-    let wz=g.oz-Math.round((g.oz-cz)/GRAIN_SPAN)*GRAIN_SPAN;
+    const wx=g.ox-Math.round((g.ox-cx)/GRAIN_SPAN)*GRAIN_SPAN;
+    const wz=g.oz-Math.round((g.oz-cz)/GRAIN_SPAN)*GRAIN_SPAN;
     const wy=terrainHeight(wx,wz)+.012;
     _dummy.position.set(wx,wy,wz);
     _dummy.rotation.set(g.rx,g.ry,0);
@@ -260,31 +357,266 @@ function updateGrainField(cx,cz){
   grainField.instanceMatrix.needsUpdate=true;
 }
 
-// Contour rings, scattered desert rocks, cliff rim & escarpment
-const contourMat=mat('#938b6c');
-for(const [cx,cz,rx,rz] of hillCenters)for(const scale of [.68,.98]){
-  const points=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,x=cx+Math.cos(a)*rx*scale,z=cz+Math.sin(a)*rz*scale;points.push(new THREE.Vector3(x,terrainHeight(x,z)+.06,z))}
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),96,.13,5,false),contourMat));
+// ---------------------------------------------------------------------------
+// Patchy Dry Desert Grass Tufts with Real-Time Wind & Car Slipstream Wake Physics!
+// ---------------------------------------------------------------------------
+function makeGrassTuftGeometry(){
+  // 5 arched tapered dry grass blades radiating from root (y=0..1)
+  const pos=[],norm=[],idx=[];
+  const blades=5;
+  for(let b=0;b<blades;b++){
+    const ang=(b/blades)*Math.PI*2+(b*.47);
+    const lean=.18+(b%3)*.12;
+    const h=.65+(b%3)*.22;
+    const w=.055;
+    const ca=Math.cos(ang),sa=Math.sin(ang);
+    const tx=-sa,tz=ca;
+    const base=pos.length/3;
+    const segs=3;
+    for(let s=0;s<=segs;s++){
+      const t=s/segs;
+      const bw=w*(1-t*.88);
+      const r=t*t*lean;
+      const y=t*h;
+      const cx=ca*r,cz=sa*r;
+      pos.push(cx-tx*bw,y,cz-tz*bw, cx+tx*bw,y,cz+tz*bw);
+      norm.push(ca,.45,sa, ca,.45,sa);
+      if(s<segs){
+        const i0=base+s*2,i1=i0+1,i2=i0+2,i3=i0+3;
+        idx.push(i0,i2,i1, i1,i2,i3);
+      }
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(norm,3));
+  g.setIndex(idx);
+  return g;
 }
+
+const grassUniforms={
+  uTime:{value:0},
+  uCarPos:{value:new THREE.Vector3()},
+  uCarVel:{value:new THREE.Vector3()},
+  uCarSpeed:{value:0}
+};
+const grassMat=new THREE.MeshStandardMaterial({
+  roughness:.92,metalness:0,envMapIntensity:.15,side:THREE.DoubleSide
+});
+grassMat.onBeforeCompile=shader=>{
+  shader.uniforms.uTime=grassUniforms.uTime;
+  shader.uniforms.uCarPos=grassUniforms.uCarPos;
+  shader.uniforms.uCarVel=grassUniforms.uCarVel;
+  shader.uniforms.uCarSpeed=grassUniforms.uCarSpeed;
+  shader.vertexShader=shader.vertexShader
+    .replace('#include <common>',`#include <common>
+      uniform float uTime,uCarSpeed;
+      uniform vec3 uCarPos,uCarVel;`)
+    .replace('#include <begin_vertex>',`#include <begin_vertex>
+      float hBend=clamp(position.y,0.0,1.2);
+      float h2=hBend*hBend;
+      vec3 instOrigin=(instanceMatrix*vec4(0.0,0.0,0.0,1.0)).xyz;
+      // Gentle ambient desert breeze
+      float breeze=sin(uTime*2.1+instOrigin.x*.22+instOrigin.z*.17)+.45*cos(uTime*3.6-instOrigin.z*.31);
+      vec2 disp=vec2(breeze*.11,breeze*.05)*h2;
+      // Car physical crush + high-speed aerodynamic wake vortex!
+      vec2 toGrass=instOrigin.xz-uCarPos.xz;
+      float dist=length(toGrass);
+      float wakeR=4.2+min(uCarSpeed*.14,5.5);
+      if(dist<wakeR){
+        float falloff=1.0-smoothstep(.8,wakeR,dist);
+        vec2 outDir=dist>.05?toGrass/dist:vec2(1.0,0.0);
+        // Push outward away from tires + whip backward along car velocity + rapid wind flutter!
+        float flutter=1.0+.38*sin(uTime*26.0+instOrigin.x*3.1+instOrigin.z*2.7);
+        float speedPush=.55+min(uCarSpeed*.06,2.2);
+        vec2 carPush=outDir*falloff*speedPush*flutter;
+        vec2 slipPush=uCarVel.xz*falloff*.035*flutter;
+        disp+=(carPush+slipPush)*h2;
+        // Flatten slightly when car passes right over the tuft
+        transformed.y*=1.0-falloff*smoothstep(2.8,.7,dist)*.52*hBend;
+      }
+      // Convert world displacement into instance local XZ roughly
+      vec3 localDisp=vec3(disp.x,0.0,disp.y);
+      mat3 invRot=transpose(mat3(instanceMatrix));
+      transformed+=invRot*localDisp*.65;`);
+};
+
+const GRASS_MAX=2000;
+const grassTuftGeo=makeGrassTuftGeometry();
+const grassMesh=new THREE.InstancedMesh(grassTuftGeo,grassMat,GRASS_MAX);
+grassMesh.castShadow=false;grassMesh.receiveShadow=true;
+const dryGrassPalette=[new THREE.Color('#b89b5e'),new THREE.Color('#a4894d'),new THREE.Color('#c7ab6a'),new THREE.Color('#8e7a46')];
+const oasisGrassPalette=[new THREE.Color('#6f8b46'),new THREE.Color('#849b52'),new THREE.Color('#9aa356')];
+let grassCount=0;
+// Deterministic patchy desert grass scatter (uses procedural noise!)
+let rng=987654321;
+const rand=()=>{rng=(rng*1664525+1013904223)>>>0;return rng/4294967296;};
+for(let attempt=0;attempt<9000&&grassCount<GRASS_MAX;attempt++){
+  const x=(rand()-.5)*640,z=(rand()-.5)*640;
+  if(Math.hypot(x,z)<10)continue;
+  const dens=grassDensity(x,z);
+  if(dens<.18||rand()>dens)continue;
+  const y=terrainHeight(x,z);
+  if(y<-.95)continue;
+  const oi=oasisInfo(x,z);
+  const nearOasis=oi.d<oi.o.shoreR+2;
+  const sc=(nearOasis?.85+rand()*.95:.65+rand()*.85);
+  _dummy.position.set(x,y-.03,z);
+  _dummy.rotation.set((rand()-.5)*.15,rand()*Math.PI*2,(rand()-.5)*.15);
+  _dummy.scale.set(sc,sc*(.8+rand()*.5),sc);
+  _dummy.updateMatrix();
+  grassMesh.setMatrixAt(grassCount,_dummy.matrix);
+  const pal=nearOasis?oasisGrassPalette:dryGrassPalette;
+  grassMesh.setColorAt(grassCount,pal[Math.floor(rand()*pal.length)]);
+  grassCount++;
+}
+grassMesh.count=grassCount;
+grassMesh.instanceMatrix.needsUpdate=true;
+grassMesh.instanceColor.needsUpdate=true;
+scene.add(grassMesh);
+
+// ---------------------------------------------------------------------------
+// Desert Trees: Date Palms (mainly around oases) & Rare Desert Acacias
+// ---------------------------------------------------------------------------
+const trees=[];
+const trunkPalmMat=mat('#7c5c3c',.94),trunkAcaciaMat=mat('#5e4934',.95);
+const palmFrondMat=new THREE.MeshStandardMaterial({color:'#4d7238',roughness:.78,side:THREE.DoubleSide,envMapIntensity:.2});
+const acaciaLeafMat=mat('#6d7c46',.88);
+const dateMat=mat('#73381c',.75);
+
+function createDatePalm(x,z,scale=1){
+  const y=terrainHeight(x,z);
+  const g=new THREE.Group();
+  g.position.set(x,y-.08,z);
+  const segs=8,totalH=(5.8+rand()*2.6)*scale;
+  const curveX=(rand()-.5)*1.4*scale,curveZ=(rand()-.5)*1.4*scale;
+  let px=0,py=0,pz=0;
+  for(let s=0;s<segs;s++){
+    const t0=s/segs,t1=(s+1)/segs;
+    const nx=curveX*t1*t1,ny=totalH*t1,nz=curveZ*t1*t1;
+    const rBot=(.34-.15*t0)*scale,rTop=(.34-.15*t1)*scale;
+    const segLen=Math.hypot(nx-px,ny-py,nz-pz);
+    const seg=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBot,segLen+.08,8),trunkPalmMat);
+    seg.position.set((px+nx)*.5,(py+ny)*.5,(pz+nz)*.5);
+    seg.lookAt(x+nx,y+ny,z+nz);seg.rotateX(Math.PI/2);
+    seg.castShadow=true;seg.receiveShadow=true;
+    g.add(seg);
+    px=nx;py=ny;pz=nz;
+  }
+  // Crown of arching palm fronds
+  const crown=new THREE.Group();crown.position.set(px,py,pz);g.add(crown);
+  const nFronds=11;
+  for(let f=0;f<nFronds;f++){
+    const ang=(f/nFronds)*Math.PI*2+(rand()-.5)*.25;
+    const frond=new THREE.Group();frond.rotation.y=ang;
+    const len=(2.6+rand()*.9)*scale;
+    for(let k=0;k<4;k++){
+      const kt=k/4;
+      const blade=new THREE.Mesh(new THREE.BoxGeometry((.65-kt*.38)*scale,.06*scale,(len/4)*1.12),palmFrondMat);
+      blade.position.set(0,Math.sin(kt*Math.PI)*.42*scale-kt*kt*.95*scale,(kt+.12)*len);
+      blade.rotation.x=.18+kt*.62;
+      blade.castShadow=true;
+      frond.add(blade);
+    }
+    crown.add(frond);
+  }
+  // Date clusters under crown
+  for(let d=0;d<3;d++){
+    const da=d*2.1;
+    const dtM=new THREE.Mesh(new THREE.DodecahedronGeometry(.22*scale,0),dateMat);
+    dtM.position.set(Math.cos(da)*.35*scale,-.35*scale,Math.sin(da)*.35*scale);
+    crown.add(dtM);
+  }
+  scene.add(g);
+  trees.push({x,z,r:.42*scale,topY:y+totalH});
+}
+
+function createDesertAcacia(x,z,scale=1){
+  const y=terrainHeight(x,z);
+  const g=new THREE.Group();
+  g.position.set(x,y-.08,z);
+  const trunkH=(2.4+rand()*1.1)*scale;
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*scale,.32*scale,trunkH,7),trunkAcaciaMat);
+  trunk.position.y=trunkH*.5;
+  trunk.rotation.z=(rand()-.5)*.16;
+  trunk.castShadow=true;trunk.receiveShadow=true;
+  g.add(trunk);
+  // 3-4 spreading branches with flat umbrella-like desert canopy pads
+  const nBr=3+Math.floor(rand()*2);
+  for(let b=0;b<nBr;b++){
+    const a=(b/nBr)*Math.PI*2+rand()*.6;
+    const brLen=(1.5+rand()*.9)*scale;
+    const br=new THREE.Mesh(new THREE.CylinderGeometry(.08*scale,.14*scale,brLen,6),trunkAcaciaMat);
+    br.position.set(Math.cos(a)*brLen*.35,trunkH+brLen*.28,Math.sin(a)*brLen*.35);
+    br.rotation.z=-Math.cos(a)*.78;br.rotation.x=Math.sin(a)*.78;
+    br.castShadow=true;
+    g.add(br);
+    const pad=new THREE.Mesh(new THREE.DodecahedronGeometry((1.15+rand()*.45)*scale,1),acaciaLeafMat);
+    pad.scale.set(1.4,.32,1.25);
+    pad.position.set(Math.cos(a)*brLen*.72,trunkH+brLen*.58,Math.sin(a)*brLen*.72);
+    pad.castShadow=true;pad.receiveShadow=true;
+    g.add(pad);
+  }
+  scene.add(g);
+  trees.push({x,z,r:.42*scale,topY:y+trunkH+1.8*scale});
+}
+
+// Denser desert trees within a small ring around each of the 2 oases
+for(const o of oases){
+  const nOasisTrees=13;
+  for(let i=0;i<nOasisTrees;i++){
+    const a=(i/nOasisTrees)*Math.PI*2+(rand()-.5)*.35;
+    const dist=o.waterR+3.5+rand()*(o.shoreR-o.waterR-2.5);
+    const tx=o.x+Math.cos(a)*dist,tz=o.z+Math.sin(a)*dist;
+    if(rand()<.72)createDatePalm(tx,tz,.88+rand()*.38);
+    else createDesertAcacia(tx,tz,.85+rand()*.35);
+  }
+}
+// Very rare solitary desert trees scattered across the open desert
+for(let attempt=0,placed=0;attempt<250&&placed<16;attempt++){
+  const tx=(rand()-.5)*610,tz=(rand()-.5)*610;
+  if(Math.hypot(tx,tz)<42)continue;
+  const oi=oasisInfo(tx,tz);
+  if(oi.d<oi.o.shoreR+18)continue;
+  let tooClose=false;
+  for(const tr of trees){if(Math.hypot(tx-tr.x,tz-tr.z)<36){tooClose=true;break;}}
+  if(tooClose)continue;
+  placed++;
+  if(rand()<.75)createDesertAcacia(tx,tz,.8+rand()*.45);
+  else createDatePalm(tx,tz,.82+rand()*.3);
+}
+
+// ---------------------------------------------------------------------------
+// Scattered Desert Rocks & Cliff Escarpment (avoiding oases and trees)
+// ---------------------------------------------------------------------------
 const roughStoneMats=[mat('#8d8875'),mat('#77796b'),mat('#a39a7c')];
 const stones=[];
-for(let i=0,placed=0;i<500&&placed<220;i++){
-  const x=(Math.random()-.5)*620,z=(Math.random()-.5)*620;if(terrainZones(x,z).rough<.72)continue;placed++;
-  const s=.45+Math.random()*.9,sy=.5+Math.random()*.65,groundY=terrainHeight(x,z);
+for(let i=0,placed=0;i<700&&placed<200;i++){
+  const x=(rand()-.5)*620,z=(rand()-.5)*620;
+  if(Math.hypot(x,z)<24)continue;
+  const oi=oasisInfo(x,z);
+  if(oi.d<oi.o.waterR+4)continue;
+  if(fbm(x*.018-11,z*.018+29,2)<.02)continue;
+  let clash=false;
+  for(const tr of trees){if(Math.hypot(x-tr.x,z-tr.z)<4.5){clash=true;break;}}
+  if(clash)continue;
+  placed++;
+  const s=.45+rand()*.9,sy=.5+rand()*.65,groundY=terrainHeight(x,z);
   const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),roughStoneMats[i%roughStoneMats.length]);
-  stone.position.set(x,groundY+s*.42,z);stone.scale.y=sy;stone.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.4);stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
+  stone.position.set(x,groundY+s*.42,z);stone.scale.y=sy;stone.rotation.set(rand()*.5,rand()*Math.PI,rand()*.4);stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
   stones.push({x,z,topY:groundY+s*(.42+sy*.95),r:s*.92,isBig:s>=.95});
 }
+
 const cliffMaterials=[mat('#756f5b'),mat('#847d65'),mat('#666653'),mat('#94866b'),mat('#5d6157')];
 for(const side of [{axis:'z',sign:-1},{axis:'z',sign:1},{axis:'x',sign:-1},{axis:'x',sign:1}]){
   const zSide=side.axis==='z';
   const wall=new THREE.Mesh(new THREE.BoxGeometry(zSide?700:9,66,zSide?9:700),mat('#746e5a'));
   wall.position.set(zSide?0:side.sign*351,-33,zSide?side.sign*351:0);wall.receiveShadow=true;wall.castShadow=true;scene.add(wall);
   for(let i=0;i<42;i++){
-    const along=-338+i*16.1+(Math.random()-.5)*5,width=12+Math.random()*16,height=8+Math.random()*20,depth=4+Math.random()*8,y=-8-Math.random()*44;
-    const rock=new THREE.Mesh(new THREE.BoxGeometry(zSide?width:depth,height,zSide?depth:width),cliffMaterials[Math.floor(Math.random()*cliffMaterials.length)]);
+    const along=-338+i*16.1+(rand()-.5)*5,width=12+rand()*16,height=8+rand()*20,depth=4+rand()*8,y=-8-rand()*44;
+    const rock=new THREE.Mesh(new THREE.BoxGeometry(zSide?width:depth,height,zSide?depth:width),cliffMaterials[Math.floor(rand()*cliffMaterials.length)]);
     rock.position.set(zSide?along:side.sign*(344+depth*.12),y,zSide?side.sign*(344+depth*.12):along);
-    rock.rotation.y=(Math.random()-.5)*.1;rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
+    rock.rotation.y=(rand()-.5)*.1;rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
   }
   for(const y of [-8,-17,-31,-48]){
     const ledge=new THREE.Mesh(new THREE.BoxGeometry(zSide?700:10,.72,zSide?10:700),cliffMaterials[y===-31?2:1]);
@@ -304,7 +636,6 @@ tCtx.clearRect(0,0,64,128);
 const tGrad=tCtx.createLinearGradient(0,0,64,0);
 tGrad.addColorStop(0,'rgba(92,68,36,0)');tGrad.addColorStop(.2,'rgba(92,68,36,.42)');tGrad.addColorStop(.5,'rgba(76,55,28,.52)');tGrad.addColorStop(.8,'rgba(92,68,36,.42)');tGrad.addColorStop(1,'rgba(92,68,36,0)');
 tCtx.fillStyle=tGrad;tCtx.fillRect(0,0,64,128);
-// Knobby off-road tread ribs
 tCtx.fillStyle='rgba(58,40,18,.48)';
 for(let y=8;y<128;y+=22){tCtx.fillRect(8,y,20,8);tCtx.fillRect(36,y+10,20,8);}
 const trackTex=new THREE.CanvasTexture(trackCanvas);
@@ -319,6 +650,7 @@ let trackIdx=0,lastTrackDist=0;
 const _up=new THREE.Vector3(0,1,0),_tn=new THREE.Vector3(),_tq=new THREE.Quaternion(),_hq=new THREE.Quaternion();
 function stampTrack(wx,wz,ang){
   const wy=terrainHeight(wx,wz)+.045;
+  if(wy<-1.05)return;
   terrainNormal(wx,wz,_tn);
   _tq.setFromUnitVectors(_up,_tn);
   _hq.setFromAxisAngle(_up,ang);
@@ -332,7 +664,7 @@ function stampTrack(wx,wz,ang){
 }
 
 // ---------------------------------------------------------------------------
-// Flying Sand Grains (Ballistic 3D Granules) & Billowing Desert Dust Plumes
+// Flying Sand Grains (Ballistic 3D Granules) & Sand-Colored Desert Dust Plumes
 // ---------------------------------------------------------------------------
 const SAND_P=1200;
 const sandPos=new Float32Array(SAND_P*3),sandVel=new Float32Array(SAND_P*3),sandLife=new Float32Array(SAND_P),sandMax=new Float32Array(SAND_P),sandCol=new Float32Array(SAND_P*3);
@@ -340,7 +672,6 @@ for(let i=0;i<SAND_P;i++)sandPos[i*3+1]=-999;
 const sandPGeo=new THREE.BufferGeometry();
 sandPGeo.setAttribute('position',new THREE.BufferAttribute(sandPos,3));
 sandPGeo.setAttribute('color',new THREE.BufferAttribute(sandCol,3));
-// Crisp faceted sand grain sprite
 const gSprCanvas=document.createElement('canvas');gSprCanvas.width=gSprCanvas.height=32;
 const gsCtx=gSprCanvas.getContext('2d');
 gsCtx.fillStyle='#ffffff';gsCtx.beginPath();gsCtx.moveTo(16,2);gsCtx.lineTo(29,11);gsCtx.lineTo(25,28);gsCtx.lineTo(7,27);gsCtx.lineTo(3,12);gsCtx.closePath();gsCtx.fill();
@@ -382,7 +713,7 @@ function spawnDust(x,y,z,vx,vy,vz,life){
   dustLife[i]=life;dustMax[i]=life;
 }
 
-// Ambient sunlit airborne desert sand motes drifting in the wind
+// Ambient sunlit airborne desert sand motes
 const MOTE_N=160;
 const motePos=new Float32Array(MOTE_N*3);
 for(let i=0;i<MOTE_N;i++){motePos[i*3]=(Math.random()-.5)*44;motePos[i*3+1]=.4+Math.random()*7;motePos[i*3+2]=(Math.random()-.5)*44;}
@@ -391,18 +722,13 @@ const motePoints=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:'#fff3
 motePoints.frustumCulled=false;
 scene.add(motePoints);
 
-// ---------------------------------------------------------------------------
 // 3D Aerodynamic Wind Slipstream Streaks Around Car (activates at 145+ km/sa)
-// ---------------------------------------------------------------------------
 const WIND_N=72;
 const windPos=new Float32Array(WIND_N*6);
 const windState=[];
 for(let i=0;i<WIND_N;i++){
   const side=i%2===0?-1:1;
-  // Keep center corridor clear: place streaks along outer flanks & upper roofline sides
-  const lx=side*(1.15+Math.random()*1.45);
-  const ly=.45+Math.random()*1.55;
-  const lz=-3.5+Math.random()*7.5;
+  const lx=side*(1.15+Math.random()*1.45),ly=.45+Math.random()*1.55,lz=-3.5+Math.random()*7.5;
   windState.push({lx,ly,lz,speed:.85+Math.random()*.45,len:.8+Math.random()*.8});
 }
 const windGeo=new THREE.BufferGeometry();
@@ -412,15 +738,10 @@ const windLines=new THREE.LineSegments(windGeo,windMat);
 windLines.frustumCulled=false;
 scene.add(windLines);
 
-// Peripheral edge wind-streak overlay canvas (outer rim only, center view 100% clear)
 const windCanvas=document.getElementById('windHud');
 const wCtx=windCanvas.getContext('2d');
 const edgeStreaks=Array.from({length:48},(_,i)=>({
-  ang:(i/48)*Math.PI*2+(Math.random()-.5)*.08,
-  phase:Math.random(),
-  spd:.7+Math.random()*.8,
-  len:.07+Math.random()*.09,
-  w:.8+Math.random()*1.1
+  ang:(i/48)*Math.PI*2+(Math.random()-.5)*.08,phase:Math.random(),spd:.7+Math.random()*.8,len:.07+Math.random()*.09,w:.8+Math.random()*1.1
 }));
 function resizeWindCanvas(){windCanvas.width=innerWidth;windCanvas.height=innerHeight;}
 resizeWindCanvas();
@@ -459,7 +780,7 @@ for(const btn of document.querySelectorAll('.tbtn')){
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 }
 
-let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,heading=0,grounded=true,tumbling=false,rockLaunchCd=0,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
+let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,knockVx=0,knockVz=0,heading=0,grounded=true,tumbling=false,rockLaunchCd=0,treeLaunchCd=0,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
 let previousWheels=Array(4).fill(terrainHeight(0,0));
 const speedEl=document.getElementById('speed'),speedBox=document.getElementById('speedBox'),clock=new THREE.Clock();
 const target=new THREE.Vector3(),desired=new THREE.Vector3();
@@ -468,6 +789,10 @@ const wheelLayout=[[-1.08,-1.36],[-1.08,1.32],[1.08,-1.36],[1.08,1.32]],wheelRad
 function frame(){
   requestAnimationFrame(frame);
   const dt=Math.max(.001,Math.min(clock.getDelta(),.04));
+  const elapsed=clock.elapsedTime;
+  waterUniforms.uTime.value=elapsed;
+  grassUniforms.uTime.value=elapsed;
+
   const forward=keys.has('KeyW')||keys.has('ArrowUp'),back=keys.has('KeyS')||keys.has('ArrowDown'),left=keys.has('KeyA')||keys.has('ArrowLeft'),right=keys.has('KeyD')||keys.has('ArrowRight');
   const boost=keys.has('ShiftLeft')||keys.has('ShiftRight');
   boostBlend+=Math.sign((boost?1:0)-boostBlend)*Math.min(Math.abs((boost?1:0)-boostBlend),dt/3);
@@ -496,6 +821,10 @@ function frame(){
   }
   if(Math.abs(velocity)<.04)velocity=0;
 
+  // Gentle water drag if driving through shallow oasis water
+  const inWater=car.position.y<-1.08;
+  if(inWater&&grounded)velocity*=Math.pow(.94,dt*60);
+
   const absVNow=Math.abs(velocity),kmhNow=Math.round(absVNow*3.6);
   speedBox.classList.toggle('boosting',boost&&absVNow>4&&kmhNow<145);
   speedBox.classList.toggle('overdrive',kmhNow>=145);
@@ -504,17 +833,97 @@ function frame(){
   const steer=(left?1:0)-(right?1:0),speedRatio=Math.min(absVNow/40,1);
   const yawRate=steer*(.45+1.55*speedRatio)*Math.min(absVNow/2.5,1)*Math.sign(velocity||1);
   heading+=yawRate*dt;
-  car.position.x-=Math.sin(heading)*velocity*dt;
-  car.position.z-=Math.cos(heading)*velocity*dt;
+
+  // Apply forward motion + any directional airborne knockback (from tree impacts)
+  const moveVx=-Math.sin(heading)*velocity+knockVx;
+  const moveVz=-Math.cos(heading)*velocity+knockVz;
+  car.position.x+=moveVx*dt;
+  car.position.z+=moveVz*dt;
+  const kDecay=grounded?Math.exp(-dt*7.5):Math.exp(-dt*.55);
+  knockVx*=kDecay;knockVz*=kDecay;
+  if(Math.abs(knockVx)<.05)knockVx=0;
+  if(Math.abs(knockVz)<.05)knockVz=0;
 
   if(rockLaunchCd>0)rockLaunchCd-=dt;
-  // Solid rock collision (dual front/rear car colliders)
-  // < 144 km/sa: normal solid bounce; >= 144 km/sa: scales from gentle airborne hop up to full flip at 165 km/sa!
+  if(treeLaunchCd>0)treeLaunchCd-=dt;
+
   const fSin=Math.sin(heading),fCos=Math.cos(heading);
   const colliders=[
     {cx:car.position.x-fSin*1.15,cz:car.position.z-fCos*1.15,cr:1.06,sign:1},
     {cx:car.position.x+fSin*1.15,cz:car.position.z+fCos*1.15,cr:1.06,sign:-1}
   ];
+
+  // -------------------------------------------------------------------------
+  // Tree Trunk Collisions (regardless of tree size: >= 145 km/sa rebounds to OPPOSITE side of impact & flips!)
+  // -------------------------------------------------------------------------
+  for(let ti=0;ti<trees.length;ti++){
+    const tr=trees[ti];
+    if(Math.abs(car.position.x-tr.x)>4.2||Math.abs(car.position.z-tr.z)>4.2)continue;
+    if(car.position.y>tr.topY+.4)continue;
+    for(let ci=0;ci<2;ci++){
+      const col=colliders[ci];
+      const dx=col.cx-tr.x,dz=col.cz-tr.z;
+      const minD=col.cr+tr.r;
+      const d2=dx*dx+dz*dz;
+      if(d2<minD*minD){
+        const d=Math.sqrt(d2)||.001,nx=dx/d,nz=dz/d,pen=minD-d;
+        car.position.x+=nx*(pen+.16);car.position.z+=nz*(pen+.16);
+        colliders[0].cx+=nx*(pen+.16);colliders[0].cz+=nz*(pen+.16);
+        colliders[1].cx+=nx*(pen+.16);colliders[1].cz+=nz*(pen+.16);
+        const vx=-fSin*velocity+knockVx,vz=-fCos*velocity+knockVz;
+        const vn=vx*nx+vz*nz;
+        const preKmh=Math.hypot(vx,vz)*3.6;
+        // sideDot > 0 means tree is on LEFT side of car -> push RIGHT (+sideDot);
+        // sideDot < 0 means tree is on RIGHT side of car -> push LEFT (-sideDot).
+        const sideDot=fCos*nx-fSin*nz;
+        const fwdDot=-fSin*nx-fCos*nz; // negative when front hits tree
+        if(vn<0&&preKmh>=144.5&&treeLaunchCd<=0){
+          const overRatio=clamp01((preKmh-145)/20);
+          treeLaunchCd=.5;
+          grounded=false;
+          tumbling=true;
+          overdriveTime=0;
+          // Rebound directly away from whichever side of the car struck the tree!
+          const launchSpd=18+overRatio*12;
+          knockVx=nx*launchSpd;
+          knockVz=nz*launchSpd;
+          velocity*=.15;
+          verticalVelocity=Math.max(verticalVelocity,16.5+overRatio*10.5);
+          // Barrel-roll away from the impacted side + pitch flip away from front/rear hit!
+          const sideSign=Math.abs(sideDot)>.12?Math.sign(sideDot):(Math.random()<.5?1:-1);
+          rollVelocity=sideSign*(8.5+overRatio*5.0);
+          pitchVelocity=(fwdDot<0?-1:1)*(5.5+overRatio*4.8);
+          camShake=Math.min(.7,.35+overRatio*.35);
+          const hitX=tr.x+nx*tr.r,hitZ=tr.z+nz*tr.r,hitY=terrainHeight(hitX,hitZ)+.8;
+          for(let k=0;k<28;k++){
+            const a=Math.random()*Math.PI*2,sp=3+Math.random()*11;
+            spawnSandGrain(hitX,hitY,hitZ,Math.cos(a)*sp+nx*4,3.5+Math.random()*8,Math.sin(a)*sp+nz*4,.55+Math.random()*.55);
+          }
+          for(let k=0;k<5;k++){
+            spawnDust(hitX+(Math.random()-.5)*.9,hitY,hitZ+(Math.random()-.5)*.9,nx*3+(Math.random()-.5)*4,2+Math.random()*2.5,nz*3+(Math.random()-.5)*4,1.0+Math.random()*.6);
+          }
+          break;
+        }else if(vn<0){
+          const hitSpd=-vn;
+          if(Math.abs(fwdDot)>.5){velocity*=-.15;overdriveTime=0;}
+          else{velocity*=.55;if(hitSpd>6)overdriveTime=0;}
+          yawVelocity+=Math.max(-.7,Math.min(.7,sideDot*col.sign*hitSpd*.03));
+          pitchVelocity+=Math.max(-1.2,Math.min(1.2,-col.sign*hitSpd*.05));
+          rollVelocity+=Math.max(-1.2,Math.min(1.2,-sideDot*hitSpd*.05));
+          if(hitSpd>2.5){
+            camShake=Math.min(.5,Math.max(camShake,hitSpd*.03));
+            const hitX=tr.x+nx*tr.r,hitZ=tr.z+nz*tr.r,hitY=terrainHeight(hitX,hitZ)+.5;
+            for(let k=0;k<10;k++)spawnSandGrain(hitX,hitY,hitZ,nx*(2+Math.random()*4)+(Math.random()-.5)*3,1.8+Math.random()*3,nz*(2+Math.random()*4)+(Math.random()-.5)*3,.4+Math.random()*.4);
+            spawnDust(hitX,hitY,hitZ,nx*2,1.2,nz*2,.8);
+          }
+        }
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // Solid Rock Collisions
+  // -------------------------------------------------------------------------
   for(let si=0;si<stones.length;si++){
     const st=stones[si];
     if(Math.abs(car.position.x-st.x)>4.2||Math.abs(car.position.z-st.z)>4.2)continue;
@@ -531,7 +940,6 @@ function frame(){
         const preKmh=Math.abs(velocity)*3.6;
         const sideDot=fCos*nx-fSin*nz;
         if(vn<0&&preKmh>=143.5&&rockLaunchCd<=0){
-          // High-speed rock launch! Scales smoothly from 144 km/sa (0) to 165 km/sa (1)
           const overRatio=clamp01((preKmh-144)/21);
           rockLaunchCd=.45;
           grounded=false;
@@ -540,22 +948,18 @@ function frame(){
           const sideSign=sideDot>=0?1:-1;
           const hitX=st.x+nx*st.r,hitZ=st.z+nz*st.r,hitY=terrainHeight(hitX,hitZ)+.4;
           if(preKmh<155&&st.isBig){
-            // Large boulder under 155 km/sa: stay outside the rock and launch BACKWARD (opposite to movement)
             car.position.x+=nx*(pen+.18);car.position.z+=nz*(pen+.18);
             velocity=-Math.sign(velocity||1)*Math.abs(velocity)*(.42+.14*overRatio);
             if(preKmh>=144.5){
-              // 145-155 km/sa: full dramatic backward flip / somersault in the opposite direction!
               verticalVelocity=Math.max(verticalVelocity,18.5+overRatio*9.0);
               pitchVelocity=-(8.4+overRatio*4.2);
               rollVelocity=sideSign*(5.4+overRatio*4.4);
             }else{
-              // 144 km/sa: lighter backward hop
               verticalVelocity=Math.max(verticalVelocity,10.5);
               pitchVelocity=-2.6;
               rollVelocity=sideSign*1.8;
             }
           }else{
-            // Smaller rocks at 144+ km/sa, OR ANY rock/boulder at 155+ km/sa: full forward launch & flip!
             car.position.y=Math.max(car.position.y,st.topY+.15);
             verticalVelocity=Math.max(verticalVelocity,11.5+overRatio*17.5);
             velocity*=(.52+.16*overRatio);
@@ -573,20 +977,14 @@ function frame(){
           }
           break;
         }
-        // Normal < 144 km/sa solid bounce & deflection
         car.position.x+=nx*pen;car.position.z+=nz*pen;
         colliders[0].cx+=nx*pen;colliders[0].cz+=nz*pen;
         colliders[1].cx+=nx*pen;colliders[1].cz+=nz*pen;
         if(vn<0){
           const hitSpd=-vn;
           const fwdDot=Math.abs(-fSin*nx-fCos*nz);
-          if(fwdDot>.55){
-            velocity*=-.12;
-            overdriveTime=0;
-          }else{
-            velocity*=(1-Math.min(.5,fwdDot*.65));
-            if(hitSpd>6)overdriveTime=0;
-          }
+          if(fwdDot>.55){velocity*=-.12;overdriveTime=0;}
+          else{velocity*=(1-Math.min(.5,fwdDot*.65));if(hitSpd>6)overdriveTime=0;}
           yawVelocity+=Math.max(-.7,Math.min(.7,sideDot*col.sign*hitSpd*.025));
           pitchVelocity+=Math.max(-1.2,Math.min(1.2,-col.sign*hitSpd*.05));
           rollVelocity+=Math.max(-1.2,Math.min(1.2,-sideDot*hitSpd*.05));
@@ -594,9 +992,7 @@ function frame(){
             camShake=Math.min(.5,Math.max(camShake,hitSpd*.028));
             const hitX=st.x+nx*st.r,hitZ=st.z+nz*st.r,hitY=terrainHeight(hitX,hitZ)+.35;
             const nP=Math.min(18,Math.floor(4+hitSpd*.7));
-            for(let k=0;k<nP;k++){
-              spawnSandGrain(hitX,hitY,hitZ,nx*(1.5+Math.random()*hitSpd*.35)+(Math.random()-.5)*4,1.6+Math.random()*hitSpd*.25,nz*(1.5+Math.random()*hitSpd*.35)+(Math.random()-.5)*4,.4+Math.random()*.45);
-            }
+            for(let k=0;k<nP;k++)spawnSandGrain(hitX,hitY,hitZ,nx*(1.5+Math.random()*hitSpd*.35)+(Math.random()-.5)*4,1.6+Math.random()*hitSpd*.25,nz*(1.5+Math.random()*hitSpd*.35)+(Math.random()-.5)*4,.4+Math.random()*.45);
             spawnDust(hitX,hitY+.15,hitZ,nx*1.8+(Math.random()-.5)*1.5,1.0+Math.random()*1.2,nz*1.8+(Math.random()-.5)*1.5,.75+Math.random()*.5);
           }
         }
@@ -605,8 +1001,8 @@ function frame(){
   }
 
   const edgeLimit=340;
-  if(Math.abs(car.position.x)>edgeLimit){car.position.x=Math.sign(car.position.x)*edgeLimit;velocity=0;overdriveTime=0}
-  if(Math.abs(car.position.z)>edgeLimit){car.position.z=Math.sign(car.position.z)*edgeLimit;velocity=0;overdriveTime=0}
+  if(Math.abs(car.position.x)>edgeLimit){car.position.x=Math.sign(car.position.x)*edgeLimit;velocity=0;knockVx=0;overdriveTime=0}
+  if(Math.abs(car.position.z)>edgeLimit){car.position.z=Math.sign(car.position.z)*edgeLimit;velocity=0;knockVz=0;overdriveTime=0}
 
   const cosH=Math.cos(heading),sinH=Math.sin(heading);
   const wheelWorld=wheelLayout.map(([lx,lz])=>{
@@ -623,7 +1019,6 @@ function frame(){
     pitchVelocity+=(pitchTarget*bumpScale-car.rotation.x)*46*dt-pitchVelocity*11*dt+Math.max(-1.2,Math.min(1.2,(frontRate-rearRate)*.018))*bumpScale*dt;
     rollVelocity+=(rollTarget*bumpScale-car.rotation.z)*48*dt-rollVelocity*11*dt+Math.max(-1.25,Math.min(1.25,(rightRate-leftRate)*.02))*bumpScale*dt;
   }else if(tumbling){
-    // Free 360-degree airborne spin/flip with light air drag
     pitchVelocity*=Math.exp(-dt*.45);
     rollVelocity*=Math.exp(-dt*.45);
   }else{
@@ -660,7 +1055,6 @@ function frame(){
     if(car.position.y<=supportY){
       const impact=Math.abs(verticalVelocity),rattle=Math.min(2.5,impact*.2)*bumpScale;
       car.position.y=supportY;
-      // Wrap full flip angles smoothly back to [-PI, PI] and right the chassis on landing
       const wrapPi=a=>Math.atan2(Math.sin(a),Math.cos(a));
       const wasTumbling=tumbling;
       if(wasTumbling){
@@ -669,7 +1063,6 @@ function frame(){
         pitchVelocity*=.25;rollVelocity*=.25;
         tumbling=false;
       }
-      // Landing sand splash burst + subtle camera thud!
       if(impact>2.4){
         camShake=Math.min(.55,impact*.035);
         for(const [wx,wy,wz] of wheelWorld){
@@ -688,9 +1081,14 @@ function frame(){
     }
   }
 
+  // Feed car position & velocity to GPU grass wind/wake physics shader
+  grassUniforms.uCarPos.value.copy(car.position);
+  grassUniforms.uCarVel.value.set(moveVx,0,moveVz);
+  grassUniforms.uCarSpeed.value=Math.hypot(moveVx,moveVz);
+
   // Emit flying sand grains & dust plumes from wheels while driving on sand
   const absV=Math.abs(velocity);
-  if(grounded&&absV>.7){
+  if(grounded&&absV>.7&&!inWater){
     const dirSign=Math.sign(velocity||1);
     const backX=sinH*dirSign,backZ=cosH*dirSign;
     const rightX=cosH,rightZ=-sinH;
@@ -726,7 +1124,6 @@ function frame(){
         );
       }
     }
-    // Stamp persistent tire tracks in sand every ~0.55m
     lastTrackDist+=absV*dt;
     if(lastTrackDist>.55){
       lastTrackDist=0;
@@ -734,26 +1131,20 @@ function frame(){
     }
   }
 
-  // Simulate ballistic sand grains
   let sandDirty=false;
   for(let i=0;i<SAND_P;i++){
     if(sandLife[i]>0){
       sandDirty=true;
       sandLife[i]-=dt;
       if(sandLife[i]<=0){sandPos[i*3+1]=-999;continue;}
-      sandVel[i*3]*=(1-dt*.9);
-      sandVel[i*3+1]-=22*dt;
-      sandVel[i*3+2]*=(1-dt*.9);
-      sandPos[i*3]+=sandVel[i*3]*dt;
-      sandPos[i*3+1]+=sandVel[i*3+1]*dt;
-      sandPos[i*3+2]+=sandVel[i*3+2]*dt;
+      sandVel[i*3]*=(1-dt*.9);sandVel[i*3+1]-=22*dt;sandVel[i*3+2]*=(1-dt*.9);
+      sandPos[i*3]+=sandVel[i*3]*dt;sandPos[i*3+1]+=sandVel[i*3+1]*dt;sandPos[i*3+2]+=sandVel[i*3+2]*dt;
       const gh=terrainHeight(sandPos[i*3],sandPos[i*3+2])+.03;
       if(sandPos[i*3+1]<gh){sandPos[i*3+1]=gh;sandVel[i*3+1]*=-.22;sandVel[i*3]*=.5;sandVel[i*3+2]*=.5;}
     }
   }
   if(sandDirty){sandPGeo.attributes.position.needsUpdate=true;sandPGeo.attributes.color.needsUpdate=true;}
 
-  // Simulate rising desert dust clouds
   let dustDirty=false;
   for(let i=0;i<DUST_P;i++){
     if(dustLife[i]>0){
@@ -766,9 +1157,8 @@ function frame(){
   }
   if(dustDirty)dustGeo.attributes.position.needsUpdate=true;
 
-  // Drift sunlit airborne desert dust motes around the car
   for(let i=0;i<MOTE_N;i++){
-    let mx=motePos[i*3]+1.4*dt,my=motePos[i*3+1]+Math.sin(clock.elapsedTime+i)*.12*dt,mz=motePos[i*3+2]+.5*dt;
+    let mx=motePos[i*3]+1.4*dt,my=motePos[i*3+1]+Math.sin(elapsed+i)*.12*dt,mz=motePos[i*3+2]+.5*dt;
     mx=car.position.x+((mx-car.position.x+22)%44+44)%44-22;
     mz=car.position.z+((mz-car.position.z+22)%44+44)%44-22;
     const minY=terrainHeight(mx,mz)+.35;
@@ -777,7 +1167,6 @@ function frame(){
   }
   moteGeo.attributes.position.needsUpdate=true;
 
-  // Update 3D scrolling sand granules around car
   updateGrainField(car.position.x,car.position.z);
 
   const kmh=Math.round(absV*3.6);speedEl.textContent=kmh;
@@ -813,7 +1202,6 @@ function frame(){
       }
     }
     windGeo.attributes.position.needsUpdate=true;
-    // Peripheral rim speed lines (outer edges only, keeping center view completely clear)
     wCtx.clearRect(0,0,windCanvas.width,windCanvas.height);
     if(windSmooth>.6){
       const cx=windCanvas.width*.5,cy=windCanvas.height*.5,rad=Math.hypot(cx,cy);
@@ -838,7 +1226,6 @@ function frame(){
     wCtx.clearRect(0,0,windCanvas.width,windCanvas.height);
   }
 
-  // Sun, sky dome & dynamic camera (boost/overdrive FOV + landing & high-speed micro-shake)
   skyDome.position.copy(car.position);
   sun.position.set(car.position.x-35,car.position.y+55,car.position.z+22);
   sun.target.position.set(car.position.x,car.position.y,car.position.z);
