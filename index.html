@@ -871,21 +871,22 @@ function makeMountainRockTextures(){
   const cC=document.createElement('canvas');cC.width=cC.height=S;const cCtx=cC.getContext('2d');
   const nC=document.createElement('canvas');nC.width=nC.height=S;const nCtx=nC.getContext('2d');
   const cImg=cCtx.createImageData(S,S),nImg=nCtx.createImageData(S,S),hBuf=new Float32Array(S*S);
+  // Natural angular granite/basalt fracture pattern (zero repetitive wavy stripes!)
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){
-    const u=x/S*Math.PI*2,v=y/S*Math.PI*2;
-    const strata=Math.sin(v*12+Math.sin(u*4)*1.1)*.20+Math.sin(v*27-Math.cos(u*6)*.8)*.09;
-    const crack=Math.abs(Math.sin(u*8+Math.sin(v*5)*1.3))*.26+Math.abs(Math.cos(u*17-v*9))*.13;
-    const micro=(hash2(x,y)-.5)*.14+(hash2(Math.floor(x/3),Math.floor(y/3))-.5)*.16;
-    const h=clamp01(.52+strata+crack*.5+micro);
+    const nx=x/S*8,ny=y/S*8;
+    const f1=1-Math.abs(fbm(nx+3.1,ny-4.7,3));
+    const f2=1-Math.abs(fbm(nx*2.3-7.4,ny*2.3+5.2,3));
+    const strata=fbm(nx*.7,ny*3.2,2)*.18;
+    const grain=(hash2(x,y)-.5)*.14;
+    const h=clamp01(f1*.48+f2*.34+strata+grain);
     hBuf[y*S+x]=h;
     const idx=(y*S+x)*4;
-    // Crisp neutral-light weathered granite stone (vertex colors tint shadows & sunlit peaks!)
-    const baseR=194,baseG=188,baseB=178;
-    const shade=.72+.44*h;
-    const fissure=crack<.07?.72:1.0;
-    cImg.data[idx]=Math.min(255,baseR*shade*fissure);
-    cImg.data[idx+1]=Math.min(255,baseG*shade*fissure);
-    cImg.data[idx+2]=Math.min(255,baseB*shade*fissure);
+    const baseR=190,baseG=183,baseB=174;
+    const shade=.62+.56*h;
+    const crack=f2>.88?.72:1.0;
+    cImg.data[idx]=Math.min(255,baseR*shade*crack);
+    cImg.data[idx+1]=Math.min(255,baseG*shade*crack);
+    cImg.data[idx+2]=Math.min(255,baseB*shade*crack);
     cImg.data[idx+3]=255;
   }
   const rAt=(x,y)=>hBuf[((y%S+S)%S)*S+((x%S+S)%S)];
@@ -1672,13 +1673,13 @@ function frame(){
   if(Math.abs(camera.fov-targetFov)>.02){camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*6);camera.updateProjectionMatrix();}
   camShake*=Math.exp(-dt*10);
   const speedJitter=windSmooth>1?(windSmooth-1)*.008:0;
-  const camDist=9.4+boostBlend*.85+windSmooth*.14;
-  const behind=new THREE.Vector3(Math.sin(heading)*camDist,5.5+boostBlend*.2,Math.cos(heading)*camDist);
+  const camDist=9.8+boostBlend*.85+windSmooth*.14;
+  const behind=new THREE.Vector3(Math.sin(heading)*camDist,4.35+boostBlend*.2,Math.cos(heading)*camDist);
   desired.copy(car.position).add(behind);
   camera.position.lerp(desired,1-Math.exp(-dt*10));
   const totalShake=camShake+speedJitter;
   if(totalShake>.003){camera.position.x+=(Math.random()-.5)*totalShake;camera.position.y+=(Math.random()-.5)*totalShake;}
-  target.set(car.position.x,car.position.y+1.1,car.position.z);
+  target.set(car.position.x,car.position.y+1.85,car.position.z);
   const edgeDistance=Math.min(350-Math.abs(car.position.x),350-Math.abs(car.position.z));
   const edgeLookahead=(1-Math.max(0,Math.min(1,edgeDistance/85)))*4;
   target.x=car.position.x-Math.sin(heading)*edgeLookahead;
