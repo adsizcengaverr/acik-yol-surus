@@ -1864,9 +1864,9 @@ for(const btn of document.querySelectorAll('.tbtn')){
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 }
 
-// Mouse & Touch Look-Around Camera:
-// Left/Right clamped strictly to ±80°, Up clamped strictly to 0°..+80° (never down, never behind!)
-const MAX_LOOK=80*Math.PI/180;
+// Mouse & Touch Car-Centered Orbit Camera:
+// Orbits around the car: Left/Right clamped to ±55°, Up clamped to 0°..+55° (never down, never behind!)
+const MAX_LOOK=55*Math.PI/180;
 let lookYaw=0,lookPitch=0,smoothLookYaw=0,smoothLookPitch=0,isDraggingCam=false,lastPtrX=0,lastPtrY=0;
 function applyLookDelta(dx,dy,sens=.0032){
   lookYaw=Math.max(-MAX_LOOK,Math.min(MAX_LOOK,lookYaw+dx*sens));
@@ -2609,32 +2609,30 @@ function frame(){
   const speedJitter=windSmooth>1?(windSmooth-1)*.008:0;
   const camDist=9.8+boostBlend*.85+windSmooth*.14;
   const camHeight=4.35+boostBlend*.2;
-  // Smooth mouse-look angles (left/right ±80°, up 0°..+80°, never down or behind)
+  // Car-centered orbit camera: orbits smoothly around the car (±55° left/right, 0°..+55° upward)
   const lookSmooth=1-Math.exp(-dt*18);
   smoothLookYaw+=(lookYaw-smoothLookYaw)*lookSmooth;
   smoothLookPitch+=(lookPitch-smoothLookPitch)*lookSmooth;
 
-  // Gently orbit camera flank opposite lookYaw so the car stays nicely framed when looking left/right
-  const camOrbitHeading=heading-smoothLookYaw*.32;
-  const behind=new THREE.Vector3(Math.sin(camOrbitHeading)*camDist,camHeight,Math.cos(camOrbitHeading)*camDist);
-  desired.copy(car.position).add(behind);
-  camera.position.lerp(desired,1-Math.exp(-dt*10));
+  const pivotY=car.position.y+1.85;
+  const baseDy=camHeight-1.85;
+  const orbitR=Math.hypot(camDist,baseDy);
+  const baseElev=Math.atan2(baseDy,camDist);
+  const orbitYaw=heading-smoothLookYaw;
+  const orbitElev=baseElev+smoothLookPitch;
+  const horizR=Math.cos(orbitElev)*orbitR;
+  desired.set(
+    car.position.x+Math.sin(orbitYaw)*horizR,
+    pivotY+Math.sin(orbitElev)*orbitR,
+    car.position.z+Math.cos(orbitYaw)*horizR
+  );
+  camera.position.lerp(desired,1-Math.exp(-dt*12));
   const minCamY=terrainHeight(camera.position.x,camera.position.z)+1.25;
   if(camera.position.y<minCamY)camera.position.y=minCamY;
   const totalShake=camShake+speedJitter;
   if(totalShake>.003){camera.position.x+=(Math.random()-.5)*totalShake;camera.position.y+=(Math.random()-.5)*totalShake;}
 
-  // Compute clamped forward look direction: ±80° left/right around car heading, 0°..+80° upward
-  const basePitch=Math.atan2(1.85-camHeight,camDist);
-  const viewYaw=heading-smoothLookYaw;
-  const viewPitch=basePitch+smoothLookPitch;
-  const cosP=Math.cos(viewPitch),sinP=Math.sin(viewPitch);
-  const lookDist=24;
-  target.set(
-    camera.position.x-Math.sin(viewYaw)*cosP*lookDist,
-    camera.position.y+sinP*lookDist,
-    camera.position.z-Math.cos(viewYaw)*cosP*lookDist
-  );
+  target.set(car.position.x,pivotY,car.position.z);
   camera.lookAt(target);
   renderer.render(scene,camera);
 }
