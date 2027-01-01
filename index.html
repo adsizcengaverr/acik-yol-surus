@@ -873,17 +873,16 @@ function makeMountainRockTextures(){
   const cImg=cCtx.createImageData(S,S),nImg=nCtx.createImageData(S,S),hBuf=new Float32Array(S*S);
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){
     const u=x/S*Math.PI*2,v=y/S*Math.PI*2;
-    // Sharp angular rock fractures + horizontal sedimentary strata + vertical cliff cracks
-    const strata=Math.sin(v*14+Math.sin(u*4)*1.2)*.22+Math.sin(v*31-Math.cos(u*7)*.8)*.10;
-    const crack=Math.abs(Math.sin(u*9+Math.sin(v*5)*1.4))*.28+Math.abs(Math.cos(u*19-v*11))*.14;
-    const micro=(hash2(x,y)-.5)*.16+(hash2(Math.floor(x/3),Math.floor(y/3))-.5)*.18;
-    const h=clamp01(.48+strata+crack*.55+micro);
+    const strata=Math.sin(v*12+Math.sin(u*4)*1.1)*.20+Math.sin(v*27-Math.cos(u*6)*.8)*.09;
+    const crack=Math.abs(Math.sin(u*8+Math.sin(v*5)*1.3))*.26+Math.abs(Math.cos(u*17-v*9))*.13;
+    const micro=(hash2(x,y)-.5)*.14+(hash2(Math.floor(x/3),Math.floor(y/3))-.5)*.16;
+    const h=clamp01(.52+strata+crack*.5+micro);
     hBuf[y*S+x]=h;
     const idx=(y*S+x)*4;
-    // Cool-neutral weathered canyon stone (unmistakably rocky granite/slate, NOT sand!)
-    const baseR=112,baseG=106,baseB=99;
-    const shade=.52+.78*h;
-    const fissure=crack<.08?.65:1.0;
+    // Crisp neutral-light weathered granite stone (vertex colors tint shadows & sunlit peaks!)
+    const baseR=194,baseG=188,baseB=178;
+    const shade=.72+.44*h;
+    const fissure=crack<.07?.72:1.0;
     cImg.data[idx]=Math.min(255,baseR*shade*fissure);
     cImg.data[idx+1]=Math.min(255,baseG*shade*fissure);
     cImg.data[idx+2]=Math.min(255,baseB*shade*fissure);
@@ -892,7 +891,7 @@ function makeMountainRockTextures(){
   const rAt=(x,y)=>hBuf[((y%S+S)%S)*S+((x%S+S)%S)];
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){
     const idx=(y*S+x)*4;
-    const dx=(rAt(x+1,y)-rAt(x-1,y))*5.2,dy=(rAt(x,y+1)-rAt(x,y-1))*5.2;
+    const dx=(rAt(x+1,y)-rAt(x-1,y))*4.2,dy=(rAt(x,y+1)-rAt(x,y-1))*4.2;
     const inv=1/Math.hypot(dx,dy,1);
     nImg.data[idx]=Math.round((-dx*inv*.5+.5)*255);
     nImg.data[idx+1]=Math.round((-dy*inv*.5+.5)*255);
@@ -911,27 +910,26 @@ function buildRockyMountainRange(){
   const rockMat=new THREE.MeshStandardMaterial({
     map:rockTex.map,
     normalMap:rockTex.normalMap,
-    normalScale:new THREE.Vector2(2.2,2.2),
+    normalScale:new THREE.Vector2(1.85,1.85),
     vertexColors:true,
-    roughness:.93,
-    metalness:.06,
-    envMapIntensity:.22,
-    flatShading:false
+    roughness:.90,
+    metalness:.05,
+    envMapIntensity:.32,
+    side:THREE.DoubleSide
   });
 
-  // Sharp knife-edge ridged rock peak function
+  // Sharp knife-edge jagged rocky peak function (creates dramatic pointed peaks & V-passes!)
   const sharpRidge=(x,z)=>{
-    const r1=Math.pow(1-Math.abs(noise2D(x*.013+3.1,z*.013-7.4)),2.3);
-    const r2=Math.pow(1-Math.abs(noise2D(x*.028-11.2,z*.028+5.9)),2.1);
-    const r3=Math.pow(1-Math.abs(noise2D(x*.062+17.5,z*.062-12.3)),1.8);
-    return r1*.60+r2*.28+r3*.12;
+    const r1=Math.pow(1-Math.abs(noise2D(x*.016+3.1,z*.016-7.4)),2.6);
+    const r2=Math.pow(1-Math.abs(noise2D(x*.034-11.2,z*.034+5.9)),2.2);
+    const r3=Math.pow(1-Math.abs(noise2D(x*.072+17.5,z*.072-12.3)),1.8);
+    return r1*.62+r2*.26+r3*.12;
   };
 
-  // Build 4 seamless interlocking sheer mountain walls around the desert perimeter
-  // Depth profile tightly packed at d=0..12 so the cliff face shoots straight up (unclimbable!)
-  const dProfile=[-3.5,-0.8,0.8,3.2,6.5,11,17,25,35,48,64,84,108,132];
-  const nD=dProfile.length,nAlong=110;
-  const colFoot=new THREE.Color('#5a534a'),colCliff=new THREE.Color('#706b63'),colCrest=new THREE.Color('#9e9990'),colDark=new THREE.Color('#3b3834');
+  // Sheer rocky cliff base right at d=0..8m (unclimbable!) + sharp jagged peaks silhouetted against the sky
+  const dProfile=[-3.5,-0.6,0.9,3.5,7.5,13,21,32,46,62,82,106,132];
+  const nD=dProfile.length,nAlong=128;
+  const colFoot=new THREE.Color('#8e8579'),colCliff=new THREE.Color('#aba49a'),colCrest=new THREE.Color('#dad4ca'),colDark=new THREE.Color('#666058');
 
   const sides=[
     {axis:'z',sign:-1},{axis:'z',sign:1},{axis:'x',sign:-1},{axis:'x',sign:1}
@@ -940,44 +938,42 @@ function buildRockyMountainRange(){
     const zSide=side.axis==='z';
     const verts=[],cols=[],uvs=[],indices=[];
     for(let ia=0;ia<=nAlong;ia++){
-      // Extend past corners so all 4 mountain ranges interlock seamlessly at corners!
       const along=-445+(ia/nAlong)*890;
       const edgeBase=322+noise2D(along*.0085,zSide?-29.1:17.3)*14;
+      // Distinct tall jagged peaks separated by deep V-shaped mountain passes along the skyline
+      const skylinePeak=Math.pow(1-Math.abs(noise2D(along*.019+(zSide?1.7:9.3),side.sign*4.2)),2.4);
       for(let id=0;id<nD;id++){
         const d=dProfile[id];
         const dist=edgeBase+d;
-        // Slight jagged horizontal rock displacement along cliff face
-        const jag=id>1?fbm(along*.035,d*.04,2)*4.2:0;
+        const jag=id>1?fbm(along*.04,d*.04,2)*4.8:0;
         const x=zSide?along:side.sign*(dist+jag);
         const z=zSide?side.sign*(dist+jag):along;
         const baseY=terrainHeight(Math.max(-350,Math.min(350,x)),Math.max(-350,Math.min(350,z)));
 
         let y=baseY-6;
         if(id===0){
-          y=baseY-6; // buried cleanly below sand floor
+          y=baseY-6;
         }else if(id===1){
-          y=baseY-.6; // exact rocky cliff foot meeting the sand!
+          y=baseY-.6;
         }else{
           const sr=sharpRidge(x,z);
-          const peakMod=.65+sr*1.55;
-          // Sheer vertical cliff wall right at d=0.8..11m (22-38m vertical rock wall!)
-          // then towering jagged mountain spires up to 115-145m behind it!
-          const sheerWall=Math.min(1,Math.pow(Math.max(0,d)/11,.58))*(22+sr*26);
-          const mainPeakEnv=Math.sin(clamp01((d-4)/118)*Math.PI);
-          const spireH=Math.pow(mainPeakEnv,.78)*(58+sr*88)*peakMod;
-          const microCrag=fbm(x*.06,z*.06,3)*5.5;
-          y=baseY+sheerWall+spireH+microCrag;
+          // Sheer unclimbable rock wall at base (16-26m steep vertical face)
+          const sheerWall=Math.min(1,Math.pow(Math.max(0,d)/8,.52))*(15+sr*14);
+          // Sharp triangular peaks (36-82m high) that silhouette dramatically against the sky!
+          const ridgeEnv=Math.sin(clamp01((d-2)/122)*Math.PI);
+          const peakHeight=(14+skylinePeak*56+sr*34)*Math.pow(ridgeEnv,.85);
+          const microCrag=fbm(x*.065,z*.065,3)*4.2;
+          y=baseY+sheerWall+peakHeight+microCrag;
         }
         verts.push(x,y,z);
-        uvs.push(along/26,y/22);
+        uvs.push(along/28,y/24);
 
-        // Rich realistic stone shading: dark crevices, grey-brown rock walls, crisp pale rocky peaks
-        const hNorm=clamp01((y-baseY)/110);
+        const hNorm=clamp01((y-baseY)/78);
         const crevice=clamp01(fbm(x*.05+5,z*.05-5,2)*.5+.5);
         const c=colFoot.clone()
-          .lerp(colCliff,smooth(.02,.25,hNorm))
-          .lerp(colCrest,smooth(.52,.95,hNorm)*.85)
-          .lerp(colDark,(1-crevice)*.38);
+          .lerp(colCliff,smooth(.02,.30,hNorm))
+          .lerp(colCrest,smooth(.55,.98,hNorm)*.85)
+          .lerp(colDark,(1-crevice)*.32);
         cols.push(c.r,c.g,c.b);
       }
     }
