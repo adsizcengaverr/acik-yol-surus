@@ -131,7 +131,7 @@ function frame(){
   requestAnimationFrame(frame);const dt=Math.max(.001,Math.min(clock.getDelta(),.04));
   const forward=keys.has('KeyW')||keys.has('ArrowUp'),back=keys.has('KeyS')||keys.has('ArrowDown'),left=keys.has('KeyA')||keys.has('ArrowLeft'),right=keys.has('KeyD')||keys.has('ArrowRight');
   const boost=keys.has('ShiftLeft')||keys.has('ShiftRight'),max=boost?30:15,accel=boost?28:19;
-  if(forward)velocity=Math.min(max,velocity+accel*dt);else if(back)velocity=Math.max(-8,velocity-accel*dt);else velocity*=Math.pow(.955,dt*60);
+  if(forward)velocity=Math.min(max,velocity+accel*dt);else if(back)velocity=Math.max(-8,velocity-accel*dt);else velocity*=Math.pow(.975,dt*60);
   if(Math.abs(velocity)<.04)velocity=0;
   const boostRatio=Math.max(0,Math.min(1,Math.abs(velocity)/15-1)),bumpScale=.9+.1*boostRatio;
   const steer=(left?1:0)-(right?1:0),speedRatio=Math.min(Math.abs(velocity)/30,1);
