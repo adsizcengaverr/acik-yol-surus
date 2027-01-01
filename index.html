@@ -337,7 +337,7 @@ function stampTrack(wx,wz,ang){
 // ---------------------------------------------------------------------------
 // Flying Sand Grains (Ballistic 3D Granules) & Billowing Desert Dust Plumes
 // ---------------------------------------------------------------------------
-const SAND_P=700;
+const SAND_P=1200;
 const sandPos=new Float32Array(SAND_P*3),sandVel=new Float32Array(SAND_P*3),sandLife=new Float32Array(SAND_P),sandMax=new Float32Array(SAND_P),sandCol=new Float32Array(SAND_P*3);
 for(let i=0;i<SAND_P;i++)sandPos[i*3+1]=-999;
 const sandPGeo=new THREE.BufferGeometry();
@@ -346,22 +346,23 @@ sandPGeo.setAttribute('color',new THREE.BufferAttribute(sandCol,3));
 // Crisp faceted sand grain sprite
 const gSprCanvas=document.createElement('canvas');gSprCanvas.width=gSprCanvas.height=32;
 const gsCtx=gSprCanvas.getContext('2d');
-gsCtx.fillStyle='#ffffff';gsCtx.beginPath();gsCtx.moveTo(16,3);gsCtx.lineTo(28,12);gsCtx.lineTo(24,27);gsCtx.lineTo(8,26);gsCtx.lineTo(4,13);gsCtx.closePath();gsCtx.fill();
-const sandPMat=new THREE.PointsMaterial({size:.15,map:new THREE.CanvasTexture(gSprCanvas),vertexColors:true,transparent:true,opacity:.95,alphaTest:.25,depthWrite:false,sizeAttenuation:true});
+gsCtx.fillStyle='#ffffff';gsCtx.beginPath();gsCtx.moveTo(16,2);gsCtx.lineTo(29,11);gsCtx.lineTo(25,28);gsCtx.lineTo(7,27);gsCtx.lineTo(3,12);gsCtx.closePath();gsCtx.fill();
+const sandPMat=new THREE.PointsMaterial({size:.24,map:new THREE.CanvasTexture(gSprCanvas),vertexColors:true,transparent:true,opacity:.98,alphaTest:.25,depthWrite:false,sizeAttenuation:true});
 const sandPoints=new THREE.Points(sandPGeo,sandPMat);
 sandPoints.frustumCulled=false;
 scene.add(sandPoints);
 let sandCursor=0;
+const sprayPalette=[new THREE.Color('#fff1cc'),new THREE.Color('#e6c280'),new THREE.Color('#9e743c'),new THREE.Color('#6e4e24'),new THREE.Color('#cfa35d')];
 function spawnSandGrain(x,y,z,vx,vy,vz,life){
   const i=sandCursor;sandCursor=(sandCursor+1)%SAND_P;
   sandPos[i*3]=x;sandPos[i*3+1]=y;sandPos[i*3+2]=z;
   sandVel[i*3]=vx;sandVel[i*3+1]=vy;sandVel[i*3+2]=vz;
   sandLife[i]=life;sandMax[i]=life;
-  const c=grainPalette[Math.floor(Math.random()*grainPalette.length)];
+  const c=sprayPalette[Math.floor(Math.random()*sprayPalette.length)];
   sandCol[i*3]=c.r;sandCol[i*3+1]=c.g;sandCol[i*3+2]=c.b;
 }
 
-const DUST_P=180;
+const DUST_P=240;
 const dustPos=new Float32Array(DUST_P*3),dustVel=new Float32Array(DUST_P*3),dustLife=new Float32Array(DUST_P),dustMax=new Float32Array(DUST_P);
 for(let i=0;i<DUST_P;i++)dustPos[i*3+1]=-999;
 const dustGeo=new THREE.BufferGeometry();
@@ -369,9 +370,9 @@ dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
 const dSprCanvas=document.createElement('canvas');dSprCanvas.width=dSprCanvas.height=64;
 const dsCtx=dSprCanvas.getContext('2d');
 const dGrad=dsCtx.createRadialGradient(32,32,2,32,32,30);
-dGrad.addColorStop(0,'rgba(232,206,158,.46)');dGrad.addColorStop(.5,'rgba(218,189,138,.22)');dGrad.addColorStop(1,'rgba(218,189,138,0)');
+dGrad.addColorStop(0,'rgba(244,222,178,.68)');dGrad.addColorStop(.5,'rgba(222,192,138,.36)');dGrad.addColorStop(1,'rgba(218,189,138,0)');
 dsCtx.fillStyle=dGrad;dsCtx.fillRect(0,0,64,64);
-const dustMat=new THREE.PointsMaterial({size:2.35,map:new THREE.CanvasTexture(dSprCanvas),transparent:true,opacity:.78,depthWrite:false,sizeAttenuation:true});
+const dustMat=new THREE.PointsMaterial({size:3.1,map:new THREE.CanvasTexture(dSprCanvas),transparent:true,opacity:.88,depthWrite:false,sizeAttenuation:true});
 const dustPoints=new THREE.Points(dustGeo,dustMat);
 dustPoints.frustumCulled=false;
 scene.add(dustPoints);
@@ -510,39 +511,39 @@ function frame(){
 
   // Emit flying sand grains & dust plumes from wheels while driving on sand
   const absV=Math.abs(velocity);
-  if(grounded&&absV>1.2){
+  if(grounded&&absV>.7){
     const dirSign=Math.sign(velocity||1);
     const backX=sinH*dirSign,backZ=cosH*dirSign;
     const rightX=cosH,rightZ=-sinH;
     const driftFactor=Math.abs(steer)*speedRatio;
-    const intensity=Math.min(1.8,(absV/15)*(1+boostRatio*.7+driftFactor*.6));
+    const intensity=Math.min(2.2,(.35+absV/11)*(1+boostRatio*.7+driftFactor*.7));
     for(let wi=0;wi<4;wi++){
       const [wx,wy,wz]=wheelWorld[wi];
       const isRear=wi===1||wi===3;
-      const count=Math.floor((isRear?3.2:1.6)*intensity+(Math.random()<.5?1:0));
+      const count=Math.floor((isRear?6.5:3.0)*intensity);
       for(let k=0;k<count;k++){
-        const spread=(Math.random()-.5)*(1.5+driftFactor*2.4);
-        const kick=(2.2+absV*.26)*(0.65+Math.random()*.75);
-        const lateral=-steer*(1.2+absV*.08)+spread;
+        const spread=(Math.random()-.5)*(1.8+driftFactor*2.6);
+        const kick=(2.8+absV*.34)*(0.6+Math.random()*.8);
+        const lateral=-steer*(1.4+absV*.1)+spread;
         spawnSandGrain(
-          wx+backX*.26+(Math.random()-.5)*.28,
-          wy+.06+Math.random()*.12,
-          wz+backZ*.26+(Math.random()-.5)*.28,
+          wx+backX*.32+(Math.random()-.5)*.34,
+          wy+.10+Math.random()*.18,
+          wz+backZ*.32+(Math.random()-.5)*.34,
           backX*kick+rightX*lateral,
-          1.4+Math.random()*(2.1+absV*.11),
+          2.2+Math.random()*(2.9+absV*.14),
           backZ*kick+rightZ*lateral,
-          .38+Math.random()*.42
+          .45+Math.random()*.48
         );
       }
-      if(isRear&&Math.random()<.42*intensity){
+      if(isRear&&Math.random()<.68*intensity){
         spawnDust(
-          wx+backX*.35+(Math.random()-.5)*.3,
-          wy+.28,
-          wz+backZ*.35+(Math.random()-.5)*.3,
-          backX*(1.2+absV*.08)+.6+(Math.random()-.5)*.9,
-          .75+Math.random()*.9,
-          backZ*(1.2+absV*.08)+.3+(Math.random()-.5)*.9,
-          .75+Math.random()*.65
+          wx+backX*.42+(Math.random()-.5)*.35,
+          wy+.34,
+          wz+backZ*.42+(Math.random()-.5)*.35,
+          backX*(1.4+absV*.1)+.6+(Math.random()-.5)*1.1,
+          .95+Math.random()*1.1,
+          backZ*(1.4+absV*.1)+.3+(Math.random()-.5)*1.1,
+          .85+Math.random()*.75
         );
       }
     }
