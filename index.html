@@ -2626,38 +2626,44 @@ function frame(){
   const speedJitter=windSmooth>1?(windSmooth-1)*.008:0;
   const camDist=9.8+boostBlend*.85+windSmooth*.14;
   const camHeight=4.35+boostBlend*.2;
-  // Car-centered horizontal orbit (±55° left/right) + upward camera tilt (0°..+55° looking UP, never down/behind!)
+  // Car-centered spherical orbit: left/right (±55°), looking UP swings camera DOWN around the car while tilting upward (+55° max)!
   const lookSmooth=1-Math.exp(-dt*18);
   smoothLookYaw+=(lookYaw-smoothLookYaw)*lookSmooth;
   smoothLookPitch+=(lookPitch-smoothLookPitch)*lookSmooth;
 
   const pivotY=car.position.y+1.85;
+  const baseDy=camHeight-1.85;
+  const orbitR=Math.hypot(camDist,baseDy);
+  const baseElev=Math.atan2(baseDy,camDist);
   const orbitYaw=heading-smoothLookYaw;
-  // Slightly lower camera height as you look up so looking skyward feels natural & cinematic
-  const pitchFrac=smoothLookPitch/MAX_LOOK;
-  const effHeight=camHeight-pitchFrac*1.35;
+
+  // As lookPitch increases (0°..+55°), orbit camera DOWNWARD around the car (low dramatic angle) while looking UP!
+  const desiredElev=baseElev-smoothLookPitch;
+  const minOrbitElev=-.14;
+  const actualElev=Math.max(minOrbitElev,desiredElev);
+  const extraUpPitch=Math.max(0,actualElev-desiredElev);
+  const horizR=Math.cos(actualElev)*orbitR;
   desired.set(
-    car.position.x+Math.sin(orbitYaw)*camDist,
-    car.position.y+effHeight,
-    car.position.z+Math.cos(orbitYaw)*camDist
+    car.position.x+Math.sin(orbitYaw)*horizR,
+    pivotY+Math.sin(actualElev)*orbitR,
+    car.position.z+Math.cos(orbitYaw)*horizR
   );
   camera.position.lerp(desired,1-Math.exp(-dt*12));
-  const minCamY=terrainHeight(camera.position.x,camera.position.z)+1.25;
+  const minCamY=terrainHeight(camera.position.x,camera.position.z)+.85;
   if(camera.position.y<minCamY)camera.position.y=minCamY;
   const totalShake=camShake+speedJitter;
   if(totalShake>.003){camera.position.x+=(Math.random()-.5)*totalShake;camera.position.y+=(Math.random()-.5)*totalShake;}
 
-  // Aim horizontally straight through the car center, and pitch UPWARD by smoothLookPitch (0°..+55°)
   const dxC=car.position.x-camera.position.x,dzC=car.position.z-camera.position.z;
-  const horizDist=Math.hypot(dxC,dzC)||.001;
-  const basePitch=Math.atan2(pivotY-camera.position.y,horizDist);
-  const viewPitch=basePitch+smoothLookPitch;
+  const hDist=Math.hypot(dxC,dzC)||.001;
+  const toCarPitch=Math.atan2(pivotY-camera.position.y,hDist);
+  const viewPitch=toCarPitch+extraUpPitch;
   const cosP=Math.cos(viewPitch),sinP=Math.sin(viewPitch);
   const lookR=24;
   target.set(
-    camera.position.x+(dxC/horizDist)*cosP*lookR,
+    camera.position.x+(dxC/hDist)*cosP*lookR,
     camera.position.y+sinP*lookR,
-    camera.position.z+(dzC/horizDist)*cosP*lookR
+    camera.position.z+(dzC/hDist)*cosP*lookR
   );
   camera.lookAt(target);
   renderer.render(scene,camera);
