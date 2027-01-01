@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Boş Alan — Sürüş</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright{position:absolute;right:30px;top:28px;padding:9px 12px;border-radius:30px;background:#fff2;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750}.crosshair{position:absolute;left:50%;top:53%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.35}.crosshair:before,.crosshair:after{content:'';position:absolute;background:#fff}.crosshair:before{left:10px;top:0;width:1px;height:22px}.crosshair:after{top:10px;left:0;height:1px;width:22px}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright{position:absolute;right:30px;top:28px;padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.crosshair{position:absolute;left:50%;top:53%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.35}.crosshair:before,.crosshair:after{content:'';position:absolute;background:#fff}.crosshair:before{left:10px;top:0;width:1px;height:22px}.crosshair:after{top:10px;left:0;height:1px;width:22px}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.boost{height:52px;width:72px;font-size:11px;letter-spacing:.1em;color:#ffd27d}
 @media(hover:none)and (pointer:coarse){.touch-ui{display:block}.hint{display:none}.panel{bottom:108px}}
 @media(max-width:600px){.brand{left:20px;top:20px}.panel{left:20px}.topright{right:18px;top:20px}}
 </style>
-</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright">SERBEST SÜRÜŞ</div><div class="crosshair"></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SHIFT</b> hızlan</div></div></div><div class="vignette"></div>
+</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">BAĞLANIYOR...</span></div><div class="crosshair"></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SHIFT</b> hızlan</div></div></div><div class="vignette"></div>
 <div class="touch-ui">
   <div class="touch-group touch-left"><button class="tbtn" data-key="KeyA">◀</button><button class="tbtn" data-key="KeyD">▶</button></div>
   <div class="touch-group touch-right"><button class="tbtn" data-key="KeyS">GERİ</button><div style="display:flex;flex-direction:column;gap:8px"><button class="tbtn boost" data-key="ShiftLeft">TURBO</button><button class="tbtn tall" data-key="KeyW">GAZ</button></div></div>
 </div>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -111,6 +112,20 @@ const oases=[
   {x:-115,z:-108,waterR:18,shoreR:34,waterY:-1.15},
   {x:128,z:116,waterR:20,shoreR:36,waterY:-1.15}
 ];
+// 13 Multiplayer Spawn Points:
+// - 4 near map corners, 4 aligned midpoints right between them,
+// - 1 at exact map center, 2 on opposite sides of Oasis 1, 2 on opposite sides of Oasis 2
+const spawnPoints=[
+  {x:-272,z:-272},{x:272,z:-272},{x:-272,z:272},{x:272,z:272},
+  {x:0,z:-272},{x:0,z:272},{x:-272,z:0},{x:272,z:0},
+  {x:0,z:0},
+  {x:-157,z:-108},{x:-73,z:-108},
+  {x:84,z:116},{x:172,z:116}
+];
+function nearAnySpawn(x,z,minD=13){
+  for(const sp of spawnPoints)if(Math.hypot(x-sp.x,z-sp.z)<minD)return true;
+  return false;
+}
 // Desert architecture & camp sites spread widely across empty expanses far from the 2 oases!
 const campSite={x:-195,z:195,r:48};
 const soloHuts=[
@@ -860,7 +875,7 @@ for(let attempt=0,placed=0;attempt<250&&placed<16;attempt++){
   if(oi.d<oi.o.shoreR+18)continue;
   let nearSet=false;
   for(const p of settlementPads){if(Math.hypot(tx-p.x,tz-p.z)<p.r+8){nearSet=true;break;}}
-  if(nearSet)continue;
+  if(nearSet||nearAnySpawn(tx,tz,15))continue;
   let tooClose=false;
   for(const tr of trees){if(Math.hypot(tx-tr.x,tz-tr.z)<36){tooClose=true;break;}}
   if(tooClose)continue;
@@ -1214,7 +1229,7 @@ for(let i=0,placed=0;i<700&&placed<200;i++){
   if(oi.d<oi.o.waterR+4)continue;
   let nearSet=false;
   for(const p of settlementPads){if(Math.hypot(x-p.x,z-p.z)<p.r+4){nearSet=true;break;}}
-  if(nearSet)continue;
+  if(nearSet||nearAnySpawn(x,z,12))continue;
   if(fbm(x*.018-11,z*.018+29,2)<.02)continue;
   let clash=false;
   for(const tr of trees){if(Math.hypot(x-tr.x,z-tr.z)<4.5){clash=true;break;}}
@@ -1494,26 +1509,156 @@ function resizeWindCanvas(){windCanvas.width=innerWidth;windCanvas.height=innerH
 resizeWindCanvas();
 
 // ---------------------------------------------------------------------------
-// High-Poly Local Motors Rally Fighter (araba.glb)
+// High-Poly Local Motors Rally Fighter (araba.glb) + Real-Time Multiplayer
 // ---------------------------------------------------------------------------
 const car=new THREE.Group();scene.add(car);
 const wheelMeshes=[];
-let tailLightMat=null;
+let tailLightMat=null,carTemplate=null;
+
+// Pick 1 random spawn point from the 13 map spawn points & face inward toward the desert center
+const mySpawn=spawnPoints[Math.floor(Math.random()*spawnPoints.length)];
+const spawnHeading=(mySpawn.x===0&&mySpawn.z===0)?0:Math.atan2(mySpawn.x,mySpawn.z);
+car.position.set(mySpawn.x,terrainHeight(mySpawn.x,mySpawn.z),mySpawn.z);
+car.rotation.order='YXZ';
+updateGrainField(mySpawn.x,mySpawn.z);
+
+// Floating name pill sprite for remote players
+function makePlayerBadge(label,hue){
+  const c=document.createElement('canvas');c.width=256;c.height=64;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='rgba(16,42,36,0.82)';
+  ctx.beginPath();ctx.roundRect(14,10,228,44,22);ctx.fill();
+  ctx.strokeStyle=`hsl(${hue},82%,68%)`;ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle=`hsl(${hue},85%,72%)`;
+  ctx.beginPath();ctx.arc(38,32,6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.font='700 22px Inter,system-ui,sans-serif';ctx.textBaseline='middle';
+  ctx.fillText(label,56,33);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:true,depthWrite:false}));
+  sp.scale.set(3.2,.8,1);sp.position.y=2.85;
+  return sp;
+}
+
+const remotePlayers=new Map();
+const myId='p_'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
+const myNum=100+Math.floor(Math.random()*900);
+const myName='SÜRÜCÜ '+myNum;
+const myHue=Math.floor(Math.random()*360);
+const mpDot=document.getElementById('mpDot'),mpStatus=document.getElementById('mpStatus');
+let mqttClient=null,mpConnected=false,lastNetSend=0;
+
+function updateMpHud(){
+  const total=1+remotePlayers.size;
+  mpDot.classList.toggle('live',mpConnected);
+  mpStatus.textContent=mpConnected?`ÇEVRİMİÇİ · ${total} OYUNCU`:'BAĞLANIYOR...';
+}
+
+function attachRemoteCarMesh(rp){
+  if(!carTemplate||rp.meshReady)return;
+  const clone=carTemplate.clone(true);
+  clone.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  rp.wheels=[];
+  for(let i=0;i<4;i++){const w=clone.getObjectByName('Teker'+i);if(w){w.rotation.order='YXZ';rp.wheels.push(w)}}
+  rp.group.add(clone);
+  rp.meshReady=true;
+}
+
+function getOrCreateRemote(id,name,hue){
+  let rp=remotePlayers.get(id);
+  if(!rp){
+    const grp=new THREE.Group();
+    grp.add(makePlayerBadge(name||'SÜRÜCÜ',hue??160));
+    scene.add(grp);
+    rp={
+      id,group:grp,wheels:[],meshReady:false,
+      tPos:new THREE.Vector3(),tQuat:new THREE.Quaternion(),
+      v:0,steer:0,lastSeen:performance.now(),hasState:false
+    };
+    attachRemoteCarMesh(rp);
+    remotePlayers.set(id,rp);
+    updateMpHud();
+  }
+  return rp;
+}
+
+function removeRemote(id){
+  const rp=remotePlayers.get(id);
+  if(!rp)return;
+  scene.remove(rp.group);
+  remotePlayers.delete(id);
+  updateMpHud();
+}
+
+const ROOM_PREFIX='acik-yol-surus/v1/desert/p/';
+function connectMultiplayer(brokerIdx=0){
+  if(typeof mqtt==='undefined'){mpStatus.textContent='ÇEVRİMDIŞI';return;}
+  const brokers=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+  const url=brokers[brokerIdx%brokers.length];
+  let switched=false;
+  const client=mqtt.connect(url,{
+    clientId:'ays_'+myId,
+    clean:true,
+    connectTimeout:6000,
+    reconnectPeriod:3000,
+    will:{topic:ROOM_PREFIX+myId,payload:'',qos:0,retain:false}
+  });
+  mqttClient=client;
+  client.on('connect',()=>{
+    mpConnected=true;
+    updateMpHud();
+    client.subscribe(ROOM_PREFIX+'+');
+  });
+  client.on('offline',()=>{mpConnected=false;updateMpHud();});
+  client.on('error',()=>{
+    if(!mpConnected&&!switched&&brokerIdx<brokers.length-1){
+      switched=true;client.end(true);connectMultiplayer(brokerIdx+1);
+    }
+  });
+  client.on('message',(topic,payload)=>{
+    const id=topic.slice(ROOM_PREFIX.length);
+    if(!id||id===myId)return;
+    const raw=payload.toString();
+    if(!raw){removeRemote(id);return;}
+    try{
+      const d=JSON.parse(raw);
+      if(d.bye){removeRemote(id);return;}
+      const rp=getOrCreateRemote(id,d.n,d.c);
+      rp.tPos.set(d.x,d.y,d.z);
+      rp.tQuat.setFromEuler(new THREE.Euler(d.rx||0,d.ry||0,d.rz||0,'YXZ'));
+      rp.v=d.v||0;rp.steer=d.s||0;
+      rp.lastSeen=performance.now();
+      if(!rp.hasState){
+        rp.group.position.copy(rp.tPos);
+        rp.group.quaternion.copy(rp.tQuat);
+        rp.hasState=true;
+      }
+    }catch(_){}
+  });
+}
+addEventListener('beforeunload',()=>{
+  if(mqttClient&&mpConnected){try{mqttClient.publish(ROOM_PREFIX+myId,JSON.stringify({bye:1}));}catch(_){}}
+});
+connectMultiplayer(0);
+
 new GLTFLoader().load('./araba.glb?v=2',gltf=>{
   gltf.scene.traverse(o=>{
     if(o.isMesh){
       o.castShadow=true;o.receiveShadow=true;
-      if(o.material){
-        if('envMapIntensity' in o.material)o.material.envMapIntensity=1.45;
-        if(o.material.name==='taillight_red')tailLightMat=o.material;
-      }
+      if(o.material&&'envMapIntensity' in o.material)o.material.envMapIntensity=1.45;
     }
   });
-  for(let i=0;i<4;i++){const w=gltf.scene.getObjectByName('Teker'+i);if(w){w.rotation.order='YXZ';wheelMeshes.push(w)}}
-  car.add(gltf.scene);
+  carTemplate=gltf.scene;
+  const localCar=carTemplate.clone(true);
+  localCar.traverse(o=>{
+    if(o.isMesh&&o.material&&o.material.name==='taillight_red'){
+      o.material=o.material.clone();
+      tailLightMat=o.material;
+    }
+  });
+  for(let i=0;i<4;i++){const w=localCar.getObjectByName('Teker'+i);if(w){w.rotation.order='YXZ';wheelMeshes.push(w)}}
+  car.add(localCar);
+  for(const rp of remotePlayers.values())attachRemoteCarMesh(rp);
 },undefined,err=>console.error('araba.glb yüklenemedi',err));
-car.position.set(0,terrainHeight(0,0),0);car.rotation.order='YXZ';
-updateGrainField(0,0);
 
 // Controls (Keyboard + Mobile Touch)
 const keys=new Set();
@@ -1527,8 +1672,8 @@ for(const btn of document.querySelectorAll('.tbtn')){
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 }
 
-let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,knockVx=0,knockVz=0,heading=0,grounded=true,tumbling=false,rockLaunchCd=0,treeLaunchCd=0,mountainHitCd=0,structHitCd=0,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
-let previousWheels=Array(4).fill(terrainHeight(0,0));
+let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,knockVx=0,knockVz=0,heading=spawnHeading,grounded=true,tumbling=false,rockLaunchCd=0,treeLaunchCd=0,mountainHitCd=0,structHitCd=0,lastSupport=terrainHeight(mySpawn.x,mySpawn.z),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
+let previousWheels=Array(4).fill(terrainHeight(mySpawn.x,mySpawn.z));
 const speedEl=document.getElementById('speed'),speedBox=document.getElementById('speedBox'),clock=new THREE.Clock();
 const target=new THREE.Vector3(),desired=new THREE.Vector3();
 const wheelLayout=[[-1.08,-1.36],[-1.08,1.32],[1.08,-1.36],[1.08,1.32]],wheelRadius=.48;
@@ -2066,6 +2211,42 @@ function frame(){
   const kmh=Math.round(absV*3.6);speedEl.textContent=kmh;
   steerVisual+=(steer*.38-steerVisual)*Math.min(1,dt*10);
   for(let i=0;i<wheelMeshes.length;i++){const wheel=wheelMeshes[i];wheel.rotation.x-=velocity*dt/wheelRadius;if(i===0||i===2)wheel.rotation.y=steerVisual}
+
+  // Broadcast local car state at 20 Hz & smoothly interpolate all remote players!
+  const nowMs=performance.now();
+  if(mqttClient&&mpConnected&&nowMs-lastNetSend>=50){
+    lastNetSend=nowMs;
+    mqttClient.publish(ROOM_PREFIX+myId,JSON.stringify({
+      n:myName,c:myHue,
+      x:+car.position.x.toFixed(2),y:+car.position.y.toFixed(2),z:+car.position.z.toFixed(2),
+      rx:+car.rotation.x.toFixed(3),ry:+car.rotation.y.toFixed(3),rz:+car.rotation.z.toFixed(3),
+      v:+velocity.toFixed(2),s:+steerVisual.toFixed(2)
+    }));
+  }
+  const interpAlpha=1-Math.exp(-dt*14);
+  for(const [id,rp] of remotePlayers){
+    if(nowMs-rp.lastSeen>5500){removeRemote(id);continue;}
+    if(!rp.hasState)continue;
+    rp.group.position.lerp(rp.tPos,interpAlpha);
+    rp.group.quaternion.slerp(rp.tQuat,interpAlpha);
+    for(let i=0;i<rp.wheels.length;i++){
+      rp.wheels[i].rotation.x-=rp.v*dt/wheelRadius;
+      if(i===0||i===2)rp.wheels[i].rotation.y=rp.steer;
+    }
+    // Emit sand dust behind fast-moving remote cars when nearby!
+    if(Math.abs(rp.v)>4&&rp.group.position.distanceTo(car.position)<95&&Math.random()<.35){
+      const p=rp.group.position;
+      spawnDust(p.x+(Math.random()-.5)*1.4,p.y+.35,p.z+(Math.random()-.5)*1.4,(Math.random()-.5)*1.5,.9,(Math.random()-.5)*1.5,.75);
+    }
+    // Gentle solid car-to-car bumper push
+    const dx=car.position.x-rp.group.position.x,dz=car.position.z-rp.group.position.z;
+    const d2=dx*dx+dz*dz;
+    if(d2<9.5&&Math.abs(car.position.y-rp.group.position.y)<2.2){
+      const d=Math.sqrt(d2)||.01,nx=dx/d,nz=dz/d,pen=Math.sqrt(9.5)-d;
+      car.position.x+=nx*pen*.5;car.position.z+=nz*pen*.5;
+      knockVx+=nx*2.2;knockVz+=nz*2.2;
+    }
+  }
 
   // Tiered high-speed wind effect: activates at 145 km/sa and intensifies at 150, 155, 160, 165 km/sa
   let windTier=0;
