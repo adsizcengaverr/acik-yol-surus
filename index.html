@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Boş Alan — Sürüş</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright{position:absolute;right:30px;top:28px;padding:9px 12px;border-radius:30px;background:#fff2;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750}.crosshair{position:absolute;left:50%;top:53%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.35}.crosshair:before,.crosshair:after{content:'';position:absolute;background:#fff}.crosshair:before{left:10px;top:0;width:1px;height:22px}.crosshair:after{top:10px;left:0;height:1px;width:22px}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright{position:absolute;right:30px;top:28px;padding:9px 12px;border-radius:30px;background:#fff2;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750}.crosshair{position:absolute;left:50%;top:53%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.35}.crosshair:before,.crosshair:after{content:'';position:absolute;background:#fff}.crosshair:before{left:10px;top:0;width:1px;height:22px}.crosshair:after{top:10px;left:0;height:1px;width:22px}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.boost{height:52px;width:72px;font-size:11px;letter-spacing:.1em;color:#ffd27d}
 @media(hover:none)and (pointer:coarse){.touch-ui{display:block}.hint{display:none}.panel{bottom:108px}}
 @media(max-width:600px){.brand{left:20px;top:20px}.panel{left:20px}.topright{right:18px;top:20px}}
 </style>
-</head><body><div class="hud"><div class="brand"><div class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright">SERBEST SÜRÜŞ</div><div class="crosshair"></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SHIFT</b> hızlan</div></div></div><div class="vignette"></div>
+</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright">SERBEST SÜRÜŞ</div><div class="crosshair"></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SHIFT</b> hızlan</div></div></div><div class="vignette"></div>
 <div class="touch-ui">
   <div class="touch-group touch-left"><button class="tbtn" data-key="KeyA">◀</button><button class="tbtn" data-key="KeyD">▶</button></div>
   <div class="touch-group touch-right"><button class="tbtn" data-key="KeyS">GERİ</button><div style="display:flex;flex-direction:column;gap:8px"><button class="tbtn boost" data-key="ShiftLeft">TURBO</button><button class="tbtn tall" data-key="KeyW">GAZ</button></div></div>
@@ -395,6 +395,40 @@ motePoints.frustumCulled=false;
 scene.add(motePoints);
 
 // ---------------------------------------------------------------------------
+// 3D Aerodynamic Wind Slipstream Streaks Around Car (activates at 145+ km/sa)
+// ---------------------------------------------------------------------------
+const WIND_N=72;
+const windPos=new Float32Array(WIND_N*6);
+const windState=[];
+for(let i=0;i<WIND_N;i++){
+  const side=i%2===0?-1:1;
+  // Keep center corridor clear: place streaks along outer flanks & upper roofline sides
+  const lx=side*(1.15+Math.random()*1.45);
+  const ly=.45+Math.random()*1.55;
+  const lz=-3.5+Math.random()*7.5;
+  windState.push({lx,ly,lz,speed:.85+Math.random()*.45,len:.8+Math.random()*.8});
+}
+const windGeo=new THREE.BufferGeometry();
+windGeo.setAttribute('position',new THREE.BufferAttribute(windPos,3));
+const windMat=new THREE.LineBasicMaterial({color:'#f2fbff',transparent:true,opacity:0,depthWrite:false});
+const windLines=new THREE.LineSegments(windGeo,windMat);
+windLines.frustumCulled=false;
+scene.add(windLines);
+
+// Peripheral edge wind-streak overlay canvas (outer rim only, center view 100% clear)
+const windCanvas=document.getElementById('windHud');
+const wCtx=windCanvas.getContext('2d');
+const edgeStreaks=Array.from({length:48},(_,i)=>({
+  ang:(i/48)*Math.PI*2+(Math.random()-.5)*.08,
+  phase:Math.random(),
+  spd:.7+Math.random()*.8,
+  len:.07+Math.random()*.09,
+  w:.8+Math.random()*1.1
+}));
+function resizeWindCanvas(){windCanvas.width=innerWidth;windCanvas.height=innerHeight;}
+resizeWindCanvas();
+
+// ---------------------------------------------------------------------------
 // High-Poly Local Motors Rally Fighter (araba.glb)
 // ---------------------------------------------------------------------------
 const car=new THREE.Group();scene.add(car);
@@ -428,7 +462,7 @@ for(const btn of document.querySelectorAll('.tbtn')){
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 }
 
-let velocity=0,boostBlend=0,verticalVelocity=0,heading=0,grounded=true,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0;
+let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,heading=0,grounded=true,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
 let previousWheels=Array(4).fill(terrainHeight(0,0));
 const speedEl=document.getElementById('speed'),speedBox=document.getElementById('speedBox'),clock=new THREE.Clock();
 const target=new THREE.Vector3(),desired=new THREE.Vector3();
@@ -440,22 +474,44 @@ function frame(){
   const forward=keys.has('KeyW')||keys.has('ArrowUp'),back=keys.has('KeyS')||keys.has('ArrowDown'),left=keys.has('KeyA')||keys.has('ArrowLeft'),right=keys.has('KeyD')||keys.has('ArrowRight');
   const boost=keys.has('ShiftLeft')||keys.has('ShiftRight');
   boostBlend+=Math.sign((boost?1:0)-boostBlend)*Math.min(Math.abs((boost?1:0)-boostBlend),dt/3);
-  speedBox.classList.toggle('boosting',boost&&Math.abs(velocity)>4);
   if(tailLightMat)tailLightMat.emissiveIntensity=back?2.6:1.0;
 
-  const max=15+15*boostBlend,accel=19+9*boostBlend;
-  if(forward)velocity=Math.min(max,velocity+accel*dt);else if(back)velocity=Math.max(-8,velocity-accel*dt);else if(velocity>15)velocity=Math.max(15,velocity-5*dt);else velocity*=Math.pow(.975,dt*60);
+  // Normal max: 72 km/sa (20 m/s), Shift max: 144 km/sa (40 m/s),
+  // Continuous Shift overdrive: +1 km/sa every 10s up to 165 km/sa (45.8333 m/s)
+  if(boost&&forward&&velocity>=39.75){
+    overdriveTime=Math.min(210,overdriveTime+dt);
+  }else if(!boost||!forward||velocity<38){
+    overdriveTime=0;
+  }
+  const overdriveKmh=Math.min(21,overdriveTime/10);
+  const baseMax=20+20*boostBlend;
+  const max=Math.min(165/3.6,baseMax+overdriveKmh/3.6);
+  const accel=24+14*boostBlend;
+  if(forward){
+    if(velocity<=max)velocity=Math.min(max,velocity+accel*dt);
+    else velocity=Math.max(max,velocity-10*dt);
+  }else if(back){
+    velocity=Math.max(-10,velocity-accel*dt);
+  }else if(velocity>20){
+    velocity=Math.max(20,velocity-7*dt);
+  }else{
+    velocity*=Math.pow(.975,dt*60);
+  }
   if(Math.abs(velocity)<.04)velocity=0;
 
-  const boostRatio=Math.max(0,Math.min(1,Math.abs(velocity)/15-1)),bumpScale=.9+.1*boostRatio;
-  const steer=(left?1:0)-(right?1:0),speedRatio=Math.min(Math.abs(velocity)/30,1);
-  const yawRate=steer*(.45+1.6*speedRatio)*Math.min(Math.abs(velocity)/2.5,1)*Math.sign(velocity||1);
+  const absVNow=Math.abs(velocity),kmhNow=Math.round(absVNow*3.6);
+  speedBox.classList.toggle('boosting',boost&&absVNow>4&&kmhNow<145);
+  speedBox.classList.toggle('overdrive',kmhNow>=145);
+
+  const boostRatio=Math.max(0,Math.min(1,absVNow/20-1)),bumpScale=.9+.1*boostRatio;
+  const steer=(left?1:0)-(right?1:0),speedRatio=Math.min(absVNow/40,1);
+  const yawRate=steer*(.45+1.55*speedRatio)*Math.min(absVNow/2.5,1)*Math.sign(velocity||1);
   heading+=yawRate*dt;
   car.position.x-=Math.sin(heading)*velocity*dt;
   car.position.z-=Math.cos(heading)*velocity*dt;
   const edgeLimit=340;
-  if(Math.abs(car.position.x)>edgeLimit){car.position.x=Math.sign(car.position.x)*edgeLimit;velocity=0}
-  if(Math.abs(car.position.z)>edgeLimit){car.position.z=Math.sign(car.position.z)*edgeLimit;velocity=0}
+  if(Math.abs(car.position.x)>edgeLimit){car.position.x=Math.sign(car.position.x)*edgeLimit;velocity=0;overdriveTime=0}
+  if(Math.abs(car.position.z)>edgeLimit){car.position.z=Math.sign(car.position.z)*edgeLimit;velocity=0;overdriveTime=0}
 
   const cosH=Math.cos(heading),sinH=Math.sin(heading);
   const wheelWorld=wheelLayout.map(([lx,lz])=>{
@@ -606,18 +662,74 @@ function frame(){
   steerVisual+=(steer*.38-steerVisual)*Math.min(1,dt*10);
   for(let i=0;i<wheelMeshes.length;i++){const wheel=wheelMeshes[i];wheel.rotation.x-=velocity*dt/wheelRadius;if(i===0||i===2)wheel.rotation.y=steerVisual}
 
-  // Sun, sky dome & dynamic camera (boost FOV + landing micro-shake)
+  // Tiered high-speed wind effect: activates at 145 km/sa and intensifies at 150, 155, 160, 165 km/sa
+  let windTier=0;
+  if(kmh>=165)windTier=5;
+  else if(kmh>=160)windTier=4;
+  else if(kmh>=155)windTier=3;
+  else if(kmh>=150)windTier=2;
+  else if(kmh>=145)windTier=1;
+  windSmooth+=(windTier-windSmooth)*Math.min(1,dt*5);
+
+  if(windSmooth>.02){
+    const activeCount=Math.min(WIND_N,Math.round(12+windSmooth*12));
+    const streakLen=.65+windSmooth*.55;
+    const streakSpeed=16+windSmooth*6.5;
+    windMat.opacity=Math.min(.72,.12+windSmooth*.115);
+    for(let i=0;i<WIND_N;i++){
+      const w=windState[i];
+      if(i<activeCount){
+        w.lz+=streakSpeed*w.speed*dt;
+        if(w.lz>4.5){w.lz=-4.2-Math.random()*2.5;w.ly=.4+Math.random()*1.65;}
+        const z0=w.lz,z1=w.lz+w.len*streakLen;
+        const x0=car.position.x+cosH*w.lx+sinH*z0,y0=car.position.y+w.ly,wz0=car.position.z-sinH*w.lx+cosH*z0;
+        const x1=car.position.x+cosH*w.lx+sinH*z1,y1=y0-.04,wz1=car.position.z-sinH*w.lx+cosH*z1;
+        windPos[i*6]=x0;windPos[i*6+1]=y0;windPos[i*6+2]=wz0;
+        windPos[i*6+3]=x1;windPos[i*6+4]=y1;windPos[i*6+5]=wz1;
+      }else{
+        windPos[i*6+1]=windPos[i*6+4]=-999;
+      }
+    }
+    windGeo.attributes.position.needsUpdate=true;
+    // Peripheral rim speed lines (outer edges only, keeping center view completely clear)
+    wCtx.clearRect(0,0,windCanvas.width,windCanvas.height);
+    if(windSmooth>.6){
+      const cx=windCanvas.width*.5,cy=windCanvas.height*.5,rad=Math.hypot(cx,cy);
+      const edgeCount=Math.min(edgeStreaks.length,Math.round(10+windSmooth*7.5));
+      wCtx.lineCap='round';
+      for(let i=0;i<edgeCount;i++){
+        const s=edgeStreaks[i];
+        s.phase=(s.phase+dt*(.9+windSmooth*.38)*s.spd)%1;
+        const rStart=rad*(.72-windSmooth*.025+s.phase*.26);
+        const rEnd=rStart+rad*(s.len*(.55+windSmooth*.18));
+        const alpha=Math.sin(s.phase*Math.PI)*Math.min(.42,.05+windSmooth*.065);
+        wCtx.strokeStyle=`rgba(242,250,255,${alpha.toFixed(3)})`;
+        wCtx.lineWidth=s.w*(.75+windSmooth*.14);
+        wCtx.beginPath();
+        wCtx.moveTo(cx+Math.cos(s.ang)*rStart,cy+Math.sin(s.ang)*rStart);
+        wCtx.lineTo(cx+Math.cos(s.ang)*rEnd,cy+Math.sin(s.ang)*rEnd);
+        wCtx.stroke();
+      }
+    }
+  }else if(windMat.opacity>0){
+    windMat.opacity=0;
+    wCtx.clearRect(0,0,windCanvas.width,windCanvas.height);
+  }
+
+  // Sun, sky dome & dynamic camera (boost/overdrive FOV + landing & high-speed micro-shake)
   skyDome.position.copy(car.position);
   sun.position.set(car.position.x-35,car.position.y+55,car.position.z+22);
   sun.target.position.set(car.position.x,car.position.y,car.position.z);
-  const targetFov=58+boostBlend*7.5+speedRatio*2.5;
+  const targetFov=58+boostBlend*6.5+speedRatio*2.5+windSmooth*1.35;
   if(Math.abs(camera.fov-targetFov)>.02){camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*6);camera.updateProjectionMatrix();}
   camShake*=Math.exp(-dt*10);
-  const camDist=9.4+boostBlend*.9;
-  const behind=new THREE.Vector3(Math.sin(heading)*camDist,5.5+boostBlend*.25,Math.cos(heading)*camDist);
+  const speedJitter=windSmooth>1?(windSmooth-1)*.008:0;
+  const camDist=9.4+boostBlend*.85+windSmooth*.14;
+  const behind=new THREE.Vector3(Math.sin(heading)*camDist,5.5+boostBlend*.2,Math.cos(heading)*camDist);
   desired.copy(car.position).add(behind);
   camera.position.lerp(desired,1-Math.exp(-dt*10));
-  if(camShake>.005){camera.position.x+=(Math.random()-.5)*camShake;camera.position.y+=(Math.random()-.5)*camShake;}
+  const totalShake=camShake+speedJitter;
+  if(totalShake>.003){camera.position.x+=(Math.random()-.5)*totalShake;camera.position.y+=(Math.random()-.5)*totalShake;}
   target.set(car.position.x,car.position.y+1.1,car.position.z);
   const edgeDistance=Math.min(350-Math.abs(car.position.x),350-Math.abs(car.position.z));
   const edgeLookahead=(1-Math.max(0,Math.min(1,edgeDistance/85)))*4;
@@ -627,5 +739,5 @@ function frame(){
   renderer.render(scene,camera);
 }
 frame();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);resizeWindCanvas()});
 </script></body></html>
