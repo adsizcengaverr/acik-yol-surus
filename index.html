@@ -457,8 +457,8 @@ for(let attempt=0;attempt<9000&&grassCount<GRASS_MAX;attempt++){
   const dens=grassDensity(x,z);
   if(dens<.18||rand()>dens)continue;
   const y=terrainHeight(x,z);
-  if(y<-.95)continue;
   const oi=oasisInfo(x,z);
+  if(oi.d<oi.o.waterR+2.2)continue;
   const nearOasis=oi.d<oi.o.shoreR+2;
   const sc=(nearOasis?.85+rand()*.95:.65+rand()*.85);
   _dummy.position.set(x,y-.03,z);
@@ -899,7 +899,8 @@ let trackIdx=0,lastTrackDist=0;
 const _up=new THREE.Vector3(0,1,0),_tn=new THREE.Vector3(),_tq=new THREE.Quaternion(),_hq=new THREE.Quaternion();
 function stampTrack(wx,wz,ang){
   const wy=terrainHeight(wx,wz)+.045;
-  if(wy<-1.05)return;
+  const oi=oasisInfo(wx,wz);
+  if(oi.d<oi.o.waterR+1.2&&wy<oi.o.waterY+.15)return;
   terrainNormal(wx,wz,_tn);
   _tq.setFromUnitVectors(_up,_tn);
   _hq.setFromAxisAngle(_up,ang);
@@ -1070,8 +1071,9 @@ function frame(){
   }
   if(Math.abs(velocity)<.04)velocity=0;
 
-  // Gentle water drag if driving through shallow oasis water
-  const inWater=car.position.y<-1.08;
+  // Gentle water drag ONLY when actually inside one of the two oasis ponds!
+  const carOasis=oasisInfo(car.position.x,car.position.z);
+  const inWater=carOasis.d<carOasis.o.waterR+1.5&&car.position.y<carOasis.o.waterY+.2;
   if(inWater&&grounded)velocity*=Math.pow(.94,dt*60);
 
   const absVNow=Math.abs(velocity),kmhNow=Math.round(absVNow*3.6);
