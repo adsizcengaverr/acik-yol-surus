@@ -474,13 +474,13 @@ function frame(){
   if(tailLightMat)tailLightMat.emissiveIntensity=back?2.6:1.0;
 
   // Normal max: 72 km/sa (20 m/s), Shift max: 144 km/sa (40 m/s),
-  // Continuous Shift overdrive: +1 km/sa every 10s up to 165 km/sa (45.8333 m/s)
+  // Continuous Shift overdrive: +1 km/sa every 5s up to 165 km/sa (45.8333 m/s)
   if(boost&&forward&&velocity>=39.75){
-    overdriveTime=Math.min(210,overdriveTime+dt);
+    overdriveTime=Math.min(105,overdriveTime+dt);
   }else if(!boost||!forward||velocity<38){
     overdriveTime=0;
   }
-  const overdriveKmh=Math.min(21,overdriveTime/10);
+  const overdriveKmh=Math.min(21,overdriveTime/5);
   const baseMax=20+20*boostBlend;
   const max=Math.min(165/3.6,baseMax+overdriveKmh/3.6);
   const accel=24+14*boostBlend;
