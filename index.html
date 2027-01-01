@@ -273,7 +273,7 @@ for(let i=0,placed=0;i<500&&placed<220;i++){
   const s=.45+Math.random()*.9,sy=.5+Math.random()*.65,groundY=terrainHeight(x,z);
   const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),roughStoneMats[i%roughStoneMats.length]);
   stone.position.set(x,groundY+s*.42,z);stone.scale.y=sy;stone.rotation.set(Math.random()*.5,Math.random()*Math.PI,Math.random()*.4);stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
-  stones.push({x,z,topY:groundY+s*(.42+sy*.95),r:s*.92});
+  stones.push({x,z,topY:groundY+s*(.42+sy*.95),r:s*.92,isBig:s>=.95});
 }
 const cliffMaterials=[mat('#756f5b'),mat('#847d65'),mat('#666653'),mat('#94866b'),mat('#5d6157')];
 for(const side of [{axis:'z',sign:-1},{axis:'z',sign:1},{axis:'x',sign:-1},{axis:'x',sign:1}]){
@@ -474,13 +474,13 @@ function frame(){
   if(tailLightMat)tailLightMat.emissiveIntensity=back?2.6:1.0;
 
   // Normal max: 72 km/sa (20 m/s), Shift max: 144 km/sa (40 m/s),
-  // Continuous Shift overdrive: +1 km/sa every 5s up to 165 km/sa (45.8333 m/s)
+  // Continuous Shift overdrive: +1 km/sa every 3s up to 165 km/sa (45.8333 m/s)
   if(boost&&forward&&velocity>=39.75){
-    overdriveTime=Math.min(105,overdriveTime+dt);
+    overdriveTime=Math.min(63,overdriveTime+dt);
   }else if(!boost||!forward||velocity<38){
     overdriveTime=0;
   }
-  const overdriveKmh=Math.min(21,overdriveTime/5);
+  const overdriveKmh=Math.min(21,overdriveTime/3);
   const baseMax=20+20*boostBlend;
   const max=Math.min(165/3.6,baseMax+overdriveKmh/3.6);
   const accel=24+14*boostBlend;
@@ -537,15 +537,24 @@ function frame(){
           grounded=false;
           tumbling=true;
           overdriveTime=0;
-          car.position.y=Math.max(car.position.y,st.topY+.15);
-          verticalVelocity=Math.max(verticalVelocity,11.5+overRatio*17.5);
-          velocity*=(.52+.16*overRatio);
           const sideSign=sideDot>=0?1:-1;
-          // At 144 km/sa: light airborne lift & tilt; toward 165 km/sa: full barrel-roll / somersault flip!
-          pitchVelocity=(1.5+overRatio*7.8)*(Math.random()<.5?1:-1)*(.75+.25*overRatio);
-          rollVelocity=sideSign*(1.3+overRatio*9.8);
-          camShake=Math.min(.65,.28+overRatio*.35);
           const hitX=st.x+nx*st.r,hitZ=st.z+nz*st.r,hitY=terrainHeight(hitX,hitZ)+.4;
+          if(preKmh<155&&st.isBig){
+            // Under 155 km/sa hitting a large boulder: stay outside the rock and rebound BACKWARD into the air!
+            car.position.x+=nx*(pen+.18);car.position.z+=nz*(pen+.18);
+            velocity=-Math.sign(velocity||1)*Math.abs(velocity)*(.38+.14*overRatio);
+            verticalVelocity=Math.max(verticalVelocity,9.5+overRatio*9.0);
+            pitchVelocity=-(2.4+overRatio*4.5);
+            rollVelocity=sideSign*(1.5+overRatio*4.2);
+          }else{
+            // Smaller rocks at 144+ km/sa, OR ANY rock/boulder at 155+ km/sa: full forward launch & flip!
+            car.position.y=Math.max(car.position.y,st.topY+.15);
+            verticalVelocity=Math.max(verticalVelocity,11.5+overRatio*17.5);
+            velocity*=(.52+.16*overRatio);
+            pitchVelocity=(1.5+overRatio*7.8)*(Math.random()<.5?1:-1)*(.75+.25*overRatio);
+            rollVelocity=sideSign*(1.3+overRatio*9.8);
+          }
+          camShake=Math.min(.65,.28+overRatio*.35);
           const nP=Math.floor(18+overRatio*24);
           for(let k=0;k<nP;k++){
             const a=Math.random()*Math.PI*2,sp=3+Math.random()*(7+overRatio*8);
