@@ -123,7 +123,7 @@ for(const side of [-1,1])box(car,.07,.27,.08,carbon,side*.57,1.0,1.94);box(car,1
 const wheelMeshes=[];for(const x of [-1.08,1.08])for(const z of [-1.3,1.3]){const axle=new THREE.Group();axle.position.set(x,.42,z);car.add(axle);const tire=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.3,20),rubber);tire.rotation.z=Math.PI/2;tire.castShadow=true;axle.add(tire);wheelMeshes.push(axle);const disc=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.315,20),chrome);disc.rotation.z=Math.PI/2;axle.add(disc);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.33,12),dark);hub.rotation.z=Math.PI/2;axle.add(hub);const caliper=box(axle,.12,.23,.12,new THREE.MeshStandardMaterial({color:'#e3422f',metalness:.35,roughness:.4}),0,.23,.04);for(let spoke=0;spoke<10;spoke++){const angle=spoke*Math.PI/5,spokeBar=box(axle,.025,.26,.026,chrome,0,Math.sin(angle)*.18,Math.cos(angle)*.18);spokeBar.rotation.x=angle}}
 car.position.set(0,terrainHeight(0,0),0);car.rotation.order='YXZ';
 const keys=new Set();addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys.add(e.code)});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
-let velocity=0,lateralVelocity=0,verticalVelocity=0,heading=0,grounded=true,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0;
+let velocity=0,verticalVelocity=0,heading=0,grounded=true,lastSupport=terrainHeight(0,0),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0;
 let previousWheels=Array(4).fill(terrainHeight(0,0));
 const speedEl=document.getElementById('speed'),clock=new THREE.Clock();const target=new THREE.Vector3();const desired=new THREE.Vector3();
 const wheelLayout=[[-1.08,-1.3],[-1.08,1.3],[1.08,-1.3],[1.08,1.3]];
@@ -136,9 +136,8 @@ function frame(){
   const boostRatio=Math.max(0,Math.min(1,Math.abs(velocity)/15-1)),bumpScale=.9+.1*boostRatio;
   const steer=(left?1:0)-(right?1:0),speedRatio=Math.min(Math.abs(velocity)/30,1);
   const yawRate=steer*(.45+1.6*speedRatio)*Math.min(Math.abs(velocity)/2.5,1)*Math.sign(velocity||1);
-  heading+=yawRate*dt;lateralVelocity-=yawRate*velocity*dt;lateralVelocity*=Math.exp(-24*dt);
-  const forwardX=-Math.sin(heading),forwardZ=-Math.cos(heading),leftX=-Math.cos(heading),leftZ=Math.sin(heading);
-  car.position.x+=(forwardX*velocity+leftX*lateralVelocity)*dt;car.position.z+=(forwardZ*velocity+leftZ*lateralVelocity)*dt;
+  heading+=yawRate*dt;
+  car.position.x-=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;
   const edgeLimit=340;if(Math.abs(car.position.x)>edgeLimit){car.position.x=Math.sign(car.position.x)*edgeLimit;velocity=0}if(Math.abs(car.position.z)>edgeLimit){car.position.z=Math.sign(car.position.z)*edgeLimit;velocity=0}
   // Each wheel reads its own patch of ground, so suspension and impacts vary with the terrain.
   const wheelGrounds=wheelLayout.map(([lx,lz])=>terrainHeight(car.position.x+Math.cos(heading)*lx+Math.sin(heading)*lz,car.position.z-Math.sin(heading)*lx+Math.cos(heading)*lz));
@@ -166,10 +165,10 @@ function frame(){
   if(grounded&&supportY>car.position.y){car.position.y=supportY;const launch=Math.max(0,Math.min(1.35+1.7*boostRatio,riseRate*.07*bumpScale));if(launch>1.35){verticalVelocity=Math.max(verticalVelocity,launch);grounded=false}}
   if(grounded){car.position.y=supportY;verticalVelocity=0}
   else{verticalVelocity-=46*dt;car.position.y+=verticalVelocity*dt;if(car.position.y<=supportY){const impact=Math.abs(verticalVelocity),rattle=Math.min(2.5,impact*.2)*bumpScale;car.position.y=supportY;pitchVelocity+=Math.max(-1.2,Math.min(1.2,(front-rear)*.3+Math.sign(velocity||1)*rattle*.45));rollVelocity+=Math.max(-1.2,Math.min(1.2,(rightSide-leftSide)*.3+(wheelRates[0]-wheelRates[3])*.003+rattle*.4));yawVelocity+=Math.max(-.5,Math.min(.5,(wheelRates[1]+wheelRates[2]-wheelRates[0]-wheelRates[3])*.006+rattle*.12));if(verticalVelocity<0)verticalVelocity=Math.abs(verticalVelocity)*(.008+.006*boostRatio);if(verticalVelocity<.4){verticalVelocity=0;grounded=true}}}
-  const kmh=Math.round(Math.hypot(velocity,lateralVelocity)*3.6);speedEl.textContent=kmh;
+  const kmh=Math.round(Math.abs(velocity)*3.6);speedEl.textContent=kmh;
   for(const wheel of wheelMeshes)wheel.rotation.x-=velocity*dt/.42;
   sun.position.set(car.position.x-35,car.position.y+55,car.position.z+22);sun.target.position.set(car.position.x,car.position.y,car.position.z);
-  const behind=new THREE.Vector3(Math.sin(heading)*9,6.3,Math.cos(heading)*9);desired.copy(car.position).add(behind);camera.position.lerp(desired,1-Math.exp(-dt*11));
+  const behind=new THREE.Vector3(Math.sin(heading)*9,6.3,Math.cos(heading)*9);desired.copy(car.position).add(behind);camera.position.copy(desired);
   target.set(car.position.x,car.position.y+1.1,car.position.z);const edgeDistance=Math.min(350-Math.abs(car.position.x),350-Math.abs(car.position.z));const edgeLookahead=(1-Math.max(0,Math.min(1,edgeDistance/85)))*4;target.x=car.position.x-Math.sin(heading)*edgeLookahead;target.z=car.position.z-Math.cos(heading)*edgeLookahead;camera.lookAt(target);renderer.render(scene,camera);
 }
 frame();
