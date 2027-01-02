@@ -35,7 +35,7 @@
 </div>
 <div class="touch-ui" oncontextmenu="return false">
   <div class="touch-group touch-left"><div class="tbtn" data-key="KeyA">◀</div><div class="tbtn" data-key="KeyD">▶</div></div>
-  <div class="touch-group touch-right"><div class="tbtn" data-key="KeyS">GERİ</div><div style="display:flex;flex-direction:column;gap:8px"><div class="tbtn boost" data-key="ShiftLeft">TURBO</div><div class="tbtn tall" data-key="KeyW">GAZ</div></div></div>
+  <div class="touch-group touch-right"><div class="tbtn" data-key="KeyS">GERİ</div><div class="tbtn tall" data-key="KeyW,ShiftLeft">GAZ</div></div>
 </div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -2088,9 +2088,9 @@ document.addEventListener('touchend',e=>{
 },{passive:false,capture:true});
 
 for(const btn of document.querySelectorAll('.tbtn')){
-  const code=btn.dataset.key;
-  const down=e=>{e.preventDefault();e.stopPropagation();keys.add(code);btn.classList.add('active')};
-  const up=e=>{e.preventDefault();e.stopPropagation();keys.delete(code);btn.classList.remove('active')};
+  const codes=btn.dataset.key.split(',');
+  const down=e=>{e.preventDefault();e.stopPropagation();for(const c of codes)keys.add(c);btn.classList.add('active')};
+  const up=e=>{e.preventDefault();e.stopPropagation();for(const c of codes)keys.delete(c);btn.classList.remove('active')};
   btn.addEventListener('touchstart',down,{passive:false});
   btn.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation();},{passive:false});
   btn.addEventListener('touchend',up,{passive:false});
