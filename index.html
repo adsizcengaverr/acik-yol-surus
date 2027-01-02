@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Boş Alan — Sürüş</title>
 <script>
 (function(){
-  var V='20270102-1452';
+  var V='20270102-1454';
   if(location.search.indexOf('_r=')!==-1&&history.replaceState){
     history.replaceState(null,'',location.pathname+location.hash);
   }
@@ -1828,6 +1828,7 @@ function applyLocalDamage(amount,src){
   camShake=Math.min(.95,Math.max(camShake,isHeavy?.58:.24));
   camRollShake+=(Math.random()<.5?-1:1)*(isHeavy?.052:.020);
   dmgVigLevel=Math.min(1,Math.max(dmgVigLevel,isHeavy?.95:.52));
+  if(dmgVignetteEl)dmgVignetteEl.style.opacity=dmgVigLevel.toFixed(3);
   dmgFovKick=Math.max(dmgFovKick,isHeavy?3.6:1.35);
   if(!isHeavy&&grounded){
     rollVelocity+=(Math.random()<.5?-1:1)*.85;
