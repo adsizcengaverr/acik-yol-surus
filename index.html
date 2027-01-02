@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Boş Alan — Sürüş</title>
 <script>
 (function(){
-  var V='20270102-1510';
+  var V='20270102-1516';
   if(location.search.indexOf('_r=')!==-1&&history.replaceState){
     history.replaceState(null,'',location.pathname+location.hash);
   }
@@ -1845,7 +1845,7 @@ if(wSwitchTouchEl){
 }
 
 // Health, Damage & Smooth 0.5s Red Hit-Flash System
-const MAX_HP=1000,MG_DMG=40,BAZOOKA_DMG=150;
+const MAX_HP=1000,MG_DMG=40,BAZOOKA_DMG=150,CAR_CRASH_DMG=100;
 let myHp=MAX_HP,hpHurtTimer=0,dmgVigLevel=0,dmgFovKick=0,camRollShake=0;
 const hpWrapEl=document.getElementById('hpWrap'),hpTextEl=document.getElementById('hpText'),hpFillEl=document.getElementById('hpFill'),hpLagEl=document.getElementById('hpLag');
 const _hitRedCol=new THREE.Color('#ff2b2b'),_hitRedEm=new THREE.Color('#ff1616');
@@ -1932,6 +1932,61 @@ function sendDamageToPeer(rp,amount,src){
   }
   if(mqttClient&&mpConnected){
     try{mqttClient.publish(ROOM_PREFIX+myId,pkt);}catch(_){}
+  }
+}
+
+function sendCarRamToPeer(rp,nx,nz,kmh){
+  if(!rp)return;
+  const pkt=JSON.stringify({ram:{to:rp.id,nx:+nx.toFixed(3),nz:+nz.toFixed(3),kmh:+kmh.toFixed(1)}});
+  if(rp.p2pOpen&&rp.dc&&rp.dc.readyState==='open'){
+    try{rp.dc.send(pkt);return;}catch(_){}
+  }
+  if(mqttClient&&mpConnected){
+    try{mqttClient.publish(ROOM_PREFIX+myId,pkt);}catch(_){}
+  }
+}
+
+function applyCarCollisionImpact(nx,nz,impactKmh,otherPos){
+  const fSin=Math.sin(heading),fCos=Math.cos(heading);
+  const sideDot=fCos*nx-fSin*nz;
+  const fwdDot=-fSin*nx-fCos*nz;
+  const midX=otherPos?(car.position.x+otherPos.x)*.5:car.position.x-nx*1.2;
+  const midZ=otherPos?(car.position.z+otherPos.z)*.5:car.position.z-nz*1.2;
+  const midY=car.position.y+.95;
+  if(impactKmh>143.5){
+    // > 143 km/sa: BOTH cars rebound opposite the struck side, flip, and lose 100 HP!
+    const overRatio=clamp01((impactKmh-144)/21);
+    grounded=false;
+    tumbling=true;
+    overdriveTime=0;
+    const launchSpd=18+overRatio*13;
+    knockVx=nx*launchSpd;
+    knockVz=nz*launchSpd;
+    velocity*=.12;
+    verticalVelocity=Math.max(verticalVelocity,17.5+overRatio*10.5);
+    const sideSign=Math.abs(sideDot)>.12?Math.sign(sideDot):(Math.random()<.5?1:-1);
+    rollVelocity=sideSign*(8.8+overRatio*5.2);
+    pitchVelocity=(fwdDot<0?-1:1)*(6.8+overRatio*4.8);
+    camShake=Math.min(.85,.42+overRatio*.35);
+    spawnImpactBurst(midX,midY,midZ,nx,nz,'car',1.8+overRatio);
+    for(let k=0;k<6;k++){
+      spawnDust(midX+(Math.random()-.5)*1.2,midY,midZ+(Math.random()-.5)*1.2,nx*4+(Math.random()-.5)*4,2.2+Math.random()*2.5,nz*4+(Math.random()-.5)*4,1.0+Math.random()*.55);
+    }
+    playCollisionSfx('car',2.0);
+    applyLocalDamage(CAR_CRASH_DMG,'crash');
+  }else{
+    // <= 143 km/sa: crisp rebound opposite the struck side of the car (no flip, no HP loss)
+    const bounceSpd=Math.max(9.5,Math.min(22,(impactKmh/3.6)*.62));
+    knockVx=nx*bounceSpd;
+    knockVz=nz*bounceSpd;
+    if(Math.abs(fwdDot)>.45){velocity*=-.32;overdriveTime=0;}
+    else{velocity*=.55;}
+    rollVelocity+=Math.max(-3.2,Math.min(3.2,sideDot*2.8));
+    pitchVelocity+=Math.max(-2.6,Math.min(2.6,fwdDot*2.2));
+    camShake=Math.min(.52,Math.max(camShake,.18+(impactKmh/143)*.24));
+    spawnImpactBurst(midX,midY,midZ,nx,nz,'car',1.15);
+    spawnDust(midX,midY,midZ,nx*2.5,1.4,nz*2.5,.8);
+    playCollisionSfx('car',Math.max(.85,impactKmh/95));
   }
 }
 
@@ -2373,7 +2428,7 @@ function pushRemoteSnapshot(rp,d,viaP2p){
   rp.snaps.push(snap);
   // Keep buffer lean (max 6 recent snapshots, purge anything >350ms old)
   while(rp.snaps.length>6||(rp.snaps.length>2&&now-rp.snaps[0].localT>350))rp.snaps.shift();
-  rp.v=snap.v;rp.steer=snap.steer;
+  rp.v=snap.v;rp.steer=snap.steer;rp.vx=snap.vel.x;rp.vz=snap.vel.z;
   rp.lastSeen=now;
   if(viaP2p)rp.lastP2pSeen=now;
   if(!rp.hasState){
@@ -2406,6 +2461,10 @@ function setupDataChannel(rp,dc){
       if(d.rocket){const r=d.rocket;spawnBazookaRocket(r.sx,r.sy,r.sz,r.tx,r.ty,r.tz,false);return;}
       if(d.mg){const m=d.mg;spawnMinigunBullet(m.sx,m.sy,m.sz,m.tx,m.ty,m.tz,false);return;}
       if(d.dmg&&d.to===myId){applyLocalDamage(d.dmg,d.src);return;}
+      if(d.ram&&d.ram.to===myId){
+        if(rp.carHitCd<=0){rp.carHitCd=.55;applyCarCollisionImpact(d.ram.nx,d.ram.nz,d.ram.kmh,rp.group.position);}
+        return;
+      }
       pushRemoteSnapshot(rp,d,true);
     }catch(_){}
   };
@@ -2451,7 +2510,7 @@ function getOrCreateRemote(id,name,hue){
       flash:{active:false,t:0,startVal:0,current:0,mats:[]},
       group:grp,wheels:[],meshReady:false,
       snaps:[],clockOffset:null,lastSenderT:null,
-      v:0,steer:0,lastSeen:performance.now(),lastP2pSeen:0,hasState:false,
+      v:0,vx:0,vz:0,steer:0,carHitCd:0,lastSeen:performance.now(),lastP2pSeen:0,hasState:false,
       pc:null,dc:null,p2pOpen:false,p2pTryTime:0,p2pRetries:0,iceQueue:[]
     };
     attachRemoteCarMesh(rp);
@@ -2556,6 +2615,13 @@ function connectMultiplayer(brokerIdx=0){
       if(d.dmg){
         if(d.to===myId&&(!rp.p2pOpen||performance.now()-rp.lastP2pSeen>=400)){
           applyLocalDamage(d.dmg,d.src);
+        }
+        return;
+      }
+      if(d.ram){
+        if(d.ram.to===myId&&rp.carHitCd<=0&&(!rp.p2pOpen||performance.now()-rp.lastP2pSeen>=400)){
+          rp.carHitCd=.55;
+          applyCarCollisionImpact(d.ram.nx,d.ram.nz,d.ram.kmh,rp.group.position);
         }
         return;
       }
@@ -3327,16 +3393,26 @@ function frame(){
       const p=rp.group.position;
       spawnDust(p.x+(Math.random()-.5)*1.4,p.y+.35,p.z+(Math.random()-.5)*1.4,(Math.random()-.5)*1.5,.9,(Math.random()-.5)*1.5,.75);
     }
-    // Tight physical car-to-car bumper collision + color-matched sparks!
+    if(rp.carHitCd>0)rp.carHitCd-=dt;
+    // Mutual Car-to-Car Collision Physics:
+    // <= 143 km/sa: rebound opposite the struck side; > 143 km/sa: BOTH cars rebound, flip & lose 100 HP!
     const dx=car.position.x-rp.group.position.x,dz=car.position.z-rp.group.position.z;
     const d2=dx*dx+dz*dz;
-    if(d2<6.2&&Math.abs(car.position.y-rp.group.position.y)<2.1){
-      const d=Math.sqrt(d2)||.01,nx=dx/d,nz=dz/d,pen=Math.sqrt(6.2)-d;
-      car.position.x+=nx*pen*.5;car.position.z+=nz*pen*.5;
-      if(moveVx*nx+moveVz*nz<0){
-        knockVx+=nx*1.8;knockVz+=nz*1.8;
-        spawnImpactBurst((car.position.x+rp.group.position.x)*.5,car.position.y+.9,(car.position.z+rp.group.position.z)*.5,nx,nz,'car',.9);
-        playCollisionSfx('car',1.25);
+    if(d2<8.8&&Math.abs(car.position.y-rp.group.position.y)<2.6){
+      const d=Math.sqrt(d2)||.01,nx=dx/d,nz=dz/d,pen=Math.sqrt(8.8)-d;
+      car.position.x+=nx*(pen+.18);car.position.z+=nz*(pen+.18);
+      const relVn=(moveVx-rp.vx)*nx+(moveVz-rp.vz)*nz;
+      if(rp.carHitCd<=0&&(relVn<1.5||pen>.35)){
+        const myKmh=Math.hypot(moveVx,moveVz)*3.6;
+        const rpKmh=Math.hypot(rp.vx,rp.vz)*3.6;
+        const impactKmh=Math.max(myKmh,rpKmh);
+        rp.carHitCd=.55;
+        applyCarCollisionImpact(nx,nz,impactKmh,rp.group.position);
+        sendCarRamToPeer(rp,-nx,-nz,impactKmh);
+        if(impactKmh>143.5){
+          triggerCarHitFlash(rp.flash);
+          spawnWorldHitFx(rp.group.position.x,rp.group.position.y+2.2,rp.group.position.z,CAR_CRASH_DMG,true);
+        }
       }
     }
   }
