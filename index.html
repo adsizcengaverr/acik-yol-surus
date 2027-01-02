@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Boş Alan — Sürüş</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright{position:absolute;right:30px;top:28px;padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.crosshair{position:absolute;left:50%;top:53%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.35}.crosshair:before,.crosshair:after{content:'';position:absolute;background:#fff}.crosshair:before{left:10px;top:0;width:1px;height:22px}.crosshair:after{top:10px;left:0;height:1px;width:22px}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright{position:absolute;right:30px;top:28px;padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.crosshair{position:fixed;left:50%;top:53%;width:26px;height:26px;transform:translate(-50%,-50%);opacity:.38;pointer-events:none;z-index:12;transition:opacity .12s,transform .1s}.crosshair:before,.crosshair:after{content:'';position:absolute;background:#fff;box-shadow:0 0 6px #071915cc}.crosshair:before{left:12px;top:0;width:2px;height:26px}.crosshair:after{top:12px;left:0;height:2px;width:26px}.crosshair .ch-dot{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#ffd27d;transform:translate(-50%,-50%);box-shadow:0 0 8px #ffaa2b}.crosshair.locked{opacity:.95}.crosshair.cooling{opacity:.45;transform:translate(-50%,-50%) scale(.82)}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.boost{height:52px;width:72px;font-size:11px;letter-spacing:.1em;color:#ffd27d}
 @media(hover:none)and (pointer:coarse){body.started .touch-ui{display:block}.hint{display:none}.panel{bottom:108px}}
 @media(max-width:600px){.brand{left:20px;top:20px}.panel{left:20px}.topright{right:18px;top:20px}}
@@ -22,7 +22,7 @@
 .join-btn:hover{filter:brightness(1.06)}
 .join-btn:active{transform:scale(.98)}
 </style>
-</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div id="brandEyebrow" class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><div class="crosshair"></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri &nbsp; <b>SHIFT</b> hızlan<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SOL TIK</b> bazuka</div></div></div><div class="vignette"></div>
+</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div id="brandEyebrow" class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><div id="crosshair" class="crosshair"><span class="ch-dot"></span></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri &nbsp; <b>SHIFT</b> hızlan<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SOL TIK</b> bazuka &nbsp; <b>ESC</b> fare</div></div></div><div class="vignette"></div>
 <div id="joinOverlay">
   <div class="join-card">
     <div class="eyebrow">AÇIK YOL · ÇOK OYUNCULU</div>
@@ -1785,6 +1785,11 @@ function startGame(){
   setTimeout(()=>{joinOverlay.style.display='none';},360);
   mpStatus.textContent='BAĞLANIYOR...';
   connectMultiplayer(0);
+  // Lock mouse into the game on desktop so the crosshair becomes our aiming cursor (ESC unlocks!)
+  if(matchMedia('(hover:hover)').matches&&renderer.domElement.requestPointerLock){
+    aimX=innerWidth*.5;aimY=innerHeight*.53;updateCrosshairUi();
+    try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}
+  }
 }
 startBtn.addEventListener('click',startGame);
 nameInput.addEventListener('keydown',e=>{
@@ -2052,29 +2057,72 @@ for(const btn of document.querySelectorAll('.tbtn')){
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 }
 
-// Unlocked Mouse & Touch Car-Centered Horizontal Orbit Camera (±55° left/right)
-// Cursor stays 100% free & visible so left-click is completely available for aiming/throwing!
+// Locked Mouse Crosshair-Cursor + ±55° Car-Centered Horizontal Orbit Camera
+// When locked: the crosshair IS your mouse cursor; moving the mouse moves the crosshair & turns camera ±55°;
+// left-clicking fires the bazooka straight where the crosshair points; ESC unlocks and restores normal cursor!
 const MAX_LOOK=55*Math.PI/180;
+const crosshairEl=document.getElementById('crosshair');
+let aimX=innerWidth*.5,aimY=innerHeight*.53;
 let lookYaw=0,smoothLookYaw=0,isTouchDragging=false,lastTouchX=0;
-addEventListener('mousemove',e=>{
-  if(!gameStarted)return;
-  // Normalized cursor X in [-1, +1] with a gentle center deadzone so straight driving feels steady
-  const nx=(e.clientX/Math.max(1,innerWidth))*2-1;
+let touchStartX=0,touchStartY=0,touchStartTime=0;
+
+function updateCrosshairUi(){
+  crosshairEl.style.left=aimX+'px';
+  crosshairEl.style.top=aimY+'px';
+}
+function updateLookFromAimX(){
+  const nx=(aimX/Math.max(1,innerWidth))*2-1;
   const dead=.12;
   const mag=Math.abs(nx)<=dead?0:(Math.abs(nx)-dead)/(1-dead);
   lookYaw=Math.sign(nx)*Math.pow(mag,1.25)*MAX_LOOK;
+}
+function isMouseLocked(){return document.pointerLockElement===renderer.domElement;}
+
+document.addEventListener('pointerlockchange',()=>{
+  const locked=isMouseLocked();
+  crosshairEl.classList.toggle('locked',locked);
+  if(!locked){
+    aimX=innerWidth*.5;aimY=innerHeight*.53;
+    lookYaw=0;
+    updateCrosshairUi();
+    document.body.style.cursor='default';
+    renderer.domElement.style.cursor='default';
+  }
 });
-addEventListener('mouseleave',()=>{lookYaw=0;});
+
+addEventListener('mousemove',e=>{
+  if(!gameStarted)return;
+  if(isMouseLocked()){
+    aimX=Math.max(14,Math.min(innerWidth-14,aimX+e.movementX));
+    aimY=Math.max(14,Math.min(innerHeight-14,aimY+e.movementY));
+    updateCrosshairUi();
+    updateLookFromAimX();
+  }
+});
+
 renderer.domElement.addEventListener('pointerdown',e=>{
   if(!gameStarted)return;
   if(e.pointerType==='mouse'&&e.button===0){
-    fireBazookaAt(e.clientX,e.clientY);
+    if(isMouseLocked()){
+      fireBazookaAt(aimX,aimY);
+    }else{
+      // Re-lock mouse into the game starting crosshair at clicked point
+      aimX=Math.max(14,Math.min(innerWidth-14,e.clientX));
+      aimY=Math.max(14,Math.min(innerHeight-14,e.clientY));
+      updateCrosshairUi();
+      updateLookFromAimX();
+      if(renderer.domElement.requestPointerLock){
+        try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}
+      }
+    }
   }else if(e.pointerType==='touch'){
     isTouchDragging=true;lastTouchX=e.clientX;
     touchStartX=e.clientX;touchStartY=e.clientY;touchStartTime=performance.now();
   }
 });
-let touchStartX=0,touchStartY=0,touchStartTime=0;
+renderer.domElement.addEventListener('contextmenu',e=>{
+  if(gameStarted){e.preventDefault();aimX=innerWidth*.5;aimY=innerHeight*.53;lookYaw=0;updateCrosshairUi();}
+});
 addEventListener('pointerup',e=>{
   if(gameStarted&&e.pointerType==='touch'&&isTouchDragging){
     if(Math.hypot(e.clientX-touchStartX,e.clientY-touchStartY)<14&&performance.now()-touchStartTime<260){
@@ -2089,7 +2137,15 @@ addEventListener('pointermove',e=>{
   const dx=e.clientX-lastTouchX;lastTouchX=e.clientX;
   lookYaw=Math.max(-MAX_LOOK,Math.min(MAX_LOOK,lookYaw+dx*.0055));
 });
-addEventListener('keydown',e=>{if(gameStarted&&e.code==='KeyC')lookYaw=0;});
+addEventListener('keydown',e=>{
+  if(e.code==='Escape'){
+    if(isMouseLocked()&&document.exitPointerLock){try{document.exitPointerLock();}catch(_){}}
+    document.body.style.cursor='default';
+    renderer.domElement.style.cursor='default';
+  }else if(gameStarted&&e.code==='KeyC'){
+    aimX=innerWidth*.5;aimY=innerHeight*.53;lookYaw=0;updateCrosshairUi();
+  }
+});
 
 let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,knockVx=0,knockVz=0,heading=spawnHeading,grounded=true,tumbling=false,rockLaunchCd=0,treeLaunchCd=0,mountainHitCd=0,structHitCd=0,lastSupport=terrainHeight(mySpawn.x,mySpawn.z),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
 let previousWheels=Array(4).fill(terrainHeight(mySpawn.x,mySpawn.z));
@@ -2785,6 +2841,7 @@ function frame(){
     }
   }
   if(expLightTimer>0){expLightTimer-=dt;expLight.intensity=Math.max(0,(expLightTimer/.22)*18);}
+  crosshairEl.classList.toggle('cooling',nowMs-lastFireMs<700);
 
   // Tiered high-speed wind effect: activates at 145 km/sa and intensifies at 150, 155, 160, 165 km/sa
   let windTier=0;
@@ -2866,5 +2923,5 @@ function frame(){
   renderer.render(scene,camera);
 }
 frame();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);resizeWindCanvas()});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);resizeWindCanvas();aimX=Math.max(14,Math.min(innerWidth-14,aimX));aimY=Math.max(14,Math.min(innerHeight-14,aimY));updateCrosshairUi()});
 </script></body></html>
