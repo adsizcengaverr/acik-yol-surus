@@ -1,7 +1,21 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>Boş Alan — Sürüş</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Boş Alan — Sürüş</title>
+<script>
+(function(){
+  var V='20270102-1410';
+  if(location.search.indexOf('_r=')!==-1&&history.replaceState){
+    history.replaceState(null,'',location.pathname+location.hash);
+  }
+  fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+    if(d&&d.v&&d.v!==V&&sessionStorage.getItem('ays_reloaded')!==d.v){
+      sessionStorage.setItem('ays_reloaded',d.v);
+      location.replace(location.pathname+'?_r='+encodeURIComponent(d.v)+location.hash);
+    }
+  }).catch(function(){});
+})();
+</script>
 <style>
 *{box-sizing:border-box;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright-wrap{position:absolute;right:30px;top:28px;display:flex;align-items:center;gap:8px}.topright{padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.fs-btn{display:none;pointer-events:auto;padding:9px 12px;border-radius:30px;background:#153f38e0;border:1px solid #d9efdf44;backdrop-filter:blur(6px);color:#fff;font:750 11px Inter,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;align-items:center;gap:5px;touch-action:manipulation}.fs-btn:active{background:#235e53;transform:scale(.95)}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.boost{height:52px;width:72px;font-size:11px;letter-spacing:.1em;color:#ffd27d}
