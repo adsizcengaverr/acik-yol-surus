@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Boş Alan — Sürüş</title>
 <script>
 (function(){
-  var V='20270102-1516';
+  var V='20270102-1522';
   if(location.search.indexOf('_r=')!==-1&&history.replaceState){
     history.replaceState(null,'',location.pathname+location.hash);
   }
@@ -1627,8 +1627,11 @@ function ensureAudio(){
         b0=.997*b0+w*.029;b1=.985*b1+w*.032;b2=.95*b2+w*.048;
         ld[i]=Math.max(-1,Math.min(1,(b0+b1+b2+w*.18)*.75));
       }
-      // Build continuous sand spray + high-speed wind nodes (silent until driving)
+      // Build continuous engine sample (low-volume) + sand spray + high-speed wind nodes
       const master=audioCtx.createGain();master.gain.value=1;master.connect(audioCtx.destination);
+      const engFilter=audioCtx.createBiquadFilter();engFilter.type='lowpass';engFilter.frequency.value=750;engFilter.Q.value=.7;
+      const engGain=audioCtx.createGain();engGain.gain.value=0;
+      engFilter.connect(engGain);engGain.connect(master);
 
       // Granular sand-spray tire hiss (highpass + bandpass filtered noise)
       const sandSrc=audioCtx.createBufferSource();sandSrc.buffer=loopNoiseBuf;sandSrc.loop=true;
@@ -1645,7 +1648,15 @@ function ensureAudio(){
       windSrc.connect(windBp);windBp.connect(windGain);windGain.connect(master);
       windSrc.start();
 
-      driveAudio={master,sandBp,sandGain,windBp,windGain};
+      driveAudio={master,engSrc:null,engFilter,engGain,sandBp,sandGain,windBp,windGain};
+      // Load real CC0 rally V8 engine loop sample (kept intentionally quiet & warm!)
+      fetch('./motor.wav').then(r=>r.ok?r.arrayBuffer():null).then(ab=>ab?audioCtx.decodeAudioData(ab):null).then(buf=>{
+        if(!buf||!driveAudio||driveAudio.engSrc)return;
+        const src=audioCtx.createBufferSource();
+        src.buffer=buf;src.loop=true;src.playbackRate.value=.8;
+        src.connect(engFilter);src.start();
+        driveAudio.engSrc=src;
+      }).catch(()=>{});
     }
     if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
     return audioCtx;
@@ -1664,6 +1675,18 @@ function updateDriveAudio(absV,throttle,boostOn,steerMag,isGrounded,isInWater,wi
   if(!driveAudio||!audioCtx||audioCtx.state!=='running'||!gameStarted||document.hidden)return;
   const t=audioCtx.currentTime;
   const spd01=clamp01(absV/45.8);
+
+  // Authentic rally V8 engine loop — intentionally low, warm, non-fatiguing volume!
+  if(driveAudio.engSrc){
+    const rate=.76+spd01*.84+(throttle?.06:0)+(boostOn&&absV>6?.07:0);
+    driveAudio.engSrc.playbackRate.setTargetAtTime(rate,t,.07);
+    const cutoff=620+spd01*1550+(throttle?240:0);
+    driveAudio.engFilter.frequency.setTargetAtTime(cutoff,t,.08);
+    const engVol=(absV>.35||throttle)
+      ?Math.min(.105,(.032+spd01*.055+(throttle?.012:0)+(boostOn?.01:0))*(isGrounded?1:.82))
+      :.020;
+    driveAudio.engGain.gain.setTargetAtTime(engVol,t,.09);
+  }
 
   // Flying sand & tire-on-sand granular spray (scales with speed + spikes strongly while drifting!)
   const sandActive=isGrounded&&!isInWater&&absV>.7;
