@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Boş Alan — Sürüş</title>
 <script>
 (function(){
-  var V='20270102-1425';
+  var V='20270102-1440';
   if(location.search.indexOf('_r=')!==-1&&history.replaceState){
     history.replaceState(null,'',location.pathname+location.hash);
   }
@@ -17,7 +17,7 @@
 })();
 </script>
 <style>
-*{box-sizing:border-box;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.weapon-bar{position:absolute;left:clamp(14px,2.4vw,34px);top:clamp(14px,2.4vh,28px);display:flex;align-items:center;gap:clamp(8px,1.1vw,14px);pointer-events:auto}.wslot{position:relative;width:clamp(54px,7.2vmin,88px);height:clamp(54px,7.2vmin,88px);border-radius:clamp(12px,1.6vmin,20px);background:#12312be0;border:1.5px solid #d9efdf30;backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;opacity:.38;transform:scale(.94);transition:opacity .16s,transform .16s,border-color .16s,box-shadow .16s;cursor:pointer}.wslot svg{width:62%;height:62%;fill:none;stroke:#effff5;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.wslot .wlbl{font-size:clamp(8px,1.05vmin,10px);letter-spacing:.12em;font-weight:800;color:#cde8d8}.wslot.active{opacity:1;transform:scale(1);border-color:#ffd27dd8;box-shadow:0 10px 28px #e69d2c40,inset 0 0 14px #ffd27d1c}.wslot.active svg{stroke:#fff6dc}.wslot.active .wlbl{color:#ffe09c}.wkey{position:absolute;right:5px;top:4px;font-size:clamp(8px,.95vmin,10px);font-weight:800;color:#a7d0ba;opacity:.8}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright-wrap{position:absolute;right:30px;top:28px;display:flex;align-items:center;gap:8px}.topright{padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.fs-btn{display:none;pointer-events:auto;padding:9px 12px;border-radius:30px;background:#153f38e0;border:1px solid #d9efdf44;backdrop-filter:blur(6px);color:#fff;font:750 11px Inter,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;align-items:center;gap:5px;touch-action:manipulation}.fs-btn:active{background:#235e53;transform:scale(.95)}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+*{box-sizing:border-box;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.topleft-stack{position:absolute;left:clamp(14px,2.4vw,34px);top:clamp(14px,2.4vh,28px);display:flex;flex-direction:column;gap:clamp(7px,1.05vmin,11px);pointer-events:none}.weapon-bar{display:flex;align-items:center;gap:clamp(8px,1.1vw,14px);pointer-events:auto}.hp-wrap{width:calc(clamp(54px,7.2vmin,88px)*2 + clamp(8px,1.1vw,14px));background:#12312be0;border:1.5px solid #d9efdf30;border-radius:clamp(9px,1.25vmin,14px);padding:clamp(5px,.8vmin,8px) clamp(8px,1.15vmin,12px);backdrop-filter:blur(6px);box-shadow:0 8px 24px #0a1f1b38;transition:border-color .22s,box-shadow .22s}.hp-wrap.hurt{border-color:#ff6b6bd8;box-shadow:0 0 18px #ff3b3b55}.hp-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:clamp(4px,.55vmin,6px)}.hp-lbl{font-size:clamp(8px,1vmin,10px);letter-spacing:.16em;font-weight:800;color:#b2d6c3}.hp-val{font-size:clamp(9px,1.15vmin,12px);font-weight:800;letter-spacing:-.02em;color:#f3fff8}.hp-track{width:100%;height:clamp(6px,.85vmin,9px);border-radius:999px;background:#081c18cc;overflow:hidden;border:1px solid #ffffff14}.hp-fill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#34d37a,#63f5a0);transition:width .18s ease-out,background .25s ease}.wslot{position:relative;width:clamp(54px,7.2vmin,88px);height:clamp(54px,7.2vmin,88px);border-radius:clamp(12px,1.6vmin,20px);background:#12312be0;border:1.5px solid #d9efdf30;backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;opacity:.38;transform:scale(.94);transition:opacity .16s,transform .16s,border-color .16s,box-shadow .16s;cursor:pointer}.wslot svg{width:62%;height:62%;fill:none;stroke:#effff5;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.wslot .wlbl{font-size:clamp(8px,1.05vmin,10px);letter-spacing:.12em;font-weight:800;color:#cde8d8}.wslot.active{opacity:1;transform:scale(1);border-color:#ffd27dd8;box-shadow:0 10px 28px #e69d2c40,inset 0 0 14px #ffd27d1c}.wslot.active svg{stroke:#fff6dc}.wslot.active .wlbl{color:#ffe09c}.wkey{position:absolute;right:5px;top:4px;font-size:clamp(8px,.95vmin,10px);font-weight:800;color:#a7d0ba;opacity:.8}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright-wrap{position:absolute;right:30px;top:28px;display:flex;align-items:center;gap:8px}.topright{padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.fs-btn{display:none;pointer-events:auto;padding:9px 12px;border-radius:30px;background:#153f38e0;border:1px solid #d9efdf44;backdrop-filter:blur(6px);color:#fff;font:750 11px Inter,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;align-items:center;gap:5px;touch-action:manipulation}.fs-btn:active{background:#235e53;transform:scale(.95)}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.wswitch{height:52px;width:72px;font-size:10px;letter-spacing:.08em;color:#ffd27d;border-color:#ffd27d66}
 @media(hover:none)and (pointer:coarse){body.started .touch-ui{display:block}.fs-btn{display:flex}.hint{display:none}.wkey{display:none}.panel{left:14px;bottom:98px}.speed{padding:8px 11px;min-width:82px;border-radius:13px}.label{font-size:7.5px}.number{font-size:22px}.unit{font-size:8.5px}}
 @media(max-width:600px){.panel{left:14px}.topright-wrap{right:14px;top:14px}}
@@ -36,7 +36,7 @@
 .join-btn:hover{filter:brightness(1.06)}
 .join-btn:active{transform:scale(.98)}
 </style>
-</head><body><canvas id="windHud"></canvas><div class="hud"><div class="weapon-bar"><div id="wBazooka" class="wslot active" title="Bazuka (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><path d="M8 29l24-12 6 3-2 5-24 12z"/><path d="M32 17l5-2 3 4-4 4"/><path d="M10 28l-4 2 2 5 4-2"/><path d="M21 28l2 7"/><path d="M26 26l2 6"/></svg><span class="wlbl">BAZUKA</span></div><div id="wMinigun" class="wslot" title="Minigun (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><rect x="7" y="18" width="13" height="12" rx="2"/><path d="M20 20h20M20 24h21M20 28h20"/><path d="M28 19v10M35 19v10"/><path d="M11 30l-2 7h7l1-7"/><path d="M10 18l3-5h6"/></svg><span class="wlbl">MİNİGUN</span></div></div><div class="topright-wrap"><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><button id="fsBtn" class="fs-btn" type="button">⛶ TAM EKRAN</button></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W/S</b> gaz &nbsp; <b>A/D</b> yön &nbsp; <b>SHIFT</b> hızlan &nbsp; <b>Q</b> silah<br><b>SOL TIK</b> ateş &nbsp; <b>SAĞ TIK</b> etrafa bak</div></div></div><div class="vignette"></div>
+</head><body><canvas id="windHud"></canvas><div class="hud"><div class="topleft-stack"><div class="weapon-bar"><div id="wBazooka" class="wslot active" title="Bazuka (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><path d="M8 29l24-12 6 3-2 5-24 12z"/><path d="M32 17l5-2 3 4-4 4"/><path d="M10 28l-4 2 2 5 4-2"/><path d="M21 28l2 7"/><path d="M26 26l2 6"/></svg><span class="wlbl">BAZUKA</span></div><div id="wMinigun" class="wslot" title="Minigun (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><rect x="7" y="18" width="13" height="12" rx="2"/><path d="M20 20h20M20 24h21M20 28h20"/><path d="M28 19v10M35 19v10"/><path d="M11 30l-2 7h7l1-7"/><path d="M10 18l3-5h6"/></svg><span class="wlbl">MİNİGUN</span></div></div><div id="hpWrap" class="hp-wrap"><div class="hp-head"><span class="hp-lbl">CAN</span><span id="hpText" class="hp-val">1000 / 1000</span></div><div class="hp-track"><div id="hpFill" class="hp-fill"></div></div></div></div><div class="topright-wrap"><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><button id="fsBtn" class="fs-btn" type="button">⛶ TAM EKRAN</button></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W/S</b> gaz &nbsp; <b>A/D</b> yön &nbsp; <b>SHIFT</b> hızlan &nbsp; <b>Q</b> silah<br><b>SOL TIK</b> ateş &nbsp; <b>SAĞ TIK</b> etrafa bak</div></div></div><div class="vignette"></div>
 <div id="joinOverlay">
   <div class="join-card">
     <div class="eyebrow">AÇIK YOL · ÇOK OYUNCULU</div>
@@ -1604,7 +1604,7 @@ function setWeapon(w){
   activeWeapon=w==='minigun'?'minigun':'bazooka';
   wBazookaEl.classList.toggle('active',activeWeapon==='bazooka');
   wMinigunEl.classList.toggle('active',activeWeapon==='minigun');
-  if(wSwitchTouchEl)wSwitchTouchEl.textContent=activeWeapon==='bazooka'?'MİNİGUN':'BAZUKA';
+  if(wSwitchTouchEl)wSwitchTouchEl.textContent=activeWeapon==='bazooka'?'⇄ BAZUKA':'⇄ MİNİGUN';
 }
 function toggleWeapon(){setWeapon(activeWeapon==='bazooka'?'minigun':'bazooka');}
 setWeapon('bazooka');
@@ -1617,7 +1617,119 @@ if(wSwitchTouchEl){
   wSwitchTouchEl.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();return false;});
 }
 
-function spawnMinigunBullet(sx,sy,sz,tx,ty,tz){
+// Health, Damage & Smooth 0.5s Red Hit-Flash System
+const MAX_HP=1000,MG_DMG=40,BAZOOKA_DMG=150;
+let myHp=MAX_HP,hpHurtTimer=0;
+const hpWrapEl=document.getElementById('hpWrap'),hpTextEl=document.getElementById('hpText'),hpFillEl=document.getElementById('hpFill');
+const _hitRedCol=new THREE.Color('#ff2b2b'),_hitRedEm=new THREE.Color('#ff1616');
+const localCarFlash={active:false,t:0,startVal:0,current:0,mats:[]};
+
+function collectCarFlashMaterials(root){
+  const list=[];
+  root.traverse(o=>{
+    if(!o.isMesh||!o.material)return;
+    const mats=Array.isArray(o.material)?o.material:[o.material];
+    const cloned=mats.map(m=>{
+      if(m.name==='taillight_red'){
+        const c=m.clone();
+        return c;
+      }
+      const c=m.clone();
+      if(c.color&&c.emissive){
+        list.push({
+          mat:c,
+          baseColor:c.color.clone(),
+          baseEmissive:c.emissive.clone(),
+          baseEmissiveIntensity:c.emissiveIntensity??1
+        });
+      }
+      return c;
+    });
+    o.material=Array.isArray(o.material)?cloned:cloned[0];
+  });
+  return list;
+}
+
+function triggerCarHitFlash(flash){
+  if(!flash)return;
+  flash.active=true;
+  flash.t=0;
+  flash.startVal=flash.current;
+}
+
+function updateCarHitFlash(flash,dt){
+  if(!flash||!flash.active)return;
+  flash.t+=dt;
+  const dur=0.5,attack=0.10;
+  let amt=0;
+  if(flash.t<attack){
+    const u=smooth(0,attack,flash.t);
+    amt=flash.startVal+(1-flash.startVal)*u;
+  }else if(flash.t<dur){
+    amt=1-smooth(attack,dur,flash.t);
+  }else{
+    amt=0;
+    flash.active=false;
+  }
+  flash.current=amt;
+  for(let i=0;i<flash.mats.length;i++){
+    const e=flash.mats[i];
+    e.mat.color.copy(e.baseColor).lerp(_hitRedCol,amt*.68);
+    e.mat.emissive.copy(e.baseEmissive).lerp(_hitRedEm,amt);
+    e.mat.emissiveIntensity=e.baseEmissiveIntensity+amt*1.25;
+  }
+}
+
+function updateLocalHpUi(){
+  const hp=Math.max(0,Math.round(myHp));
+  const pct=clamp01(hp/MAX_HP);
+  if(hpTextEl)hpTextEl.textContent=`${hp} / ${MAX_HP}`;
+  if(hpFillEl){
+    hpFillEl.style.width=(pct*100).toFixed(1)+'%';
+    hpFillEl.style.background=pct>.5
+      ?'linear-gradient(90deg,#34d37a,#63f5a0)'
+      :pct>.25
+        ?'linear-gradient(90deg,#e69d2c,#ffd27d)'
+        :'linear-gradient(90deg,#d93636,#ff6b6b)';
+  }
+}
+updateLocalHpUi();
+
+function sendDamageToPeer(rp,amount,src){
+  if(!rp)return;
+  const pkt=JSON.stringify({dmg:amount,to:rp.id,src});
+  if(rp.p2pOpen&&rp.dc&&rp.dc.readyState==='open'){
+    try{rp.dc.send(pkt);return;}catch(_){}
+  }
+  if(mqttClient&&mpConnected){
+    try{mqttClient.publish(ROOM_PREFIX+myId,pkt);}catch(_){}
+  }
+}
+
+function applyLocalDamage(amount,src){
+  if(!gameStarted||amount<=0)return;
+  myHp=Math.max(0,myHp-amount);
+  updateLocalHpUi();
+  hpHurtTimer=.35;
+  if(hpWrapEl)hpWrapEl.classList.add('hurt');
+  triggerCarHitFlash(localCarFlash);
+  camShake=Math.min(.7,Math.max(camShake,src==='mg'?.12:.38));
+  if(myHp<=0){
+    // Respawn at a random spawn point with full 1000 HP
+    const sp=spawnPoints[Math.floor(Math.random()*spawnPoints.length)];
+    heading=(sp.x===0&&sp.z===0)?0:Math.atan2(sp.x,sp.z);
+    car.position.set(sp.x,terrainHeight(sp.x,sp.z)+.1,sp.z);
+    car.rotation.set(0,heading,0);
+    velocity=0;verticalVelocity=0;knockVx=0;knockVz=0;
+    pitchVelocity=0;rollVelocity=0;yawVelocity=0;yawWobble=0;
+    grounded=true;tumbling=false;overdriveTime=0;
+    myHp=MAX_HP;
+    updateLocalHpUi();
+    updateGrainField(sp.x,sp.z);
+  }
+}
+
+function spawnMinigunBullet(sx,sy,sz,tx,ty,tz,isLocal=false){
   const m=new THREE.Mesh(bulletGeo,bulletMat);
   m.position.set(sx,sy,sz);
   const dir=new THREE.Vector3(tx-sx,ty-sy,tz-sz);
@@ -1631,7 +1743,8 @@ function spawnMinigunBullet(sx,sy,sz,tx,ty,tz){
     pos:new THREE.Vector3(sx,sy,sz),
     vel:dir.multiplyScalar(spd),
     life:Math.min(1.8,Math.max(.08,dist/spd+.08)),
-    target:new THREE.Vector3(tx,ty,tz)
+    target:new THREE.Vector3(tx,ty,tz),
+    isLocal
   });
 }
 
@@ -1646,7 +1759,7 @@ function fireMinigunAt(clientX,clientY){
   const sx=car.position.x-Math.sin(heading)*.9+Math.cos(heading)*sideOff;
   const sy=car.position.y+1.92;
   const sz=car.position.z-Math.cos(heading)*.9-Math.sin(heading)*sideOff;
-  spawnMinigunBullet(sx,sy,sz,hit.x,hit.y,hit.z);
+  spawnMinigunBullet(sx,sy,sz,hit.x,hit.y,hit.z,true);
   expLight.position.set(sx,sy+.3,sz);expLight.intensity=7;expLightTimer=.05;
   camShake=Math.max(camShake,.028);
   // Sync minigun shot to connected multiplayer peers
@@ -1727,6 +1840,14 @@ function triggerExplosion(x,y,z){
       const pitchSign=Math.random()<.5?1:-1;
       pitchVelocity=pitchSign*(9.2+blast*7.5);
       rollVelocity=sideSign*(8.4+blast*7.2);
+      // Bazooka deals 150 HP damage inside the blast radius!
+      applyLocalDamage(BAZOOKA_DMG,'bazooka');
+    }
+  }
+  // Visual smooth red hit flash on any remote player caught inside the bazooka blast
+  for(const rp of remotePlayers.values()){
+    if(rp.hasState&&Math.hypot(rp.group.position.x-x,rp.group.position.z-z)<10.5){
+      triggerCarHitFlash(rp.flash);
     }
   }
 }
@@ -1836,25 +1957,45 @@ car.position.set(mySpawn.x,terrainHeight(mySpawn.x,mySpawn.z),mySpawn.z);
 car.rotation.order='YXZ';
 updateGrainField(mySpawn.x,mySpawn.z);
 
-// Dynamic floating name pill sprite for remote players (auto-fits custom usernames!)
-function makePlayerBadge(label,hue){
+// Dynamic floating name pill + health bar sprite for remote players
+function drawPlayerBadge(ctx,c,label,hue,hp){
+  ctx.clearRect(0,0,c.width,c.height);
   const text=String(label||'Oyuncu').trim().slice(0,18)||'Oyuncu';
-  const c=document.createElement('canvas');c.width=384;c.height=72;
-  const ctx=c.getContext('2d');
   ctx.font='700 26px Inter,system-ui,sans-serif';
   const tw=Math.min(280,ctx.measureText(text).width);
   const pw=Math.max(130,tw+68),px=(c.width-pw)*.5;
   ctx.fillStyle='rgba(14,38,33,0.86)';
-  ctx.beginPath();ctx.roundRect(px,10,pw,52,26);ctx.fill();
+  ctx.beginPath();ctx.roundRect(px,8,pw,50,25);ctx.fill();
   ctx.strokeStyle=`hsl(${hue},82%,68%)`;ctx.lineWidth=3.2;ctx.stroke();
   ctx.fillStyle=`hsl(${hue},85%,72%)`;
-  ctx.beginPath();ctx.arc(px+26,36,6.5,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(px+26,33,6.5,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#ffffff';ctx.textBaseline='middle';
-  ctx.fillText(text,px+44,37,280);
+  ctx.fillText(text,px+44,34,280);
+  // Health bar directly underneath the player's name
+  const pct=clamp01((typeof hp==='number'?hp:MAX_HP)/MAX_HP);
+  const bw=Math.max(146,Math.min(210,pw-10)),bh=14,bx=(c.width-bw)*.5,by=66;
+  ctx.fillStyle='rgba(8,26,22,0.88)';
+  ctx.beginPath();ctx.roundRect(bx,by,bw,bh,7);ctx.fill();
+  ctx.strokeStyle='rgba(217,239,223,0.35)';ctx.lineWidth=2;ctx.stroke();
+  if(pct>0){
+    const fw=Math.max(8,(bw-4)*pct);
+    ctx.fillStyle=pct>.5?'#4ef08e':pct>.25?'#f5b841':'#ff5b5b';
+    ctx.beginPath();ctx.roundRect(bx+2,by+2,fw,bh-4,5);ctx.fill();
+  }
+}
+function makePlayerBadge(label,hue,hp=MAX_HP){
+  const c=document.createElement('canvas');c.width=384;c.height=92;
+  const ctx=c.getContext('2d');
+  drawPlayerBadge(ctx,c,label,hue,hp);
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:true,depthWrite:false}));
-  sp.scale.set(4.5,.85,1);sp.position.y=2.95;
-  return sp;
+  sp.scale.set(4.5,1.08,1);sp.position.y=3.08;
+  return {sp,c,ctx,tex};
+}
+function refreshRemoteBadge(rp){
+  if(!rp||!rp.badgeCtx||!rp.badgeCanvas||!rp.badgeTex)return;
+  drawPlayerBadge(rp.badgeCtx,rp.badgeCanvas,rp.name,rp.hue,rp.hp);
+  rp.badgeTex.needsUpdate=true;
 }
 
 const remotePlayers=new Map();
@@ -1912,6 +2053,7 @@ function attachRemoteCarMesh(rp){
   if(!carTemplate||rp.meshReady)return;
   const clone=carTemplate.clone(true);
   clone.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  rp.flash.mats=collectCarFlashMaterials(clone);
   rp.wheels=[];
   for(let i=0;i<4;i++){const w=clone.getObjectByName('Teker'+i);if(w){w.rotation.order='YXZ';rp.wheels.push(w)}}
   rp.group.add(clone);
@@ -1920,6 +2062,11 @@ function attachRemoteCarMesh(rp){
 
 function pushRemoteSnapshot(rp,d,viaP2p){
   if(d.n&&d.n!==rp.name)getOrCreateRemote(rp.id,d.n,d.c);
+  if(typeof d.hp==='number'&&d.hp!==rp.hp){
+    if(d.hp<rp.hp)triggerCarHitFlash(rp.flash);
+    rp.hp=d.hp;
+    refreshRemoteBadge(rp);
+  }
   const now=performance.now();
   const senderT=typeof d.t==='number'?d.t:now;
   // Drop stale out-of-order UDP packets
@@ -1968,7 +2115,8 @@ function setupDataChannel(rp,dc){
       const d=JSON.parse(ev.data);
       if(d.bye){removeRemote(rp.id);return;}
       if(d.rocket){const r=d.rocket;spawnBazookaRocket(r.sx,r.sy,r.sz,r.tx,r.ty,r.tz,false);return;}
-      if(d.mg){const m=d.mg;spawnMinigunBullet(m.sx,m.sy,m.sz,m.tx,m.ty,m.tz);return;}
+      if(d.mg){const m=d.mg;spawnMinigunBullet(m.sx,m.sy,m.sz,m.tx,m.ty,m.tz,false);return;}
+      if(d.dmg&&d.to===myId){applyLocalDamage(d.dmg,d.src);return;}
       pushRemoteSnapshot(rp,d,true);
     }catch(_){}
   };
@@ -2005,11 +2153,14 @@ function getOrCreateRemote(id,name,hue){
   const cleanName=(name&&String(name).trim())||'Oyuncu';
   if(!rp){
     const grp=new THREE.Group();
-    const badge=makePlayerBadge(cleanName,hue??160);
-    grp.add(badge);
+    const b=makePlayerBadge(cleanName,hue??160,MAX_HP);
+    grp.add(b.sp);
     scene.add(grp);
     rp={
-      id,name:cleanName,hue:hue??160,badge,group:grp,wheels:[],meshReady:false,
+      id,name:cleanName,hue:hue??160,hp:MAX_HP,
+      badge:b.sp,badgeCanvas:b.c,badgeCtx:b.ctx,badgeTex:b.tex,
+      flash:{active:false,t:0,startVal:0,current:0,mats:[]},
+      group:grp,wheels:[],meshReady:false,
       snaps:[],clockOffset:null,lastSenderT:null,
       v:0,steer:0,lastSeen:performance.now(),lastP2pSeen:0,hasState:false,
       pc:null,dc:null,p2pOpen:false,p2pTryTime:0,p2pRetries:0,iceQueue:[]
@@ -2020,9 +2171,8 @@ function getOrCreateRemote(id,name,hue){
     if(myId<id)ensurePeerConnection(rp,true);
   }else if(name&&cleanName!==rp.name){
     rp.name=cleanName;
-    if(rp.badge){rp.group.remove(rp.badge);rp.badge.material.map.dispose();rp.badge.material.dispose();}
-    rp.badge=makePlayerBadge(cleanName,hue??rp.hue);
-    rp.group.add(rp.badge);
+    if(hue!=null)rp.hue=hue;
+    refreshRemoteBadge(rp);
   }
   return rp;
 }
@@ -2110,7 +2260,13 @@ function connectMultiplayer(brokerIdx=0){
       }
       if(d.mg){
         if(!rp.p2pOpen||performance.now()-rp.lastP2pSeen>=400){
-          const m=d.mg;spawnMinigunBullet(m.sx,m.sy,m.sz,m.tx,m.ty,m.tz);
+          const m=d.mg;spawnMinigunBullet(m.sx,m.sy,m.sz,m.tx,m.ty,m.tz,false);
+        }
+        return;
+      }
+      if(d.dmg){
+        if(d.to===myId&&(!rp.p2pOpen||performance.now()-rp.lastP2pSeen>=400)){
+          applyLocalDamage(d.dmg,d.src);
         }
         return;
       }
@@ -2135,9 +2291,9 @@ new GLTFLoader().load('./araba.glb?v=2',gltf=>{
   });
   carTemplate=gltf.scene;
   const localCar=carTemplate.clone(true);
+  localCarFlash.mats=collectCarFlashMaterials(localCar);
   localCar.traverse(o=>{
     if(o.isMesh&&o.material&&o.material.name==='taillight_red'){
-      o.material=o.material.clone();
       tailLightMat=o.material;
     }
   });
@@ -2776,7 +2932,7 @@ function frame(){
   // Broadcast local car state: 30 Hz direct P2P WebRTC (UDP-style) + adaptive MQTT fallback/discovery
   const nowMs=performance.now();
   const buildStatePacket=()=>JSON.stringify({
-    t:Math.round(nowMs),n:myName,c:myHue,
+    t:Math.round(nowMs),n:myName,c:myHue,hp:Math.round(myHp),
     x:+car.position.x.toFixed(2),y:+car.position.y.toFixed(2),z:+car.position.z.toFixed(2),
     vx:+moveVx.toFixed(2),vy:+verticalVelocity.toFixed(2),vz:+moveVz.toFixed(2),
     rx:+car.rotation.x.toFixed(3),ry:+car.rotation.y.toFixed(3),rz:+car.rotation.z.toFixed(3),
@@ -2897,29 +3053,47 @@ function frame(){
   }
   if(impDirty){impGeo.attributes.position.needsUpdate=true;impGeo.attributes.color.needsUpdate=true;}
 
+  // Smooth 0.5s red hit flash updates on local & remote cars + HUD hurt border
+  updateCarHitFlash(localCarFlash,dt);
+  if(hpHurtTimer>0){hpHurtTimer-=dt;if(hpHurtTimer<=0&&hpWrapEl)hpWrapEl.classList.remove('hurt');}
+  for(const rp of remotePlayers.values())updateCarHitFlash(rp.flash,dt);
+
   // Continuous Minigun rapid fire while mouse/finger is held down
   if(mgFiring&&activeWeapon==='minigun')fireMinigunAt(mgClientX,mgClientY);
 
-  // Simulate flying minigun tracer bullets & crisp mini-impact sparks
+  // Simulate flying minigun tracer bullets & crisp mini-impact sparks (segment hit check so fast bullets never tunnel!)
   for(let i=bullets.length-1;i>=0;i--){
     const b=bullets[i];
+    const px=b.pos.x,py=b.pos.y,pz=b.pos.z;
     b.life-=dt;
     b.pos.addScaledVector(b.vel,dt);
     b.mesh.position.copy(b.pos);
-    let hit=b.life<=0||b.pos.y<=terrainHeight(b.pos.x,b.pos.z)+.12||b.pos.distanceToSquared(b.target)<5;
-    let hitKind='rock';
+    let hit=false,hitKind='rock',hitPeer=null;
+    // Check remote player cars FIRST using segment-to-sphere distance (car body center is y + 1.05)
+    const sx=b.pos.x-px,sy=b.pos.y-py,sz=b.pos.z-pz,segLen2=sx*sx+sy*sy+sz*sz||1;
+    for(const rp of remotePlayers.values()){
+      if(!rp.hasState)continue;
+      const cx=rp.group.position.x,cy=rp.group.position.y+1.05,cz=rp.group.position.z;
+      const t=clamp01(((cx-px)*sx+(cy-py)*sy+(cz-pz)*sz)/segLen2);
+      const dx=px+sx*t-cx,dy=py+sy*t-cy,dz=pz+sz*t-cz;
+      if(dx*dx+dy*dy+dz*dz<6.25){hit=true;hitKind='car';hitPeer=rp;break;}
+    }
+    if(!hit&&(b.life<=0||b.pos.y<=terrainHeight(b.pos.x,b.pos.z)+.12||b.pos.distanceToSquared(b.target)<5)){
+      hit=true;
+    }
     if(!hit&&mountainEdgeDist(b.pos.x,b.pos.z).d>=0){hit=true;hitKind='mountain';}
     if(!hit){
       for(const st of structures){
         if(Math.abs(b.pos.x-st.x)<st.hx+.3&&Math.abs(b.pos.z-st.z)<st.hz+.3&&b.pos.y<st.topY){hit=true;hitKind=st.isStone?'hut':'tent';break;}
       }
     }
-    if(!hit){
-      for(const rp of remotePlayers.values()){
-        if(rp.hasState&&b.pos.distanceToSquared(rp.group.position)<6){hit=true;hitKind='car';break;}
-      }
-    }
     if(hit){
+      if(hitPeer&&b.isLocal){
+        triggerCarHitFlash(hitPeer.flash);
+        hitPeer.hp=Math.max(0,hitPeer.hp-MG_DMG);
+        refreshRemoteBadge(hitPeer);
+        sendDamageToPeer(hitPeer,MG_DMG,'mg');
+      }
       const hy=Math.max(b.pos.y,terrainHeight(b.pos.x,b.pos.z)+.15);
       spawnImpactBurst(b.pos.x,hy,b.pos.z,0,0,hitKind==='rock'?'fire':hitKind,.38);
       if(Math.random()<.55)spawnSandGrain(b.pos.x,hy,b.pos.z,(Math.random()-.5)*4,2.2+Math.random()*3,(Math.random()-.5)*4,.32);
