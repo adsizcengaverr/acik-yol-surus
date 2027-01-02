@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Boş Alan — Sürüş</title>
 <script>
 (function(){
-  var V='20270102-1712';
+  var V='20270102-1716';
   if(location.search.indexOf('_r=')!==-1&&history.replaceState){
     history.replaceState(null,'',location.pathname+location.hash);
   }
@@ -4646,14 +4646,14 @@ function frame(){
       p.m.rotation.y+=p.spin*dt;
       p.m.rotation.x+=p.spin*.6*dt;
     }
-    // Enemies touching the cloud before it dissipates are blinded for 7 seconds (caster immune!)
+    // Enemies touching the cloud before it dissipates are blinded for 15 seconds (caster immune!)
     if(gameStarted&&sc.ownerId!==myId&&!sc.hitMe&&Math.hypot(car.position.x-sc.x,car.position.z-sc.z)<sc.radius&&Math.abs(car.position.y-sc.y)<6.5){
       sc.hitMe=true;
       const wasBlind=blindTimer>0;
-      blindTimer=7.0;
+      blindTimer=15.0;
       if(!wasBlind){
         playSfx('blinded',1.1);
-        showAbilityToast('💨 KÖR OLDUN! (7 SN)','#9aa6b4');
+        showAbilityToast('💨 KÖR OLDUN! (15 SN)','#9aa6b4');
       }
     }
   }
