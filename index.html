@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Boş Alan — Sürüş</title>
 <script>
 (function(){
-  var V='20270102-1454';
+  var V='20270102-1500';
   if(location.search.indexOf('_r=')!==-1&&history.replaceState){
     history.replaceState(null,'',location.pathname+location.hash);
   }
@@ -1605,22 +1605,163 @@ const expLight=new THREE.PointLight('#ff6d14',0,34);
 scene.add(expLight);
 let expLightTimer=0,expLightPeak=22,lastFireMs=0,lastMgFireMs=0;
 
-// Procedural Web Audio SFX (zero external files, unlocks automatically on first click/tap)
-let audioCtx=null,noiseBuf=null;
+// Procedural Web Audio SFX + Continuous V8 Engine, Sand Spray & Material Collision Audio
+let audioCtx=null,noiseBuf=null,loopNoiseBuf=null,driveAudio=null,lastCrashSfxMs=0;
 function ensureAudio(){
   try{
     if(!audioCtx){
       const AC=window.AudioContext||window.webkitAudioContext;
       if(!AC)return null;
       audioCtx=new AC();
-      const len=audioCtx.sampleRate*.5;
+      const len=Math.floor(audioCtx.sampleRate*.5);
       noiseBuf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
       const d=noiseBuf.getChannelData(0);
       for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+      // 2-second seamless granular noise buffer for continuous tire-on-sand spray & wind rush
+      const llen=Math.floor(audioCtx.sampleRate*2);
+      loopNoiseBuf=audioCtx.createBuffer(1,llen,audioCtx.sampleRate);
+      const ld=loopNoiseBuf.getChannelData(0);
+      let b0=0,b1=0,b2=0;
+      for(let i=0;i<llen;i++){
+        const w=Math.random()*2-1;
+        b0=.997*b0+w*.029;b1=.985*b1+w*.032;b2=.95*b2+w*.048;
+        ld[i]=Math.max(-1,Math.min(1,(b0+b1+b2+w*.18)*.75));
+      }
+      // Build continuous V8 rally engine + sand spray + high-speed wind nodes (silent until driving)
+      const master=audioCtx.createGain();master.gain.value=1;master.connect(audioCtx.destination);
+      const engFilter=audioCtx.createBiquadFilter();engFilter.type='lowpass';engFilter.frequency.value=220;engFilter.Q.value=2.4;
+      const engGain=audioCtx.createGain();engGain.gain.value=0;
+      const engOsc1=audioCtx.createOscillator();engOsc1.type='sawtooth';engOsc1.frequency.value=44;
+      const engOsc2=audioCtx.createOscillator();engOsc2.type='triangle';engOsc2.frequency.value=22;
+      const engSubGain=audioCtx.createGain();engSubGain.gain.value=.75;
+      engOsc1.connect(engFilter);engOsc2.connect(engSubGain);engSubGain.connect(engFilter);
+      engFilter.connect(engGain);engGain.connect(master);
+      engOsc1.start();engOsc2.start();
+
+      // Granular sand-spray tire hiss (highpass + bandpass filtered noise)
+      const sandSrc=audioCtx.createBufferSource();sandSrc.buffer=loopNoiseBuf;sandSrc.loop=true;
+      const sandHp=audioCtx.createBiquadFilter();sandHp.type='highpass';sandHp.frequency.value=620;
+      const sandBp=audioCtx.createBiquadFilter();sandBp.type='bandpass';sandBp.frequency.value=1350;sandBp.Q.value=.75;
+      const sandGain=audioCtx.createGain();sandGain.gain.value=0;
+      sandSrc.connect(sandHp);sandHp.connect(sandBp);sandBp.connect(sandGain);sandGain.connect(master);
+      sandSrc.start();
+
+      // High-speed overdrive wind rush (145+ km/sa)
+      const windSrc=audioCtx.createBufferSource();windSrc.buffer=loopNoiseBuf;windSrc.loop=true;
+      const windBp=audioCtx.createBiquadFilter();windBp.type='bandpass';windBp.frequency.value=420;windBp.Q.value=.6;
+      const windGain=audioCtx.createGain();windGain.gain.value=0;
+      windSrc.connect(windBp);windBp.connect(windGain);windGain.connect(master);
+      windSrc.start();
+
+      driveAudio={master,engOsc1,engOsc2,engFilter,engGain,sandBp,sandGain,windBp,windGain};
     }
     if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
     return audioCtx;
   }catch(_){return null;}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!driveAudio||!audioCtx)return;
+  const t=audioCtx.currentTime;
+  if(document.hidden){
+    driveAudio.master.gain.setTargetAtTime(0,t,.04);
+  }else{
+    driveAudio.master.gain.setTargetAtTime(1,t,.08);
+  }
+});
+function updateDriveAudio(absV,throttle,boostOn,steerMag,isGrounded,isInWater,windLvl){
+  if(!driveAudio||!audioCtx||audioCtx.state!=='running'||!gameStarted||document.hidden)return;
+  const t=audioCtx.currentTime;
+  const spd01=clamp01(absV/45.8);
+  // Rich V8 pitch & growl climb (smoothly rises with speed + throttle + turbo boost)
+  const baseHz=40+spd01*98+(boostOn&&absV>6?18:0)+(throttle?7:0);
+  driveAudio.engOsc1.frequency.setTargetAtTime(baseHz,t,.06);
+  driveAudio.engOsc2.frequency.setTargetAtTime(baseHz*.5,t,.06);
+  const cutoff=165+spd01*680+(throttle?210:0)+(boostOn?180:0);
+  driveAudio.engFilter.frequency.setTargetAtTime(cutoff,t,.07);
+  const engVol=(absV>.35||throttle)
+    ?(.028+spd01*.085+(throttle?.024:0)+(boostOn?.022:0))*(isGrounded?1:.72)
+    :.012;
+  driveAudio.engGain.gain.setTargetAtTime(engVol,t,.08);
+
+  // Flying sand & tire-on-sand granular spray (scales with speed + spikes strongly while drifting!)
+  const sandActive=isGrounded&&!isInWater&&absV>.7;
+  const sandVol=sandActive?Math.min(.22,(.018+spd01*.115)*(1+steerMag*.95+(boostOn?.25:0))):0;
+  const sandFreq=950+spd01*1250+steerMag*550;
+  driveAudio.sandBp.frequency.setTargetAtTime(sandFreq,t,.06);
+  driveAudio.sandGain.gain.setTargetAtTime(sandVol,t,.06);
+
+  // High-speed aerodynamic wind rush at 145+ km/sa
+  const windVol=windLvl>.15?Math.min(.14,windLvl*.026):0;
+  driveAudio.windBp.frequency.setTargetAtTime(340+windLvl*95,t,.08);
+  driveAudio.windGain.gain.setTargetAtTime(windVol,t,.08);
+}
+function playCollisionSfx(kind,strength=1){
+  const now=performance.now();
+  if(now-lastCrashSfxMs<85)return;
+  lastCrashSfxMs=now;
+  const ctx=ensureAudio();
+  if(!ctx||ctx.state!=='running')return;
+  const t=ctx.currentTime;
+  const s=clamp01(strength/2.2)*.75+.25;
+  try{
+    if(kind==='sand'){
+      // Heavy granular sand landing splash/thud
+      const osc=ctx.createOscillator(),g=ctx.createGain();
+      osc.type='sine';osc.frequency.setValueAtTime(88,t);osc.frequency.exponentialRampToValueAtTime(28,t+.16);
+      g.gain.setValueAtTime(.22*s,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+      osc.connect(g);g.connect(ctx.destination);osc.start(t);osc.stop(t+.19);
+      const ns=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),ng=ctx.createGain();
+      ns.buffer=noiseBuf;flt.type='bandpass';flt.frequency.setValueAtTime(1250,t);flt.Q.value=.7;
+      ng.gain.setValueAtTime(.18*s,t);ng.gain.exponentialRampToValueAtTime(.001,t+.24);
+      ns.connect(flt);flt.connect(ng);ng.connect(ctx.destination);ns.start(t);ns.stop(t+.25);
+      return;
+    }
+    if(kind==='tree'){
+      // Woody resonant knock + bark crack
+      const osc=ctx.createOscillator(),g=ctx.createGain();
+      osc.type='triangle';osc.frequency.setValueAtTime(195,t);osc.frequency.exponentialRampToValueAtTime(58,t+.16);
+      g.gain.setValueAtTime(.26*s,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+      osc.connect(g);g.connect(ctx.destination);osc.start(t);osc.stop(t+.19);
+      const ns=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),ng=ctx.createGain();
+      ns.buffer=noiseBuf;flt.type='bandpass';flt.frequency.setValueAtTime(1050,t);flt.Q.value=1.5;
+      ng.gain.setValueAtTime(.16*s,t);ng.gain.exponentialRampToValueAtTime(.001,t+.12);
+      ns.connect(flt);flt.connect(ng);ng.connect(ctx.destination);ns.start(t);ns.stop(t+.13);
+    }else if(kind==='tent'){
+      // Soft muffled canvas/pole thump
+      const osc=ctx.createOscillator(),g=ctx.createGain();
+      osc.type='sine';osc.frequency.setValueAtTime(155,t);osc.frequency.exponentialRampToValueAtTime(48,t+.14);
+      g.gain.setValueAtTime(.20*s,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);
+      osc.connect(g);g.connect(ctx.destination);osc.start(t);osc.stop(t+.17);
+      const ns=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),ng=ctx.createGain();
+      ns.buffer=noiseBuf;flt.type='lowpass';flt.frequency.setValueAtTime(480,t);
+      ng.gain.setValueAtTime(.15*s,t);ng.gain.exponentialRampToValueAtTime(.001,t+.15);
+      ns.connect(flt);flt.connect(ng);ng.connect(ctx.destination);ns.start(t);ns.stop(t+.16);
+    }else if(kind==='car'){
+      // Metallic bumper crunch + clang
+      const osc=ctx.createOscillator(),g=ctx.createGain();
+      osc.type='sawtooth';osc.frequency.setValueAtTime(145,t);osc.frequency.exponentialRampToValueAtTime(44,t+.17);
+      g.gain.setValueAtTime(.24*s,t);g.gain.exponentialRampToValueAtTime(.001,t+.19);
+      osc.connect(g);g.connect(ctx.destination);osc.start(t);osc.stop(t+.2);
+      const clang=ctx.createOscillator(),cg=ctx.createGain();
+      clang.type='square';clang.frequency.setValueAtTime(860+Math.random()*240,t);clang.frequency.exponentialRampToValueAtTime(340,t+.12);
+      cg.gain.setValueAtTime(.09*s,t);cg.gain.exponentialRampToValueAtTime(.001,t+.13);
+      clang.connect(cg);cg.connect(ctx.destination);clang.start(t);clang.stop(t+.14);
+      const ns=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),ng=ctx.createGain();
+      ns.buffer=noiseBuf;flt.type='bandpass';flt.frequency.setValueAtTime(1600,t);flt.Q.value=1.0;
+      ng.gain.setValueAtTime(.16*s,t);ng.gain.exponentialRampToValueAtTime(.001,t+.14);
+      ns.connect(flt);flt.connect(ng);ng.connect(ctx.destination);ns.start(t);ns.stop(t+.15);
+    }else{
+      // Rock, boulder, mountain, hut, campfire: heavy solid stone/masonry impact thud + gritty crunch
+      const osc=ctx.createOscillator(),g=ctx.createGain();
+      osc.type='sine';osc.frequency.setValueAtTime(kind==='hut'?130:108,t);osc.frequency.exponentialRampToValueAtTime(30,t+.22);
+      g.gain.setValueAtTime(.32*s,t);g.gain.exponentialRampToValueAtTime(.001,t+.24);
+      osc.connect(g);g.connect(ctx.destination);osc.start(t);osc.stop(t+.25);
+      const ns=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),ng=ctx.createGain();
+      ns.buffer=noiseBuf;flt.type='bandpass';flt.frequency.setValueAtTime(kind==='hut'?880:720,t);flt.Q.value=.9;
+      ng.gain.setValueAtTime(.22*s,t);ng.gain.exponentialRampToValueAtTime(.001,t+.18);
+      ns.connect(flt);flt.connect(ng);ng.connect(ctx.destination);ns.start(t);ns.stop(t+.19);
+    }
+  }catch(_){}
 }
 function playSfx(kind,vol=1){
   const ctx=ensureAudio();
@@ -2178,6 +2319,7 @@ function startGame(){
   joinErr.textContent='';
   nameInput.classList.remove('err');
   gameStarted=true;
+  ensureAudio();
   document.body.classList.add('started');
   joinOverlay.classList.add('hidden');
   setTimeout(()=>{joinOverlay.style.display='none';},360);
@@ -2460,6 +2602,7 @@ new GLTFLoader().load('./araba.glb?v=2',gltf=>{
 const keys=new Set();
 addEventListener('keydown',e=>{
   if(!gameStarted)return;
+  ensureAudio();
   if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   keys.add(e.code);
 });
@@ -2483,7 +2626,7 @@ document.addEventListener('touchend',e=>{
 
 for(const btn of document.querySelectorAll('.tbtn[data-key]')){
   const codes=btn.dataset.key.split(',');
-  const down=e=>{e.preventDefault();e.stopPropagation();for(const c of codes)keys.add(c);btn.classList.add('active')};
+  const down=e=>{e.preventDefault();e.stopPropagation();ensureAudio();for(const c of codes)keys.add(c);btn.classList.add('active')};
   const up=e=>{e.preventDefault();e.stopPropagation();for(const c of codes)keys.delete(c);btn.classList.remove('active')};
   btn.addEventListener('touchstart',down,{passive:false});
   btn.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation();},{passive:false});
@@ -2681,6 +2824,7 @@ function frame(){
           camShake=Math.min(.75,.36+overRatio*.38);
           const hitY=terrainHeight(col.cx,col.cz)+.8;
           spawnImpactBurst(col.cx,hitY,col.cz,nx,nz,b.isStone?'hut':'tent',1.4+overRatio);
+          playCollisionSfx(b.isStone?'hut':'tent',1.6+overRatio);
           for(let k=0;k<5;k++){
             spawnDust(col.cx+(Math.random()-.5)*1.2,hitY,col.cz+(Math.random()-.5)*1.2,nx*4+(Math.random()-.5)*4,2.2+Math.random()*2.5,nz*4+(Math.random()-.5)*4,1.0+Math.random()*.6);
           }
@@ -2699,6 +2843,7 @@ function frame(){
             camShake=Math.min(.55,Math.max(camShake,hitSpd*.032));
             const hitY=terrainHeight(col.cx,col.cz)+.6;
             spawnImpactBurst(col.cx,hitY,col.cz,nx,nz,b.isStone?'hut':'tent',Math.min(1.5,hitSpd/18));
+            playCollisionSfx(b.isStone?'hut':'tent',Math.min(1.6,hitSpd/14));
             spawnDust(col.cx,hitY,col.cz,nx*2.5,1.4,nz*2.5,.85);
           }
           break;
@@ -2750,6 +2895,7 @@ function frame(){
           camShake=Math.min(.7,.35+overRatio*.35);
           const hitX=tr.x+nx*tr.r,hitZ=tr.z+nz*tr.r,hitY=terrainHeight(hitX,hitZ)+.8;
           spawnImpactBurst(hitX,hitY,hitZ,nx,nz,'tree',1.5+overRatio);
+          playCollisionSfx('tree',1.7+overRatio);
           for(let k=0;k<5;k++){
             spawnDust(hitX+(Math.random()-.5)*.9,hitY,hitZ+(Math.random()-.5)*.9,nx*3+(Math.random()-.5)*4,2+Math.random()*2.5,nz*3+(Math.random()-.5)*4,1.0+Math.random()*.6);
           }
@@ -2765,6 +2911,7 @@ function frame(){
             camShake=Math.min(.5,Math.max(camShake,hitSpd*.03));
             const hitX=tr.x+nx*tr.r,hitZ=tr.z+nz*tr.r,hitY=terrainHeight(hitX,hitZ)+.5;
             spawnImpactBurst(hitX,hitY,hitZ,nx,nz,'tree',Math.min(1.4,hitSpd/18));
+            playCollisionSfx('tree',Math.min(1.5,hitSpd/14));
             spawnDust(hitX,hitY,hitZ,nx*2,1.2,nz*2,.8);
           }
         }
@@ -2819,6 +2966,7 @@ function frame(){
           }
           camShake=Math.min(.65,.28+overRatio*.35);
           spawnImpactBurst(hitX,hitY,hitZ,nx,nz,st.isCampfire?'campfire':'rock',1.4+overRatio);
+          playCollisionSfx('rock',1.7+overRatio);
           for(let k=0;k<4;k++){
             spawnDust(hitX+(Math.random()-.5)*.8,hitY+.25,hitZ+(Math.random()-.5)*.8,(Math.random()-.5)*4,2.0+Math.random()*2.5,(Math.random()-.5)*4,1.0+Math.random()*.6);
           }
@@ -2839,6 +2987,7 @@ function frame(){
             camShake=Math.min(.5,Math.max(camShake,hitSpd*.028));
             const hitX=st.x+nx*st.r,hitZ=st.z+nz*st.r,hitY=terrainHeight(hitX,hitZ)+.35;
             spawnImpactBurst(hitX,hitY,hitZ,nx,nz,st.isCampfire?'campfire':'rock',Math.min(1.4,hitSpd/18));
+            playCollisionSfx('rock',Math.min(1.5,hitSpd/14));
             spawnDust(hitX,hitY+.15,hitZ,nx*1.8+(Math.random()-.5)*1.5,1.0+Math.random()*1.2,nz*1.8+(Math.random()-.5)*1.5,.75+Math.random()*.5);
           }
         }
@@ -2895,6 +3044,7 @@ function frame(){
         camShake=.34;
       }
       spawnImpactBurst(car.position.x,hitY,car.position.z,nx,nz,'mountain',1.6);
+      playCollisionSfx('mountain',2.0);
       for(let k=0;k<6;k++){
         spawnDust(car.position.x+(Math.random()-.5)*1.4,hitY,car.position.z+(Math.random()-.5)*1.4,nx*4+(Math.random()-.5)*4,2.2+Math.random()*2.5,nz*4+(Math.random()-.5)*4,1.1+Math.random()*.6);
       }
@@ -2909,6 +3059,7 @@ function frame(){
         camShake=Math.min(.48,Math.max(camShake,hitSpd*.028));
         const hitY=terrainHeight(car.position.x,car.position.z)+.5;
         spawnImpactBurst(car.position.x,hitY,car.position.z,nx,nz,'mountain',Math.min(1.5,hitSpd/18));
+        playCollisionSfx('mountain',Math.min(1.6,hitSpd/14));
         spawnDust(car.position.x,hitY,car.position.z,nx*2.5,1.4,nz*2.5,.85);
       }
     }
@@ -2975,6 +3126,7 @@ function frame(){
       }
       if(impact>2.4){
         camShake=Math.min(.55,impact*.035);
+        playCollisionSfx('sand',Math.min(1.8,impact/10));
         for(const [wx,wy,wz] of wheelWorld){
           for(let k=0;k<14;k++){
             const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*impact*.45;
@@ -3080,6 +3232,7 @@ function frame(){
   updateGrainField(car.position.x,car.position.z);
 
   const kmh=Math.round(absV*3.6);speedEl.textContent=kmh;
+  updateDriveAudio(absV,forward||back,boost,Math.abs(steer)*speedRatio,grounded,inWater,windSmooth);
   steerVisual+=(steer*.38-steerVisual)*Math.min(1,dt*10);
   for(let i=0;i<wheelMeshes.length;i++){const wheel=wheelMeshes[i];wheel.rotation.x-=velocity*dt/wheelRadius;if(i===0||i===2)wheel.rotation.y=steerVisual}
 
@@ -3188,6 +3341,7 @@ function frame(){
       if(moveVx*nx+moveVz*nz<0){
         knockVx+=nx*1.8;knockVz+=nz*1.8;
         spawnImpactBurst((car.position.x+rp.group.position.x)*.5,car.position.y+.9,(car.position.z+rp.group.position.z)*.5,nx,nz,'car',.9);
+        playCollisionSfx('car',1.25);
       }
     }
   }
