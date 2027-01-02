@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Boş Alan — Sürüş</title>
 <script>
 (function(){
-  var V='20270102-1410';
+  var V='20270102-1425';
   if(location.search.indexOf('_r=')!==-1&&history.replaceState){
     history.replaceState(null,'',location.pathname+location.hash);
   }
@@ -17,10 +17,10 @@
 })();
 </script>
 <style>
-*{box-sizing:border-box;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright-wrap{position:absolute;right:30px;top:28px;display:flex;align-items:center;gap:8px}.topright{padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.fs-btn{display:none;pointer-events:auto;padding:9px 12px;border-radius:30px;background:#153f38e0;border:1px solid #d9efdf44;backdrop-filter:blur(6px);color:#fff;font:750 11px Inter,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;align-items:center;gap:5px;touch-action:manipulation}.fs-btn:active{background:#235e53;transform:scale(.95)}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.boost{height:52px;width:72px;font-size:11px;letter-spacing:.1em;color:#ffd27d}
-@media(hover:none)and (pointer:coarse){body.started .touch-ui{display:block}.fs-btn{display:flex}.hint{display:none}.panel{bottom:108px}}
-@media(max-width:600px){.brand{left:20px;top:20px}.panel{left:20px}.topright-wrap{right:16px;top:18px}}
+*{box-sizing:border-box;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.weapon-bar{position:absolute;left:clamp(14px,2.4vw,34px);top:clamp(14px,2.4vh,28px);display:flex;align-items:center;gap:clamp(8px,1.1vw,14px);pointer-events:auto}.wslot{position:relative;width:clamp(54px,7.2vmin,88px);height:clamp(54px,7.2vmin,88px);border-radius:clamp(12px,1.6vmin,20px);background:#12312be0;border:1.5px solid #d9efdf30;backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;opacity:.38;transform:scale(.94);transition:opacity .16s,transform .16s,border-color .16s,box-shadow .16s;cursor:pointer}.wslot svg{width:62%;height:62%;fill:none;stroke:#effff5;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.wslot .wlbl{font-size:clamp(8px,1.05vmin,10px);letter-spacing:.12em;font-weight:800;color:#cde8d8}.wslot.active{opacity:1;transform:scale(1);border-color:#ffd27dd8;box-shadow:0 10px 28px #e69d2c40,inset 0 0 14px #ffd27d1c}.wslot.active svg{stroke:#fff6dc}.wslot.active .wlbl{color:#ffe09c}.wkey{position:absolute;right:5px;top:4px;font-size:clamp(8px,.95vmin,10px);font-weight:800;color:#a7d0ba;opacity:.8}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright-wrap{position:absolute;right:30px;top:28px;display:flex;align-items:center;gap:8px}.topright{padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.fs-btn{display:none;pointer-events:auto;padding:9px 12px;border-radius:30px;background:#153f38e0;border:1px solid #d9efdf44;backdrop-filter:blur(6px);color:#fff;font:750 11px Inter,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;align-items:center;gap:5px;touch-action:manipulation}.fs-btn:active{background:#235e53;transform:scale(.95)}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.wswitch{height:52px;width:72px;font-size:10px;letter-spacing:.08em;color:#ffd27d;border-color:#ffd27d66}
+@media(hover:none)and (pointer:coarse){body.started .touch-ui{display:block}.fs-btn{display:flex}.hint{display:none}.wkey{display:none}.panel{left:14px;bottom:98px}.speed{padding:8px 11px;min-width:82px;border-radius:13px}.label{font-size:7.5px}.number{font-size:22px}.unit{font-size:8.5px}}
+@media(max-width:600px){.panel{left:14px}.topright-wrap{right:14px;top:14px}}
 #joinOverlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 45%,#0b211c78,#071613c4);backdrop-filter:blur(8px);transition:opacity .35s ease}
 #joinOverlay.hidden{opacity:0;pointer-events:none}
 .join-card{width:100%;max-width:390px;background:#11312be8;border:1px solid #d9efdf3d;border-radius:24px;padding:30px 28px 26px;box-shadow:0 28px 70px #0614118c;text-align:center}
@@ -36,7 +36,7 @@
 .join-btn:hover{filter:brightness(1.06)}
 .join-btn:active{transform:scale(.98)}
 </style>
-</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div id="brandEyebrow" class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright-wrap"><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><button id="fsBtn" class="fs-btn" type="button">⛶ TAM EKRAN</button></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri &nbsp; <b>SHIFT</b> hızlan &nbsp; <b>A/D</b> yön<br><b>SOL TIK</b> bazuka &nbsp; <b>SAĞ TIK</b> etrafa bak</div></div></div><div class="vignette"></div>
+</head><body><canvas id="windHud"></canvas><div class="hud"><div class="weapon-bar"><div id="wBazooka" class="wslot active" title="Bazuka (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><path d="M8 29l24-12 6 3-2 5-24 12z"/><path d="M32 17l5-2 3 4-4 4"/><path d="M10 28l-4 2 2 5 4-2"/><path d="M21 28l2 7"/><path d="M26 26l2 6"/></svg><span class="wlbl">BAZUKA</span></div><div id="wMinigun" class="wslot" title="Minigun (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><rect x="7" y="18" width="13" height="12" rx="2"/><path d="M20 20h20M20 24h21M20 28h20"/><path d="M28 19v10M35 19v10"/><path d="M11 30l-2 7h7l1-7"/><path d="M10 18l3-5h6"/></svg><span class="wlbl">MİNİGUN</span></div></div><div class="topright-wrap"><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><button id="fsBtn" class="fs-btn" type="button">⛶ TAM EKRAN</button></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W/S</b> gaz &nbsp; <b>A/D</b> yön &nbsp; <b>SHIFT</b> hızlan &nbsp; <b>Q</b> silah<br><b>SOL TIK</b> ateş &nbsp; <b>SAĞ TIK</b> etrafa bak</div></div></div><div class="vignette"></div>
 <div id="joinOverlay">
   <div class="join-card">
     <div class="eyebrow">AÇIK YOL · ÇOK OYUNCULU</div>
@@ -49,7 +49,7 @@
 </div>
 <div class="touch-ui" oncontextmenu="return false">
   <div class="touch-group touch-left"><div class="tbtn" data-key="KeyA">◀</div><div class="tbtn" data-key="KeyD">▶</div></div>
-  <div class="touch-group touch-right"><div class="tbtn" data-key="KeyS">GERİ</div><div class="tbtn tall" data-key="KeyW,ShiftLeft">GAZ</div></div>
+  <div class="touch-group touch-right"><div class="tbtn" data-key="KeyS">GERİ</div><div style="display:flex;flex-direction:column;gap:8px"><div id="wSwitchTouch" class="tbtn wswitch">SİLAH</div><div class="tbtn tall" data-key="KeyW,ShiftLeft">GAZ</div></div></div>
 </div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -1581,19 +1581,84 @@ function spawnImpactBurst(x,y,z,nx,nz,kind,strength=1){
   }
 }
 
-// Bazooka Rockets & Compact Fiery Explosions
-const rockets=[],explosions=[];
+// Bazooka Rockets, Rapid-Fire Minigun Tracers & Compact Fiery Explosions
+const rockets=[],bullets=[],explosions=[];
 const rocketBodyGeo=new THREE.CylinderGeometry(.07,.085,.92,10);rocketBodyGeo.rotateX(Math.PI/2);
 const rocketTipGeo=new THREE.ConeGeometry(.095,.32,10);rocketTipGeo.rotateX(-Math.PI/2);
 const rocketFlameGeo=new THREE.ConeGeometry(.10,.45,8);rocketFlameGeo.rotateX(Math.PI/2);
 const rocketBodyMat=new THREE.MeshStandardMaterial({color:'#3e4637',metalness:.55,roughness:.42});
 const rocketTipMat=new THREE.MeshStandardMaterial({color:'#b83224',metalness:.35,roughness:.38});
 const rocketFlameMat=new THREE.MeshBasicMaterial({color:'#ffaa2b'});
+const bulletGeo=new THREE.CylinderGeometry(.032,.032,1.65,6);bulletGeo.rotateX(Math.PI/2);
+const bulletMat=new THREE.MeshBasicMaterial({color:'#ffe07a'});
 const expCoreGeo=new THREE.SphereGeometry(1,16,12);
 const expRingGeo=new THREE.RingGeometry(.75,1.0,28);expRingGeo.rotateX(-Math.PI/2);
 const expLight=new THREE.PointLight('#ff8c24',0,26);
 scene.add(expLight);
-let expLightTimer=0,lastFireMs=0;
+let expLightTimer=0,lastFireMs=0,lastMgFireMs=0;
+
+// Weapon Selection State ('bazooka' default, toggle with Q or mobile SİLAH button)
+let activeWeapon='bazooka';
+const wBazookaEl=document.getElementById('wBazooka'),wMinigunEl=document.getElementById('wMinigun'),wSwitchTouchEl=document.getElementById('wSwitchTouch');
+function setWeapon(w){
+  activeWeapon=w==='minigun'?'minigun':'bazooka';
+  wBazookaEl.classList.toggle('active',activeWeapon==='bazooka');
+  wMinigunEl.classList.toggle('active',activeWeapon==='minigun');
+  if(wSwitchTouchEl)wSwitchTouchEl.textContent=activeWeapon==='bazooka'?'MİNİGUN':'BAZUKA';
+}
+function toggleWeapon(){setWeapon(activeWeapon==='bazooka'?'minigun':'bazooka');}
+setWeapon('bazooka');
+wBazookaEl.addEventListener('pointerdown',e=>{e.stopPropagation();setWeapon('bazooka');});
+wMinigunEl.addEventListener('pointerdown',e=>{e.stopPropagation();setWeapon('minigun');});
+if(wSwitchTouchEl){
+  const sw=e=>{e.preventDefault();e.stopPropagation();toggleWeapon();};
+  wSwitchTouchEl.addEventListener('touchstart',sw,{passive:false});
+  wSwitchTouchEl.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')sw(e);});
+  wSwitchTouchEl.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();return false;});
+}
+
+function spawnMinigunBullet(sx,sy,sz,tx,ty,tz){
+  const m=new THREE.Mesh(bulletGeo,bulletMat);
+  m.position.set(sx,sy,sz);
+  const dir=new THREE.Vector3(tx-sx,ty-sy,tz-sz);
+  const dist=dir.length();
+  if(dist<.5)dir.set(0,0,-1);else dir.divideScalar(dist);
+  m.lookAt(tx,ty,tz);
+  scene.add(m);
+  const spd=175;
+  bullets.push({
+    mesh:m,
+    pos:new THREE.Vector3(sx,sy,sz),
+    vel:dir.multiplyScalar(spd),
+    life:Math.min(1.8,Math.max(.08,dist/spd+.08)),
+    target:new THREE.Vector3(tx,ty,tz)
+  });
+}
+
+function fireMinigunAt(clientX,clientY){
+  const now=performance.now();
+  if(!gameStarted||now-lastMgFireMs<65)return;
+  lastMgFireMs=now;
+  // Slight realistic minigun barrel spread
+  const spreadPx=10;
+  const hit=raycastClickPoint(clientX+(Math.random()-.5)*spreadPx,clientY+(Math.random()-.5)*spreadPx);
+  const sideOff=(Math.random()<.5?-.32:.32);
+  const sx=car.position.x-Math.sin(heading)*.9+Math.cos(heading)*sideOff;
+  const sy=car.position.y+1.92;
+  const sz=car.position.z-Math.cos(heading)*.9-Math.sin(heading)*sideOff;
+  spawnMinigunBullet(sx,sy,sz,hit.x,hit.y,hit.z);
+  expLight.position.set(sx,sy+.3,sz);expLight.intensity=7;expLightTimer=.05;
+  camShake=Math.max(camShake,.028);
+  // Sync minigun shot to connected multiplayer peers
+  const pkt=JSON.stringify({mg:{sx:+sx.toFixed(2),sy:+sy.toFixed(2),sz:+sz.toFixed(2),tx:+hit.x.toFixed(2),ty:+hit.y.toFixed(2),tz:+hit.z.toFixed(2)}});
+  let sentP2p=false;
+  for(const rp of remotePlayers.values()){
+    if(rp.p2pOpen&&rp.dc&&rp.dc.readyState==='open'){try{rp.dc.send(pkt);sentP2p=true;}catch(_){}}
+  }
+  if(mqttClient&&mpConnected&&!sentP2p&&remotePlayers.size>0){
+    try{mqttClient.publish(ROOM_PREFIX+myId,pkt);}catch(_){}
+  }
+}
 
 function spawnBazookaRocket(sx,sy,sz,tx,ty,tz,isLocal){
   const g=new THREE.Group();
@@ -1798,7 +1863,6 @@ let myName='';
 let gameStarted=false;
 const myHue=Math.floor(Math.random()*360);
 const mpDot=document.getElementById('mpDot'),mpStatus=document.getElementById('mpStatus');
-const brandEyebrow=document.getElementById('brandEyebrow');
 const joinOverlay=document.getElementById('joinOverlay'),nameInput=document.getElementById('nameInput'),joinErr=document.getElementById('joinErr'),startBtn=document.getElementById('startBtn');
 let mqttClient=null,mpConnected=false,lastMqttSend=0,lastP2pSend=0;
 
@@ -1818,7 +1882,6 @@ function startGame(){
   try{localStorage.setItem('ays_player_name',myName);}catch(_){}
   joinErr.textContent='';
   nameInput.classList.remove('err');
-  brandEyebrow.textContent=`AÇIK YOL · ${myName.toUpperCase()}`;
   gameStarted=true;
   document.body.classList.add('started');
   joinOverlay.classList.add('hidden');
@@ -1905,6 +1968,7 @@ function setupDataChannel(rp,dc){
       const d=JSON.parse(ev.data);
       if(d.bye){removeRemote(rp.id);return;}
       if(d.rocket){const r=d.rocket;spawnBazookaRocket(r.sx,r.sy,r.sz,r.tx,r.ty,r.tz,false);return;}
+      if(d.mg){const m=d.mg;spawnMinigunBullet(m.sx,m.sy,m.sz,m.tx,m.ty,m.tz);return;}
       pushRemoteSnapshot(rp,d,true);
     }catch(_){}
   };
@@ -2044,6 +2108,12 @@ function connectMultiplayer(brokerIdx=0){
         }
         return;
       }
+      if(d.mg){
+        if(!rp.p2pOpen||performance.now()-rp.lastP2pSeen>=400){
+          const m=d.mg;spawnMinigunBullet(m.sx,m.sy,m.sz,m.tx,m.ty,m.tz);
+        }
+        return;
+      }
       // Ignore slower MQTT relay duplicates while direct P2P WebRTC stream is active!
       if(rp.p2pOpen&&performance.now()-rp.lastP2pSeen<400){rp.lastSeen=performance.now();return;}
       pushRemoteSnapshot(rp,d,false);
@@ -2101,7 +2171,7 @@ document.addEventListener('touchend',e=>{
   if(gameStarted&&(!el||(!el.closest('#joinOverlay')&&el!==fsBtn)))e.preventDefault();
 },{passive:false,capture:true});
 
-for(const btn of document.querySelectorAll('.tbtn')){
+for(const btn of document.querySelectorAll('.tbtn[data-key]')){
   const codes=btn.dataset.key.split(',');
   const down=e=>{e.preventDefault();e.stopPropagation();for(const c of codes)keys.add(c);btn.classList.add('active')};
   const up=e=>{e.preventDefault();e.stopPropagation();for(const c of codes)keys.delete(c);btn.classList.remove('active')};
@@ -2113,13 +2183,17 @@ for(const btn of document.querySelectorAll('.tbtn')){
 }
 
 // Unlocked Mouse & Touch Controls:
-// Left-click (desktop) or tap (mobile) fires bazooka straight where you click/tap!
-// Hold Right-Click + drag on desktop smoothly looks around ±55° (mobile camera stays fixed behind car)
+// Bazooka: Left-click (desktop) or tap (mobile) fires rocket (0.7s delay)
+// Minigun: Hold Left-click (desktop) or hold finger on screen (mobile) sprays continuous rapid fire!
+// Press Q (desktop) or tap SİLAH button (mobile) to switch weapons; Hold RMB on desktop to look ±55°
 const MAX_LOOK=55*Math.PI/180;
 let lookYaw=0,smoothLookYaw=0,isLookingAround=false,lastLookX=0;
+let mgFiring=false,mgPointerId=null,mgClientX=innerWidth*.5,mgClientY=innerHeight*.5;
 
 addEventListener('mousemove',e=>{
-  if(!gameStarted||!isLookingAround)return;
+  if(!gameStarted)return;
+  if(mgFiring&&mgPointerId==='mouse'){mgClientX=e.clientX;mgClientY=e.clientY;}
+  if(!isLookingAround)return;
   const dx=e.clientX-lastLookX;lastLookX=e.clientX;
   lookYaw=Math.max(-MAX_LOOK,Math.min(MAX_LOOK,lookYaw+dx*.0042));
 });
@@ -2132,10 +2206,26 @@ renderer.domElement.addEventListener('pointerdown',e=>{
       return;
     }
     if(e.button===0){
-      fireBazookaAt(e.clientX,e.clientY);
+      if(activeWeapon==='bazooka'){
+        fireBazookaAt(e.clientX,e.clientY);
+      }else{
+        mgFiring=true;mgPointerId='mouse';mgClientX=e.clientX;mgClientY=e.clientY;
+        fireMinigunAt(mgClientX,mgClientY);
+      }
     }
   }else if(e.pointerType==='touch'){
-    fireBazookaAt(e.clientX,e.clientY);
+    if(activeWeapon==='bazooka'){
+      fireBazookaAt(e.clientX,e.clientY);
+    }else{
+      mgFiring=true;mgPointerId=e.pointerId;mgClientX=e.clientX;mgClientY=e.clientY;
+      fireMinigunAt(mgClientX,mgClientY);
+    }
+  }
+});
+addEventListener('pointermove',e=>{
+  if(!gameStarted||!mgFiring)return;
+  if(e.pointerType==='touch'&&e.pointerId===mgPointerId){
+    mgClientX=e.clientX;mgClientY=e.clientY;
   }
 });
 renderer.domElement.addEventListener('contextmenu',e=>{if(gameStarted)e.preventDefault();});
@@ -2144,10 +2234,18 @@ addEventListener('pointerup',e=>{
     isLookingAround=false;
     lookYaw=0;
   }
+  if(e.pointerType==='mouse'&&e.button===0&&mgPointerId==='mouse'){mgFiring=false;mgPointerId=null;}
+  if(e.pointerType==='touch'&&e.pointerId===mgPointerId){mgFiring=false;mgPointerId=null;}
 });
-addEventListener('pointercancel',()=>{isLookingAround=false;lookYaw=0;});
+addEventListener('pointercancel',e=>{
+  isLookingAround=false;lookYaw=0;
+  if(e.pointerId===mgPointerId||mgPointerId==='mouse'){mgFiring=false;mgPointerId=null;}
+});
+addEventListener('blur',()=>{mgFiring=false;mgPointerId=null;isLookingAround=false;lookYaw=0;});
 addEventListener('keydown',e=>{
-  if(gameStarted&&e.code==='KeyC')lookYaw=0;
+  if(!gameStarted)return;
+  if(e.code==='KeyQ'&&!e.repeat)toggleWeapon();
+  else if(e.code==='KeyC')lookYaw=0;
 });
 
 let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,knockVx=0,knockVz=0,heading=spawnHeading,grounded=true,tumbling=false,rockLaunchCd=0,treeLaunchCd=0,mountainHitCd=0,structHitCd=0,lastSupport=terrainHeight(mySpawn.x,mySpawn.z),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
@@ -2798,6 +2896,37 @@ function frame(){
     }
   }
   if(impDirty){impGeo.attributes.position.needsUpdate=true;impGeo.attributes.color.needsUpdate=true;}
+
+  // Continuous Minigun rapid fire while mouse/finger is held down
+  if(mgFiring&&activeWeapon==='minigun')fireMinigunAt(mgClientX,mgClientY);
+
+  // Simulate flying minigun tracer bullets & crisp mini-impact sparks
+  for(let i=bullets.length-1;i>=0;i--){
+    const b=bullets[i];
+    b.life-=dt;
+    b.pos.addScaledVector(b.vel,dt);
+    b.mesh.position.copy(b.pos);
+    let hit=b.life<=0||b.pos.y<=terrainHeight(b.pos.x,b.pos.z)+.12||b.pos.distanceToSquared(b.target)<5;
+    let hitKind='rock';
+    if(!hit&&mountainEdgeDist(b.pos.x,b.pos.z).d>=0){hit=true;hitKind='mountain';}
+    if(!hit){
+      for(const st of structures){
+        if(Math.abs(b.pos.x-st.x)<st.hx+.3&&Math.abs(b.pos.z-st.z)<st.hz+.3&&b.pos.y<st.topY){hit=true;hitKind=st.isStone?'hut':'tent';break;}
+      }
+    }
+    if(!hit){
+      for(const rp of remotePlayers.values()){
+        if(rp.hasState&&b.pos.distanceToSquared(rp.group.position)<6){hit=true;hitKind='car';break;}
+      }
+    }
+    if(hit){
+      const hy=Math.max(b.pos.y,terrainHeight(b.pos.x,b.pos.z)+.15);
+      spawnImpactBurst(b.pos.x,hy,b.pos.z,0,0,hitKind==='rock'?'fire':hitKind,.38);
+      if(Math.random()<.55)spawnSandGrain(b.pos.x,hy,b.pos.z,(Math.random()-.5)*4,2.2+Math.random()*3,(Math.random()-.5)*4,.32);
+      scene.remove(b.mesh);
+      bullets.splice(i,1);
+    }
+  }
 
   // Simulate flying bazooka rockets & smoke trail + impact detonation
   for(let i=rockets.length-1;i>=0;i--){
