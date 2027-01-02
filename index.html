@@ -394,7 +394,7 @@ for(const o of oases){
 // ---------------------------------------------------------------------------
 // 3D Scrolling Sand Granules & Desert Pebbles Field around the Car (InstancedMesh)
 // ---------------------------------------------------------------------------
-const GRAIN_COUNT=2200,GRAIN_SPAN=32;
+const GRAIN_COUNT=1800,GRAIN_SPAN=32;
 const grainGeo=new THREE.DodecahedronGeometry(.032,0);
 const grainMat=new THREE.MeshStandardMaterial({roughness:.88,metalness:.05,envMapIntensity:.2});
 const grainField=new THREE.InstancedMesh(grainGeo,grainMat,GRAIN_COUNT);
@@ -405,26 +405,31 @@ const _dummy=new THREE.Object3D();
 for(let i=0;i<GRAIN_COUNT;i++){
   const ox=(Math.random()-.5)*GRAIN_SPAN,oz=(Math.random()-.5)*GRAIN_SPAN;
   const s=.45+Math.random()*1.65,sy=s*(.35+Math.random()*.45);
-  grainData.push({ox,oz,sx:s,sy,sz:s*(.7+Math.random()*.6),ry:Math.random()*Math.PI*2,rx:Math.random()*.6});
+  grainData.push({wx:1e9,wz:1e9,ox,oz,sx:s,sy,sz:s*(.7+Math.random()*.6),ry:Math.random()*Math.PI*2,rx:Math.random()*.6});
   grainField.setColorAt(i,grainPalette[i%grainPalette.length]);
 }
 grainField.instanceColor.needsUpdate=true;
 grainField.frustumCulled=false;
 scene.add(grainField);
 
+// Incremental O(delta) grain field updater: ONLY recomputes the few grains that actually wrap past the 32m edge!
 function updateGrainField(cx,cz){
+  const half=GRAIN_SPAN*.5;
+  let dirty=false;
   for(let i=0;i<GRAIN_COUNT;i++){
     const g=grainData[i];
-    const wx=g.ox-Math.round((g.ox-cx)/GRAIN_SPAN)*GRAIN_SPAN;
-    const wz=g.oz-Math.round((g.oz-cz)/GRAIN_SPAN)*GRAIN_SPAN;
-    const wy=terrainHeight(wx,wz)+.012;
-    _dummy.position.set(wx,wy,wz);
+    if(Math.abs(g.wx-cx)<=half&&Math.abs(g.wz-cz)<=half)continue;
+    g.wx=g.ox-Math.round((g.ox-cx)/GRAIN_SPAN)*GRAIN_SPAN;
+    g.wz=g.oz-Math.round((g.oz-cz)/GRAIN_SPAN)*GRAIN_SPAN;
+    const wy=terrainHeight(g.wx,g.wz)+.012;
+    _dummy.position.set(g.wx,wy,g.wz);
     _dummy.rotation.set(g.rx,g.ry,0);
     _dummy.scale.set(g.sx,g.sy,g.sz);
     _dummy.updateMatrix();
     grainField.setMatrixAt(i,_dummy.matrix);
+    dirty=true;
   }
-  grainField.instanceMatrix.needsUpdate=true;
+  if(dirty)grainField.instanceMatrix.needsUpdate=true;
 }
 
 // ---------------------------------------------------------------------------
@@ -1786,9 +1791,9 @@ function startGame(){
   mpStatus.textContent='BAĞLANIYOR...';
   connectMultiplayer(0);
   // Lock mouse into the game on desktop so the crosshair becomes our aiming cursor (ESC unlocks!)
-  if(matchMedia('(hover:hover)').matches&&renderer.domElement.requestPointerLock){
+  if(matchMedia('(hover:hover)').matches){
     aimX=innerWidth*.5;aimY=innerHeight*.53;updateCrosshairUi();
-    try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}
+    requestGamePointerLock();
   }
 }
 startBtn.addEventListener('click',startGame);
@@ -2069,8 +2074,17 @@ function updateCrosshairUi(){
   crosshairEl.style.transform=`translate3d(${aimX}px,${aimY}px,0)`;
 }
 updateCrosshairUi();
-function isMouseLocked(){return document.pointerLockElement===renderer.domElement;}
+function requestGamePointerLock(){
+  if(!renderer.domElement.requestPointerLock)return;
+  try{
+    const p=renderer.domElement.requestPointerLock({unadjustedMovement:true});
+    if(p&&p.catch)p.catch(()=>{try{renderer.domElement.requestPointerLock();}catch(_){}});
+  }catch(_){
+    try{renderer.domElement.requestPointerLock();}catch(_){}
+  }
+}
 
+function isMouseLocked(){return document.pointerLockElement===renderer.domElement;}
 document.addEventListener('pointerlockchange',()=>{
   const locked=isMouseLocked();
   crosshairEl.classList.toggle('locked',locked);
@@ -2112,9 +2126,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{
         aimX=Math.max(14,Math.min(innerWidth-14,e.clientX));
         aimY=Math.max(14,Math.min(innerHeight-14,e.clientY));
         updateCrosshairUi();
-        if(renderer.domElement.requestPointerLock){
-          try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}
-        }
+        requestGamePointerLock();
       }
     }
   }else if(e.pointerType==='touch'){
