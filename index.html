@@ -22,7 +22,7 @@
 .join-btn:hover{filter:brightness(1.06)}
 .join-btn:active{transform:scale(.98)}
 </style>
-</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div id="brandEyebrow" class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><div id="crosshair" class="crosshair"><span class="ch-dot"></span></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri &nbsp; <b>SHIFT</b> hızlan<br><b>A</b> sola &nbsp; <b>D</b> sağa &nbsp; <b>SOL TIK</b> bazuka &nbsp; <b>ESC</b> fare</div></div></div><div class="vignette"></div>
+</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div id="brandEyebrow" class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><div id="crosshair" class="crosshair"><span class="ch-dot"></span></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri &nbsp; <b>SHIFT</b> hızlan &nbsp; <b>A/D</b> yön<br><b>SOL TIK</b> bazuka &nbsp; <b>SAĞ TIK</b> etrafa bak &nbsp; <b>ESC</b> fare</div></div></div><div class="vignette"></div>
 <div id="joinOverlay">
   <div class="join-card">
     <div class="eyebrow">AÇIK YOL · ÇOK OYUNCULU</div>
@@ -2057,24 +2057,18 @@ for(const btn of document.querySelectorAll('.tbtn')){
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 }
 
-// Locked Mouse Crosshair-Cursor + ±55° Car-Centered Horizontal Orbit Camera
-// When locked: the crosshair IS your mouse cursor; moving the mouse moves the crosshair & turns camera ±55°;
-// left-clicking fires the bazooka straight where the crosshair points; ESC unlocks and restores normal cursor!
+// Locked Mouse Precision Crosshair Aiming + Right-Click-Hold ±55° Car-Centered Look-Around!
+// Normal mouse move = rock-steady precision crosshair aiming (zero camera drift while aiming!)
+// Hold Right-Click + move mouse = smooth ±55° look-around around the car (glides back to center on release)
 const MAX_LOOK=55*Math.PI/180;
 const crosshairEl=document.getElementById('crosshair');
 let aimX=innerWidth*.5,aimY=innerHeight*.53;
-let lookYaw=0,smoothLookYaw=0,isTouchDragging=false,lastTouchX=0;
+let lookYaw=0,smoothLookYaw=0,isLookingAround=false,isTouchDragging=false,lastTouchX=0;
 let touchStartX=0,touchStartY=0,touchStartTime=0;
 
 function updateCrosshairUi(){
   crosshairEl.style.left=aimX+'px';
   crosshairEl.style.top=aimY+'px';
-}
-function updateLookFromAimX(){
-  const nx=(aimX/Math.max(1,innerWidth))*2-1;
-  const dead=.12;
-  const mag=Math.abs(nx)<=dead?0:(Math.abs(nx)-dead)/(1-dead);
-  lookYaw=Math.sign(nx)*Math.pow(mag,1.25)*MAX_LOOK;
 }
 function isMouseLocked(){return document.pointerLockElement===renderer.domElement;}
 
@@ -2082,6 +2076,7 @@ document.addEventListener('pointerlockchange',()=>{
   const locked=isMouseLocked();
   crosshairEl.classList.toggle('locked',locked);
   if(!locked){
+    isLookingAround=false;
     aimX=innerWidth*.5;aimY=innerHeight*.53;
     lookYaw=0;
     updateCrosshairUi();
@@ -2093,26 +2088,33 @@ document.addEventListener('pointerlockchange',()=>{
 addEventListener('mousemove',e=>{
   if(!gameStarted)return;
   if(isMouseLocked()){
-    aimX=Math.max(14,Math.min(innerWidth-14,aimX+e.movementX));
-    aimY=Math.max(14,Math.min(innerHeight-14,aimY+e.movementY));
-    updateCrosshairUi();
-    updateLookFromAimX();
+    if(isLookingAround){
+      lookYaw=Math.max(-MAX_LOOK,Math.min(MAX_LOOK,lookYaw+e.movementX*.0032));
+    }else{
+      aimX=Math.max(14,Math.min(innerWidth-14,aimX+e.movementX));
+      aimY=Math.max(14,Math.min(innerHeight-14,aimY+e.movementY));
+      updateCrosshairUi();
+    }
   }
 });
 
 renderer.domElement.addEventListener('pointerdown',e=>{
   if(!gameStarted)return;
-  if(e.pointerType==='mouse'&&e.button===0){
-    if(isMouseLocked()){
-      fireBazookaAt(aimX,aimY);
-    }else{
-      // Re-lock mouse into the game starting crosshair at clicked point
-      aimX=Math.max(14,Math.min(innerWidth-14,e.clientX));
-      aimY=Math.max(14,Math.min(innerHeight-14,e.clientY));
-      updateCrosshairUi();
-      updateLookFromAimX();
-      if(renderer.domElement.requestPointerLock){
-        try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}
+  if(e.pointerType==='mouse'){
+    if(e.button===2){
+      isLookingAround=true;
+      return;
+    }
+    if(e.button===0){
+      if(isMouseLocked()){
+        fireBazookaAt(aimX,aimY);
+      }else{
+        aimX=Math.max(14,Math.min(innerWidth-14,e.clientX));
+        aimY=Math.max(14,Math.min(innerHeight-14,e.clientY));
+        updateCrosshairUi();
+        if(renderer.domElement.requestPointerLock){
+          try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(_){}
+        }
       }
     }
   }else if(e.pointerType==='touch'){
@@ -2120,10 +2122,12 @@ renderer.domElement.addEventListener('pointerdown',e=>{
     touchStartX=e.clientX;touchStartY=e.clientY;touchStartTime=performance.now();
   }
 });
-renderer.domElement.addEventListener('contextmenu',e=>{
-  if(gameStarted){e.preventDefault();aimX=innerWidth*.5;aimY=innerHeight*.53;lookYaw=0;updateCrosshairUi();}
-});
+renderer.domElement.addEventListener('contextmenu',e=>{if(gameStarted)e.preventDefault();});
 addEventListener('pointerup',e=>{
+  if(e.pointerType==='mouse'&&e.button===2){
+    isLookingAround=false;
+    lookYaw=0; // smoothly glides camera back behind the car when releasing RMB
+  }
   if(gameStarted&&e.pointerType==='touch'&&isTouchDragging){
     if(Math.hypot(e.clientX-touchStartX,e.clientY-touchStartY)<14&&performance.now()-touchStartTime<260){
       fireBazookaAt(e.clientX,e.clientY);
@@ -2131,7 +2135,7 @@ addEventListener('pointerup',e=>{
   }
   isTouchDragging=false;
 });
-addEventListener('pointercancel',()=>{isTouchDragging=false;});
+addEventListener('pointercancel',()=>{isLookingAround=false;lookYaw=0;isTouchDragging=false;});
 addEventListener('pointermove',e=>{
   if(!gameStarted||!isTouchDragging||e.pointerType!=='touch')return;
   const dx=e.clientX-lastTouchX;lastTouchX=e.clientX;
@@ -2139,6 +2143,7 @@ addEventListener('pointermove',e=>{
 });
 addEventListener('keydown',e=>{
   if(e.code==='Escape'){
+    isLookingAround=false;lookYaw=0;
     if(isMouseLocked()&&document.exitPointerLock){try{document.exitPointerLock();}catch(_){}}
     document.body.style.cursor='default';
     renderer.domElement.style.cursor='default';
