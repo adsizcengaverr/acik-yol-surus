@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Boş Alan — Sürüş</title>
 <script>
 (function(){
-  var V='20270102-1504';
+  var V='20270102-1510';
   if(location.search.indexOf('_r=')!==-1&&history.replaceState){
     history.replaceState(null,'',location.pathname+location.hash);
   }
@@ -2316,7 +2316,7 @@ nameInput.addEventListener('keydown',e=>{
 
 const ROOM_PREFIX='acik-yol-surus/v1/desert/p/';
 const SIG_PREFIX='acik-yol-surus/v1/desert/sig/';
-const RTC_CFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+const RTC_CFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
 
 function updateMpHud(){
   const total=1+remotePlayers.size;
@@ -2350,16 +2350,20 @@ function pushRemoteSnapshot(rp,d,viaP2p){
   // Drop stale out-of-order UDP packets
   if(rp.lastSenderT!==null&&senderT<=rp.lastSenderT)return;
   rp.lastSenderT=senderT;
-  // Smoothly align sender monotonic clock to local monotonic clock (absorbs jitter!)
+  // Strictly causal clock alignment: a packet can NEVER belong to the future (> now)!
+  // This eliminates future-buffered clock drift that caused 1-1.5s playback lag.
   const sampleOffset=now-senderT;
-  if(rp.clockOffset===null)rp.clockOffset=sampleOffset;
-  else{
-    // Prefer lower-latency samples (min-filter bias) to keep clock tight against spikes
-    const alpha=sampleOffset<rp.clockOffset?.25:.04;
-    rp.clockOffset+=(sampleOffset-rp.clockOffset)*alpha;
+  if(rp.clockOffset===null||sampleOffset<rp.clockOffset){
+    rp.clockOffset=sampleOffset;
+  }else if(sampleOffset-rp.clockOffset>90){
+    rp.clockOffset+=(sampleOffset-rp.clockOffset)*.35;
+  }else{
+    rp.clockOffset+=(sampleOffset-rp.clockOffset)*.08;
   }
+  let localT=senderT+rp.clockOffset;
+  if(localT>now)localT=now;
   const snap={
-    localT:senderT+rp.clockOffset,
+    localT,
     pos:new THREE.Vector3(d.x,d.y,d.z),
     vel:new THREE.Vector3(d.vx||0,d.vy||0,d.vz||0),
     quat:new THREE.Quaternion().setFromEuler(new THREE.Euler(d.rx||0,d.ry||0,d.rz||0,'YXZ')),
@@ -2367,7 +2371,8 @@ function pushRemoteSnapshot(rp,d,viaP2p){
     steer:d.s||0
   };
   rp.snaps.push(snap);
-  if(rp.snaps.length>14)rp.snaps.shift();
+  // Keep buffer lean (max 6 recent snapshots, purge anything >350ms old)
+  while(rp.snaps.length>6||(rp.snaps.length>2&&now-rp.snaps[0].localT>350))rp.snaps.shift();
   rp.v=snap.v;rp.steer=snap.steer;
   rp.lastSeen=now;
   if(viaP2p)rp.lastP2pSeen=now;
@@ -2385,7 +2390,13 @@ function sendSignal(toId,payload){
 
 function setupDataChannel(rp,dc){
   rp.dc=dc;
-  dc.onopen=()=>{rp.p2pOpen=true;updateMpHud();};
+  dc.onopen=()=>{
+    rp.p2pOpen=true;
+    // Flush any older MQTT-buffered clock offset so direct P2P starts with near-zero latency
+    rp.clockOffset=null;
+    if(rp.snaps.length>1)rp.snaps=rp.snaps.slice(-1);
+    updateMpHud();
+  };
   dc.onclose=()=>{rp.p2pOpen=false;updateMpHud();};
   dc.onerror=()=>{rp.p2pOpen=false;updateMpHud();};
   dc.onmessage=ev=>{
@@ -3218,7 +3229,7 @@ function frame(){
   steerVisual+=(steer*.38-steerVisual)*Math.min(1,dt*10);
   for(let i=0;i<wheelMeshes.length;i++){const wheel=wheelMeshes[i];wheel.rotation.x-=velocity*dt/wheelRadius;if(i===0||i===2)wheel.rotation.y=steerVisual}
 
-  // Broadcast local car state: 30 Hz direct P2P WebRTC (UDP-style) + adaptive MQTT fallback/discovery
+  // Broadcast local car state: 40 Hz direct P2P WebRTC (UDP-style) + 25 Hz MQTT fallback (plus instant burst on launch!)
   const nowMs=performance.now();
   const buildStatePacket=()=>JSON.stringify({
     t:Math.round(nowMs),n:myName,c:myHue,hp:Math.round(myHp),
@@ -3229,9 +3240,10 @@ function frame(){
   });
   let stateStr=null,hasNonP2pPeer=false;
   for(const rp of remotePlayers.values())if(!rp.p2pOpen){hasNonP2pPeer=true;break;}
+  const urgentBurst=!grounded&&Math.abs(verticalVelocity)>10;
 
-  // Direct WebRTC DataChannel at 30 Hz (~33ms) for zero-jitter local/internet P2P sync!
-  if(nowMs-lastP2pSend>=33){
+  // Direct WebRTC DataChannel at 40 Hz (~25ms) for real-time zero-lag P2P sync!
+  if(nowMs-lastP2pSend>=(urgentBurst?18:25)){
     for(const rp of remotePlayers.values()){
       if(rp.p2pOpen&&rp.dc&&rp.dc.readyState==='open'){
         if(!stateStr)stateStr=buildStatePacket();
@@ -3240,20 +3252,20 @@ function frame(){
     }
     if(stateStr)lastP2pSend=nowMs;
   }
-  // MQTT: 14 Hz when any peer needs relay fallback, or light 1 Hz discovery beacon when all peers are on P2P!
-  const mqttInterval=(remotePlayers.size===0||hasNonP2pPeer)?72:1000;
+  // MQTT: 25 Hz (~40ms) when any peer needs relay fallback, or light 1 Hz discovery beacon when all peers are on P2P!
+  const mqttInterval=(remotePlayers.size===0||hasNonP2pPeer)?(urgentBurst?32:42):1000;
   if(mqttClient&&mpConnected&&nowMs-lastMqttSend>=mqttInterval){
     lastMqttSend=nowMs;
     if(!stateStr)stateStr=buildStatePacket();
     mqttClient.publish(ROOM_PREFIX+myId,stateStr);
   }
 
-  // Smooth Hermite Snapshot Interpolation + Velocity Dead-Reckoning (zero stop-and-teleport!)
-  const smoothGain=1-Math.exp(-dt*22);
+  // Ultra-low-latency Hermite Interpolation + Gravity-Aware Dead-Reckoning
+  const smoothGain=1-Math.exp(-dt*38);
   for(const [id,rp] of remotePlayers){
     if(nowMs-rp.lastSeen>6000){removeRemote(id);continue;}
-    // Retry WebRTC P2P handshake once if initial signaling missed
-    if(myId<id&&!rp.p2pOpen&&rp.p2pRetries<2&&nowMs-rp.p2pTryTime>5000){
+    // Retry WebRTC P2P handshake quickly if initial signaling missed
+    if(myId<id&&!rp.p2pOpen&&rp.p2pRetries<4&&nowMs-rp.p2pTryTime>2800){
       rp.p2pRetries++;
       try{if(rp.dc)rp.dc.close();if(rp.pc)rp.pc.close();}catch(_){}
       rp.pc=null;rp.dc=null;rp.iceQueue.length=0;
@@ -3261,7 +3273,7 @@ function frame(){
     }
     if(!rp.hasState||rp.snaps.length===0)continue;
 
-    const renderDelay=rp.p2pOpen?55:135;
+    const renderDelay=rp.p2pOpen?26:52;
     const renderT=nowMs-renderDelay;
     const snaps=rp.snaps;
     let s0=snaps[0],s1=snaps[snaps.length-1];
@@ -3270,13 +3282,14 @@ function frame(){
       _targetP.copy(snaps[0].pos);
       _targetQ.copy(snaps[0].quat);
     }else if(renderT>=s1.localT){
-      // Smooth velocity dead-reckoning extrapolation (never freezes between packets!)
-      const extDt=Math.min(.32,(renderT-s1.localT)/1000);
+      // Gravity-aware velocity dead-reckoning (keeps jumps & flips synced in real time!)
+      const extDt=Math.min(.18,(renderT-s1.localT)/1000);
       _targetP.copy(s1.pos).addScaledVector(s1.vel,extDt);
-      if(Math.abs(s1.vel.y)<.5){
-        const gh=terrainHeight(_targetP.x,_targetP.z);
-        _targetP.y=Math.max(gh,_targetP.y);
+      if(Math.abs(s1.vel.y)>.6){
+        _targetP.y-=.5*46*extDt*extDt;
       }
+      const gh=terrainHeight(_targetP.x,_targetP.z);
+      if(_targetP.y<gh)_targetP.y=gh;
       _targetQ.copy(s1.quat);
     }else{
       // Find bracketing snapshots [s0, s1] and evaluate C1-continuous Cubic Hermite spline!
