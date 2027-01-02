@@ -2063,8 +2063,7 @@ for(const btn of document.querySelectorAll('.tbtn')){
 const MAX_LOOK=55*Math.PI/180;
 const crosshairEl=document.getElementById('crosshair');
 let aimX=innerWidth*.5,aimY=innerHeight*.53;
-let lookYaw=0,smoothLookYaw=0,isLookingAround=false,isTouchDragging=false,lastTouchX=0;
-let touchStartX=0,touchStartY=0,touchStartTime=0;
+let lookYaw=0,smoothLookYaw=0,isLookingAround=false;
 
 function updateCrosshairUi(){
   crosshairEl.style.left=aimX+'px';
@@ -2118,8 +2117,8 @@ renderer.domElement.addEventListener('pointerdown',e=>{
       }
     }
   }else if(e.pointerType==='touch'){
-    isTouchDragging=true;lastTouchX=e.clientX;
-    touchStartX=e.clientX;touchStartY=e.clientY;touchStartTime=performance.now();
+    // Mobile: camera stays fixed behind the car; tapping fires bazooka right where you tap!
+    fireBazookaAt(e.clientX,e.clientY);
   }
 });
 renderer.domElement.addEventListener('contextmenu',e=>{if(gameStarted)e.preventDefault();});
@@ -2128,19 +2127,8 @@ addEventListener('pointerup',e=>{
     isLookingAround=false;
     lookYaw=0; // smoothly glides camera back behind the car when releasing RMB
   }
-  if(gameStarted&&e.pointerType==='touch'&&isTouchDragging){
-    if(Math.hypot(e.clientX-touchStartX,e.clientY-touchStartY)<14&&performance.now()-touchStartTime<260){
-      fireBazookaAt(e.clientX,e.clientY);
-    }
-  }
-  isTouchDragging=false;
 });
-addEventListener('pointercancel',()=>{isLookingAround=false;lookYaw=0;isTouchDragging=false;});
-addEventListener('pointermove',e=>{
-  if(!gameStarted||!isTouchDragging||e.pointerType!=='touch')return;
-  const dx=e.clientX-lastTouchX;lastTouchX=e.clientX;
-  lookYaw=Math.max(-MAX_LOOK,Math.min(MAX_LOOK,lookYaw+dx*.0055));
-});
+addEventListener('pointercancel',()=>{isLookingAround=false;lookYaw=0;});
 addEventListener('keydown',e=>{
   if(e.code==='Escape'){
     isLookingAround=false;lookYaw=0;
