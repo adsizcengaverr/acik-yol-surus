@@ -33,9 +33,9 @@
     <button id="startBtn" class="join-btn" type="button">OYUNA BAŞLA</button>
   </div>
 </div>
-<div class="touch-ui">
-  <div class="touch-group touch-left"><button class="tbtn" data-key="KeyA">◀</button><button class="tbtn" data-key="KeyD">▶</button></div>
-  <div class="touch-group touch-right"><button class="tbtn" data-key="KeyS">GERİ</button><div style="display:flex;flex-direction:column;gap:8px"><button class="tbtn boost" data-key="ShiftLeft">TURBO</button><button class="tbtn tall" data-key="KeyW">GAZ</button></div></div>
+<div class="touch-ui" oncontextmenu="return false">
+  <div class="touch-group touch-left"><div class="tbtn" data-key="KeyA">◀</div><div class="tbtn" data-key="KeyD">▶</div></div>
+  <div class="touch-group touch-right"><div class="tbtn" data-key="KeyS">GERİ</div><div style="display:flex;flex-direction:column;gap:8px"><div class="tbtn boost" data-key="ShiftLeft">TURBO</div><div class="tbtn tall" data-key="KeyW">GAZ</div></div></div>
 </div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -2079,7 +2079,12 @@ document.addEventListener('selectstart',e=>{
   if(gameStarted&&e.target!==nameInput)e.preventDefault();
 },{capture:true});
 document.addEventListener('touchstart',e=>{
-  if(gameStarted&&!e.target.closest('#joinOverlay')&&e.target!==fsBtn)e.preventDefault();
+  const el=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentElement;
+  if(gameStarted&&(!el||(!el.closest('#joinOverlay')&&el!==fsBtn)))e.preventDefault();
+},{passive:false,capture:true});
+document.addEventListener('touchend',e=>{
+  const el=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentElement;
+  if(gameStarted&&(!el||(!el.closest('#joinOverlay')&&el!==fsBtn)))e.preventDefault();
 },{passive:false,capture:true});
 
 for(const btn of document.querySelectorAll('.tbtn')){
@@ -2087,12 +2092,10 @@ for(const btn of document.querySelectorAll('.tbtn')){
   const down=e=>{e.preventDefault();e.stopPropagation();keys.add(code);btn.classList.add('active')};
   const up=e=>{e.preventDefault();e.stopPropagation();keys.delete(code);btn.classList.remove('active')};
   btn.addEventListener('touchstart',down,{passive:false});
+  btn.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation();},{passive:false});
   btn.addEventListener('touchend',up,{passive:false});
   btn.addEventListener('touchcancel',up,{passive:false});
-  btn.addEventListener('pointerdown',down);
-  btn.addEventListener('pointerup',up);
-  btn.addEventListener('pointercancel',up);
-  btn.addEventListener('pointerleave',up);
+  btn.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();return false;});
 }
 
 // Unlocked Mouse & Touch Controls:
