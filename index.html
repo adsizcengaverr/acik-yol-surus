@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Boş Alan — Sürüş</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>Boş Alan — Sürüş</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright{position:absolute;right:30px;top:28px;padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.crosshair{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;opacity:.38;pointer-events:none;z-index:12;will-change:transform;transition:opacity .12s}.crosshair .ch-inner{position:relative;width:100%;height:100%;transition:transform .09s}.crosshair .ch-inner:before,.crosshair .ch-inner:after{content:'';position:absolute;background:#fff;box-shadow:0 0 6px #071915cc}.crosshair .ch-inner:before{left:12px;top:0;width:2px;height:26px}.crosshair .ch-inner:after{top:12px;left:0;height:2px;width:26px}.crosshair .ch-dot{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#ffd27d;transform:translate(-50%,-50%);box-shadow:0 0 8px #ffaa2b}.crosshair.locked{opacity:.95}.crosshair.cooling{opacity:.45}.crosshair.cooling .ch-inner{transform:scale(.82)}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;left:34px;top:28px}.eyebrow{font-size:10px;letter-spacing:.24em;font-weight:800;color:#effff5b8}.brand h1{margin:7px 0 0;font-size:23px;letter-spacing:-.06em;font-weight:750}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright-wrap{position:absolute;right:30px;top:28px;display:flex;align-items:center;gap:8px}.topright{padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.fs-btn{display:none;pointer-events:auto;padding:9px 12px;border-radius:30px;background:#153f38e0;border:1px solid #d9efdf44;backdrop-filter:blur(6px);color:#fff;font:750 11px Inter,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;align-items:center;gap:5px;touch-action:manipulation}.fs-btn:active{background:#235e53;transform:scale(.95)}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.boost{height:52px;width:72px;font-size:11px;letter-spacing:.1em;color:#ffd27d}
-@media(hover:none)and (pointer:coarse){body.started .touch-ui{display:block}.hint{display:none}.panel{bottom:108px}}
-@media(max-width:600px){.brand{left:20px;top:20px}.panel{left:20px}.topright{right:18px;top:20px}}
+@media(hover:none)and (pointer:coarse){body.started .touch-ui{display:block}.fs-btn{display:flex}.hint{display:none}.panel{bottom:108px}}
+@media(max-width:600px){.brand{left:20px;top:20px}.panel{left:20px}.topright-wrap{right:16px;top:18px}}
 #joinOverlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 45%,#0b211c78,#071613c4);backdrop-filter:blur(8px);transition:opacity .35s ease}
 #joinOverlay.hidden{opacity:0;pointer-events:none}
 .join-card{width:100%;max-width:390px;background:#11312be8;border:1px solid #d9efdf3d;border-radius:24px;padding:30px 28px 26px;box-shadow:0 28px 70px #0614118c;text-align:center}
@@ -22,7 +22,7 @@
 .join-btn:hover{filter:brightness(1.06)}
 .join-btn:active{transform:scale(.98)}
 </style>
-</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div id="brandEyebrow" class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><div id="crosshair" class="crosshair"><div class="ch-inner"><span class="ch-dot"></span></div></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri &nbsp; <b>SHIFT</b> hızlan &nbsp; <b>A/D</b> yön<br><b>SOL TIK</b> bazuka &nbsp; <b>SAĞ TIK</b> etrafa bak &nbsp; <b>ESC</b> fare</div></div></div><div class="vignette"></div>
+</head><body><canvas id="windHud"></canvas><div class="hud"><div class="brand"><div id="brandEyebrow" class="eyebrow">AÇIK YOL · 01</div><h1>Biraz dolaş.</h1></div><div class="topright-wrap"><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><button id="fsBtn" class="fs-btn" type="button">⛶ TAM EKRAN</button></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W</b> ileri &nbsp; <b>S</b> geri &nbsp; <b>SHIFT</b> hızlan &nbsp; <b>A/D</b> yön<br><b>SOL TIK</b> bazuka &nbsp; <b>SAĞ TIK</b> etrafa bak</div></div></div><div class="vignette"></div>
 <div id="joinOverlay">
   <div class="join-card">
     <div class="eyebrow">AÇIK YOL · ÇOK OYUNCULU</div>
@@ -44,16 +44,36 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+const isMobile=matchMedia('(hover:none) and (pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+// Mobile/Tablet Fullscreen Toggle Button
+const fsBtn=document.getElementById('fsBtn');
+function isFullScreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function updateFsUi(){fsBtn.textContent=isFullScreen()?'✕ ÇIK':'⛶ TAM EKRAN';}
+fsBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  const el=document.documentElement;
+  if(!isFullScreen()){
+    const req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(req){try{const p=req.call(el);if(p&&p.catch)p.catch(()=>{});}catch(_){}}
+  }else{
+    const ex=document.exitFullscreen||document.webkitExitFullscreen;
+    if(ex){try{ex.call(document);}catch(_){}}
+  }
+});
+document.addEventListener('fullscreenchange',updateFsUi);
+document.addEventListener('webkitfullscreenchange',updateFsUi);
+
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#c8dde0');
 scene.fog=new THREE.FogExp2('#d7e0d6',.00185);
 
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,780);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const renderer=new THREE.WebGLRenderer({antialias:!isMobile,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.2:2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.type=isMobile?THREE.BasicShadowMap:THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.16;
 document.body.appendChild(renderer.domElement);
@@ -89,7 +109,8 @@ scene.add(new THREE.HemisphereLight('#fff5df','#9b794a',1.4));
 const sun=new THREE.DirectionalLight('#fff0cf',2.65);
 sun.position.set(-35,55,22);
 sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
+const shadowRes=isMobile?1024:2048;
+sun.shadow.mapSize.set(shadowRes,shadowRes);
 sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;
 sun.shadow.bias=-.0003;sun.shadow.normalBias=.035;
 scene.add(sun);scene.add(sun.target);
@@ -232,7 +253,7 @@ function grassDensity(x,z){
 // ---------------------------------------------------------------------------
 // Granular Sand Material: fine micro-grain albedo + tangent normal + displacement + quartz sparkle
 // ---------------------------------------------------------------------------
-const TEX=512;
+const TEX=isMobile?256:512;
 const heightBuf=new Float32Array(TEX*TEX);
 const hash2=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453123;return s-Math.floor(s)};
 
@@ -295,7 +316,7 @@ for(const t of [sandTexture,sandNormal,sandDisplacement]){
 }
 sandTexture.colorSpace=THREE.SRGBColorSpace;
 
-const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainUvs=[],terrainIndices=[],terrainSteps=260;
+const terrainGeo=new THREE.BufferGeometry(),terrainVerts=[],terrainColors=[],terrainUvs=[],terrainIndices=[],terrainSteps=isMobile?135:260;
 const flatColor=new THREE.Color('#e3cea0'),crestColor=new THREE.Color('#eccf96'),troughColor=new THREE.Color('#c2a16c'),wetSandColor=new THREE.Color('#8e7a52'),oasisGrassColor=new THREE.Color('#7f9459');
 const worldSpan=740,halfSpan=worldSpan/2,stepSize=worldSpan/terrainSteps;
 for(let iz=0;iz<=terrainSteps;iz++)for(let ix=0;ix<=terrainSteps;ix++){
@@ -394,11 +415,11 @@ for(const o of oases){
 // ---------------------------------------------------------------------------
 // 3D Scrolling Sand Granules & Desert Pebbles Field around the Car (InstancedMesh)
 // ---------------------------------------------------------------------------
-const GRAIN_COUNT=1800,GRAIN_SPAN=32;
+const GRAIN_COUNT=isMobile?420:1800,GRAIN_SPAN=32;
 const grainGeo=new THREE.DodecahedronGeometry(.032,0);
 const grainMat=new THREE.MeshStandardMaterial({roughness:.88,metalness:.05,envMapIntensity:.2});
 const grainField=new THREE.InstancedMesh(grainGeo,grainMat,GRAIN_COUNT);
-grainField.receiveShadow=true;
+grainField.receiveShadow=!isMobile;
 const grainData=[];
 const grainPalette=[new THREE.Color('#f2dbb0'),new THREE.Color('#d9ba82'),new THREE.Color('#b89259'),new THREE.Color('#e8cfa0'),new THREE.Color('#9c7b4b')];
 const _dummy=new THREE.Object3D();
@@ -516,10 +537,10 @@ grassMat.onBeforeCompile=shader=>{
       transformed+=invRot*localDisp*.65;`);
 };
 
-const GRASS_MAX=2000;
+const GRASS_MAX=isMobile?700:2000;
 const grassTuftGeo=makeGrassTuftGeometry();
 const grassMesh=new THREE.InstancedMesh(grassTuftGeo,grassMat,GRASS_MAX);
-grassMesh.castShadow=false;grassMesh.receiveShadow=true;
+grassMesh.castShadow=false;grassMesh.receiveShadow=!isMobile;
 const dryGrassPalette=[new THREE.Color('#b89b5e'),new THREE.Color('#a4894d'),new THREE.Color('#c7ab6a'),new THREE.Color('#8e7a46')];
 const oasisGrassPalette=[new THREE.Color('#6f8b46'),new THREE.Color('#849b52'),new THREE.Color('#9aa356')];
 let grassCount=0;
@@ -805,7 +826,7 @@ function createDatePalm(x,z,scale=1){
       fm.rotation.y=ang;
       fm.rotation.x=tier===0?(.14+rand()*.18):(-.28-rand()*.22);
       fm.rotation.z=(rand()-.5)*.16;
-      fm.castShadow=true;fm.receiveShadow=true;
+      fm.castShadow=!isMobile;fm.receiveShadow=!isMobile;
       crown.add(fm);
     }
   }
@@ -876,7 +897,7 @@ function createDesertAcacia(x,z,scale=1){
         pad.position.set(cx,cy+layer*.34*scale-.12*scale,cz);
         pad.rotation.y=rand()*Math.PI*2;
         pad.rotation.x=(rand()-.5)*.14;pad.rotation.z=(rand()-.5)*.14;
-        pad.castShadow=true;pad.receiveShadow=true;
+        pad.castShadow=!isMobile;pad.receiveShadow=!isMobile;
         g.add(pad);
       }
     }
@@ -1266,7 +1287,7 @@ for(let i=0,placed=0;i<700&&placed<200;i++){
   placed++;
   const s=.45+rand()*.9,sy=.5+rand()*.65,groundY=terrainHeight(x,z);
   const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),roughStoneMats[i%roughStoneMats.length]);
-  stone.position.set(x,groundY+s*.42,z);stone.scale.y=sy;stone.rotation.set(rand()*.5,rand()*Math.PI,rand()*.4);stone.castShadow=true;stone.receiveShadow=true;scene.add(stone);
+  stone.position.set(x,groundY+s*.42,z);stone.scale.y=sy;stone.rotation.set(rand()*.5,rand()*Math.PI,rand()*.4);stone.castShadow=!isMobile;stone.receiveShadow=!isMobile;scene.add(stone);
   stones.push({x,z,topY:groundY+s*(.42+sy*.95),r:s*.92,isBig:s>=.95});
 }
 
@@ -1275,7 +1296,7 @@ for(let i=0,placed=0;i<700&&placed<200;i++){
 // Sheer unclimbable granite/slate cliffs rising abruptly out of the desert sand
 // ---------------------------------------------------------------------------
 function makeMountainRockTextures(){
-  const S=512;
+  const S=isMobile?256:512;
   const cC=document.createElement('canvas');cC.width=cC.height=S;const cCtx=cC.getContext('2d');
   const nC=document.createElement('canvas');nC.width=nC.height=S;const nCtx=nC.getContext('2d');
   const cImg=cCtx.createImageData(S,S),nImg=nCtx.createImageData(S,S),hBuf=new Float32Array(S*S);
@@ -1410,7 +1431,7 @@ function buildRockyMountainRange(){
     geo.setIndex(indices);
     geo.computeVertexNormals();
     const mesh=new THREE.Mesh(geo,rockMat);
-    mesh.castShadow=true;mesh.receiveShadow=true;
+    mesh.castShadow=false;mesh.receiveShadow=!isMobile;
     scene.add(mesh);
   }
 }
@@ -1457,7 +1478,7 @@ function stampTrack(wx,wz,ang){
 // ---------------------------------------------------------------------------
 // Flying Sand Grains (Ballistic 3D Granules) & Sand-Colored Desert Dust Plumes
 // ---------------------------------------------------------------------------
-const SAND_P=1200;
+const SAND_P=isMobile?500:1200;
 const sandPos=new Float32Array(SAND_P*3),sandVel=new Float32Array(SAND_P*3),sandLife=new Float32Array(SAND_P),sandMax=new Float32Array(SAND_P),sandCol=new Float32Array(SAND_P*3);
 for(let i=0;i<SAND_P;i++)sandPos[i*3+1]=-999;
 const sandPGeo=new THREE.BufferGeometry();
@@ -1481,7 +1502,7 @@ function spawnSandGrain(x,y,z,vx,vy,vz,life){
   sandCol[i*3]=c.r;sandCol[i*3+1]=c.g;sandCol[i*3+2]=c.b;
 }
 
-const DUST_P=240;
+const DUST_P=isMobile?110:240;
 const dustPos=new Float32Array(DUST_P*3),dustVel=new Float32Array(DUST_P*3),dustLife=new Float32Array(DUST_P),dustMax=new Float32Array(DUST_P);
 for(let i=0;i<DUST_P;i++)dustPos[i*3+1]=-999;
 const dustGeo=new THREE.BufferGeometry();
@@ -1690,7 +1711,7 @@ function fireBazookaAt(clientX,clientY){
 }
 
 // Ambient sunlit airborne desert sand motes
-const MOTE_N=160;
+const MOTE_N=isMobile?50:160;
 const motePos=new Float32Array(MOTE_N*3);
 for(let i=0;i<MOTE_N;i++){motePos[i*3]=(Math.random()-.5)*44;motePos[i*3+1]=.4+Math.random()*7;motePos[i*3+2]=(Math.random()-.5)*44;}
 const moteGeo=new THREE.BufferGeometry();moteGeo.setAttribute('position',new THREE.BufferAttribute(motePos,3));
@@ -1790,11 +1811,6 @@ function startGame(){
   setTimeout(()=>{joinOverlay.style.display='none';},360);
   mpStatus.textContent='BAĞLANIYOR...';
   connectMultiplayer(0);
-  // Lock mouse into the game on desktop so the crosshair becomes our aiming cursor (ESC unlocks!)
-  if(matchMedia('(hover:hover)').matches){
-    aimX=innerWidth*.5;aimY=innerHeight*.53;updateCrosshairUi();
-    requestGamePointerLock();
-  }
 }
 startBtn.addEventListener('click',startGame);
 nameInput.addEventListener('keydown',e=>{
@@ -2062,75 +2078,29 @@ for(const btn of document.querySelectorAll('.tbtn')){
   btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('pointerleave',up);
 }
 
-// Locked Mouse Precision Crosshair Aiming + Right-Click-Hold ±55° Car-Centered Look-Around!
-// Normal mouse move = rock-steady precision crosshair aiming (zero camera drift while aiming!)
-// Hold Right-Click + move mouse = smooth ±55° look-around around the car (glides back to center on release)
+// Unlocked Mouse & Touch Controls:
+// Left-click (desktop) or tap (mobile) fires bazooka straight where you click/tap!
+// Hold Right-Click + drag on desktop smoothly looks around ±55° (mobile camera stays fixed behind car)
 const MAX_LOOK=55*Math.PI/180;
-const crosshairEl=document.getElementById('crosshair');
-let aimX=innerWidth*.5,aimY=innerHeight*.53;
-let lookYaw=0,smoothLookYaw=0,isLookingAround=false;
-
-function updateCrosshairUi(){
-  crosshairEl.style.transform=`translate3d(${aimX}px,${aimY}px,0)`;
-}
-updateCrosshairUi();
-function requestGamePointerLock(){
-  if(!renderer.domElement.requestPointerLock)return;
-  try{
-    const p=renderer.domElement.requestPointerLock({unadjustedMovement:true});
-    if(p&&p.catch)p.catch(()=>{try{renderer.domElement.requestPointerLock();}catch(_){}});
-  }catch(_){
-    try{renderer.domElement.requestPointerLock();}catch(_){}
-  }
-}
-
-function isMouseLocked(){return document.pointerLockElement===renderer.domElement;}
-document.addEventListener('pointerlockchange',()=>{
-  const locked=isMouseLocked();
-  crosshairEl.classList.toggle('locked',locked);
-  if(!locked){
-    isLookingAround=false;
-    aimX=innerWidth*.5;aimY=innerHeight*.53;
-    lookYaw=0;
-    updateCrosshairUi();
-    document.body.style.cursor='default';
-    renderer.domElement.style.cursor='default';
-  }
-});
+let lookYaw=0,smoothLookYaw=0,isLookingAround=false,lastLookX=0;
 
 addEventListener('mousemove',e=>{
-  if(!gameStarted)return;
-  if(isMouseLocked()){
-    if(isLookingAround){
-      lookYaw=Math.max(-MAX_LOOK,Math.min(MAX_LOOK,lookYaw+e.movementX*.0032));
-    }else{
-      const sens=1.45;
-      aimX=Math.max(14,Math.min(innerWidth-14,aimX+e.movementX*sens));
-      aimY=Math.max(14,Math.min(innerHeight-14,aimY+e.movementY*sens));
-      updateCrosshairUi();
-    }
-  }
+  if(!gameStarted||!isLookingAround)return;
+  const dx=e.clientX-lastLookX;lastLookX=e.clientX;
+  lookYaw=Math.max(-MAX_LOOK,Math.min(MAX_LOOK,lookYaw+dx*.0042));
 });
 
 renderer.domElement.addEventListener('pointerdown',e=>{
   if(!gameStarted)return;
   if(e.pointerType==='mouse'){
     if(e.button===2){
-      isLookingAround=true;
+      isLookingAround=true;lastLookX=e.clientX;
       return;
     }
     if(e.button===0){
-      if(isMouseLocked()){
-        fireBazookaAt(aimX,aimY);
-      }else{
-        aimX=Math.max(14,Math.min(innerWidth-14,e.clientX));
-        aimY=Math.max(14,Math.min(innerHeight-14,e.clientY));
-        updateCrosshairUi();
-        requestGamePointerLock();
-      }
+      fireBazookaAt(e.clientX,e.clientY);
     }
   }else if(e.pointerType==='touch'){
-    // Mobile: camera stays fixed behind the car; tapping fires bazooka right where you tap!
     fireBazookaAt(e.clientX,e.clientY);
   }
 });
@@ -2138,19 +2108,12 @@ renderer.domElement.addEventListener('contextmenu',e=>{if(gameStarted)e.preventD
 addEventListener('pointerup',e=>{
   if(e.pointerType==='mouse'&&e.button===2){
     isLookingAround=false;
-    lookYaw=0; // smoothly glides camera back behind the car when releasing RMB
+    lookYaw=0;
   }
 });
 addEventListener('pointercancel',()=>{isLookingAround=false;lookYaw=0;});
 addEventListener('keydown',e=>{
-  if(e.code==='Escape'){
-    isLookingAround=false;lookYaw=0;
-    if(isMouseLocked()&&document.exitPointerLock){try{document.exitPointerLock();}catch(_){}}
-    document.body.style.cursor='default';
-    renderer.domElement.style.cursor='default';
-  }else if(gameStarted&&e.code==='KeyC'){
-    aimX=innerWidth*.5;aimY=innerHeight*.53;lookYaw=0;updateCrosshairUi();
-  }
+  if(gameStarted&&e.code==='KeyC')lookYaw=0;
 });
 
 let velocity=0,boostBlend=0,overdriveTime=0,verticalVelocity=0,knockVx=0,knockVz=0,heading=spawnHeading,grounded=true,tumbling=false,rockLaunchCd=0,treeLaunchCd=0,mountainHitCd=0,structHitCd=0,lastSupport=terrainHeight(mySpawn.x,mySpawn.z),pitchVelocity=0,rollVelocity=0,yawVelocity=0,yawWobble=0,steerVisual=0,camShake=0,windSmooth=0;
@@ -2847,7 +2810,6 @@ function frame(){
     }
   }
   if(expLightTimer>0){expLightTimer-=dt;expLight.intensity=Math.max(0,(expLightTimer/.22)*18);}
-  crosshairEl.classList.toggle('cooling',nowMs-lastFireMs<700);
 
   // Tiered high-speed wind effect: activates at 145 km/sa and intensifies at 150, 155, 160, 165 km/sa
   let windTier=0;
@@ -2929,5 +2891,5 @@ function frame(){
   renderer.render(scene,camera);
 }
 frame();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);resizeWindCanvas();aimX=Math.max(14,Math.min(innerWidth-14,aimX));aimY=Math.max(14,Math.min(innerHeight-14,aimY));updateCrosshairUi()});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);resizeWindCanvas()});
 </script></body></html>
