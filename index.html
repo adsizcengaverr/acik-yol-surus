@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Boş Alan — Sürüş</title>
 <script>
 (function(){
-  var V='20270102-1600';
+  var V='20270102-1628';
   if(location.search.indexOf('_r=')!==-1&&history.replaceState){
     history.replaceState(null,'',location.pathname+location.hash);
   }
@@ -17,7 +17,7 @@
 })();
 </script>
 <style>
-*{box-sizing:border-box;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.topleft-stack{position:absolute;left:clamp(14px,2.4vw,34px);top:clamp(14px,2.4vh,28px);display:flex;flex-direction:column;gap:clamp(7px,1.05vmin,11px);pointer-events:none}.weapon-bar{display:flex;align-items:center;gap:clamp(8px,1.1vw,14px);pointer-events:auto}.hp-wrap{width:calc(clamp(54px,7.2vmin,88px)*3 + clamp(8px,1.1vw,14px)*2);background:#12312be0;border:1.5px solid #d9efdf30;border-radius:clamp(9px,1.25vmin,14px);padding:clamp(5px,.8vmin,8px) clamp(8px,1.15vmin,12px);backdrop-filter:blur(6px);box-shadow:0 8px 24px #0a1f1b38;transition:border-color .22s,box-shadow .22s}.hp-wrap.hurt{border-color:#ff5a5ae6;box-shadow:0 0 22px #ff2b2b72;animation:hpShake .24s ease}.hp-wrap.shielded{border-color:#45e6ffe6;box-shadow:0 0 22px #45e6ff66}.hp-wrap.burning{border-color:#ff7b1ce6;box-shadow:0 0 20px #ff5a1466}.hp-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:clamp(4px,.55vmin,6px)}.hp-lbl{font-size:clamp(8px,1vmin,10px);letter-spacing:.16em;font-weight:800;color:#b2d6c3}.hp-val{font-size:clamp(9px,1.15vmin,12px);font-weight:800;letter-spacing:-.02em;color:#f3fff8}.hp-track{position:relative;width:100%;height:clamp(6px,.85vmin,9px);border-radius:999px;background:#081c18cc;overflow:hidden;border:1px solid #ffffff14}.hp-lag{position:absolute;inset:0 auto 0 0;width:100%;border-radius:999px;background:linear-gradient(90deg,#ffd1c2,#ff7a6b);transition:width .55s cubic-bezier(.22,1,.36,1)}.hp-fill{position:relative;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#34d37a,#63f5a0);transition:width .14s ease-out,background .25s ease}@keyframes hpShake{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(-4px,1px,0)}45%{transform:translate3d(4px,-1px,0)}70%{transform:translate3d(-2px,0,0)}}#dmgVignette{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 46%,rgba(210,18,18,.42) 82%,rgba(255,28,28,.82) 100%);transition:opacity .06s linear}#swapFlash{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,rgba(110,235,255,.32),rgba(20,175,255,.72) 85%,rgba(12,110,255,.9) 100%);transition:opacity .06s linear}#burnVig{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(255,94,14,.28) 84%,rgba(255,48,8,.56) 100%);transition:opacity .12s ease}#abToast{position:fixed;left:50%;top:clamp(16px,3vh,34px);transform:translate(-50%,-14px) scale(.92);opacity:0;pointer-events:none;z-index:8;padding:9px 18px;border-radius:999px;background:#102b26e8;border:1.5px solid #ffd27d88;backdrop-filter:blur(8px);font:800 clamp(11px,1.4vmin,14px) Inter,system-ui,sans-serif;letter-spacing:.1em;color:#fff6dc;box-shadow:0 12px 34px #06141170;transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1)}#abToast.show{opacity:1;transform:translate(-50%,0) scale(1)}#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.dmg-pop{position:absolute;font:900 clamp(14px,2.1vmin,21px) Inter,system-ui,sans-serif;letter-spacing:-.03em;color:#fff4cc;text-shadow:0 2px 10px rgba(0,0,0,.78),0 0 12px rgba(255,80,24,.75);transform:translate(-50%,-50%) scale(.75);opacity:1;will-change:transform,opacity;animation:dmgPop .68s cubic-bezier(.16,1,.3,1) forwards}.dmg-pop.big{font-size:clamp(20px,3vmin,30px);color:#ffe28a;text-shadow:0 3px 14px rgba(0,0,0,.85),0 0 18px rgba(255,60,10,.95)}@keyframes dmgPop{0%{transform:translate(-50%,-50%) scale(.65);opacity:1}22%{transform:translate(-50%,-78%) scale(1.18);opacity:1}100%{transform:translate(-50%,-185%) scale(.92);opacity:0}}.hit-x{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%) scale(.7);opacity:1;animation:hitX .24s ease-out forwards}.hit-x::before,.hit-x::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:2.8px;border-radius:2px;background:#fff4d2;box-shadow:0 0 8px #ff5418}.hit-x::before{transform:translate(-50%,-50%) rotate(45deg)}.hit-x::after{transform:translate(-50%,-50%) rotate(-45deg)}.hit-x.big{width:36px;height:36px}.hit-x.big::before,.hit-x.big::after{width:28px;height:3.6px;background:#ffe07d;box-shadow:0 0 12px #ff3300}@keyframes hitX{0%{transform:translate(-50%,-50%) scale(.65);opacity:1}40%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-50%) scale(1.45);opacity:0}}.wslot{position:relative;width:clamp(54px,7.2vmin,88px);height:clamp(54px,7.2vmin,88px);border-radius:clamp(12px,1.6vmin,20px);background:#12312be0;border:1.5px solid #d9efdf30;backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;opacity:.38;transform:scale(.94);transition:opacity .16s,transform .16s,border-color .16s,box-shadow .16s;cursor:pointer}.wslot svg{width:62%;height:62%;fill:none;stroke:#effff5;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.wslot .wlbl{font-size:clamp(8px,1.05vmin,10px);letter-spacing:.12em;font-weight:800;color:#cde8d8}.wslot.active{opacity:1;transform:scale(1);border-color:#ffd27dd8;box-shadow:0 10px 28px #e69d2c40,inset 0 0 14px #ffd27d1c}.wslot.active svg{stroke:#fff6dc}.wslot.active .wlbl{color:#ffe09c}.wslot.ability{border-style:dashed;opacity:.45}.wslot.ability.ready{border-style:solid;opacity:1;transform:scale(1);border-color:var(--ab-col,#45e6ff);box-shadow:0 10px 28px color-mix(in srgb,var(--ab-col,#45e6ff) 36%,transparent),inset 0 0 16px color-mix(in srgb,var(--ab-col,#45e6ff) 20%,transparent);animation:abPulse 1.6s ease-in-out infinite}.wslot.ability.ready svg{stroke:var(--ab-col,#45e6ff)}.wslot.ability.ready .wlbl{color:#fff}@keyframes abPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}.wkey{position:absolute;right:5px;top:4px;font-size:clamp(8px,.95vmin,10px);font-weight:800;color:#a7d0ba;opacity:.8}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright-wrap{position:absolute;right:30px;top:28px;display:flex;align-items:center;gap:8px}.topright{padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.fs-btn{display:none;pointer-events:auto;padding:9px 12px;border-radius:30px;background:#153f38e0;border:1px solid #d9efdf44;backdrop-filter:blur(6px);color:#fff;font:750 11px Inter,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;align-items:center;gap:5px;touch-action:manipulation}.fs-btn:active{background:#235e53;transform:scale(.95)}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+*{box-sizing:border-box;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.topleft-stack{position:absolute;left:clamp(14px,2.4vw,34px);top:clamp(14px,2.4vh,28px);display:flex;flex-direction:column;gap:clamp(7px,1.05vmin,11px);pointer-events:none}.weapon-bar{display:flex;align-items:center;gap:clamp(8px,1.1vw,14px);pointer-events:auto}.hp-wrap{width:calc(clamp(54px,7.2vmin,88px)*3 + clamp(8px,1.1vw,14px)*2);background:#12312be0;border:1.5px solid #d9efdf30;border-radius:clamp(9px,1.25vmin,14px);padding:clamp(5px,.8vmin,8px) clamp(8px,1.15vmin,12px);backdrop-filter:blur(6px);box-shadow:0 8px 24px #0a1f1b38;transition:border-color .22s,box-shadow .22s}.hp-wrap.hurt{border-color:#ff5a5ae6;box-shadow:0 0 22px #ff2b2b72;animation:hpShake .24s ease}.hp-wrap.shielded{border-color:#45e6ffe6;box-shadow:0 0 22px #45e6ff66}.hp-wrap.burning{border-color:#ff7b1ce6;box-shadow:0 0 20px #ff5a1466}.hp-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:clamp(4px,.55vmin,6px)}.hp-lbl{font-size:clamp(8px,1vmin,10px);letter-spacing:.16em;font-weight:800;color:#b2d6c3}.hp-val{font-size:clamp(9px,1.15vmin,12px);font-weight:800;letter-spacing:-.02em;color:#f3fff8}.hp-track{position:relative;width:100%;height:clamp(6px,.85vmin,9px);border-radius:999px;background:#081c18cc;overflow:hidden;border:1px solid #ffffff14}.hp-lag{position:absolute;inset:0 auto 0 0;width:100%;border-radius:999px;background:linear-gradient(90deg,#ffd1c2,#ff7a6b);transition:width .55s cubic-bezier(.22,1,.36,1)}.hp-fill{position:relative;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#34d37a,#63f5a0);transition:width .14s ease-out,background .25s ease}.sb-wrap{width:calc(clamp(54px,7.2vmin,88px)*3 + clamp(8px,1.1vw,14px)*2);background:#12312bd4;border:1.5px solid #d9efdf2c;border-radius:clamp(9px,1.25vmin,14px);padding:clamp(5px,.75vmin,8px) clamp(8px,1.1vmin,11px);backdrop-filter:blur(6px);box-shadow:0 8px 24px #0a1f1b32}.sb-head{font-size:clamp(7.5px,.92vmin,9.5px);letter-spacing:.16em;font-weight:800;color:#b2d6c3;margin-bottom:clamp(4px,.55vmin,6px);display:flex;justify-content:space-between}.sb-list{display:flex;flex-direction:column;gap:clamp(2px,.35vmin,4px);max-height:clamp(74px,16vh,160px);overflow:hidden}.sb-row{display:flex;align-items:center;gap:6px;padding:2px 5px;border-radius:6px;font-size:clamp(9px,1.1vmin,11.5px);line-height:1.25;color:#e6f7ed}.sb-row.me{background:#ffd27d22;color:#fff6dc;font-weight:750}.sb-rank{width:18px;font-weight:800;color:#a7d0ba;font-variant-numeric:tabular-nums}.sb-row.me .sb-rank{color:#ffd27d}.sb-dot{width:6px;height:6px;border-radius:50%;flex:none}.sb-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}.sb-pts{font-weight:800;font-variant-numeric:tabular-nums;color:#ffe09c}@keyframes hpShake{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(-4px,1px,0)}45%{transform:translate3d(4px,-1px,0)}70%{transform:translate3d(-2px,0,0)}}#dmgVignette{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 46%,rgba(210,18,18,.42) 82%,rgba(255,28,28,.82) 100%);transition:opacity .06s linear}#swapFlash{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,rgba(110,235,255,.32),rgba(20,175,255,.72) 85%,rgba(12,110,255,.9) 100%);transition:opacity .06s linear}#burnVig{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(255,94,14,.28) 84%,rgba(255,48,8,.56) 100%);transition:opacity .12s ease}#abToast{position:fixed;left:50%;top:clamp(16px,3vh,34px);transform:translate(-50%,-14px) scale(.92);opacity:0;pointer-events:none;z-index:8;padding:9px 18px;border-radius:999px;background:#102b26e8;border:1.5px solid #ffd27d88;backdrop-filter:blur(8px);font:800 clamp(11px,1.4vmin,14px) Inter,system-ui,sans-serif;letter-spacing:.1em;color:#fff6dc;box-shadow:0 12px 34px #06141170;transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1)}#abToast.show{opacity:1;transform:translate(-50%,0) scale(1)}#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.dmg-pop{position:absolute;font:900 clamp(14px,2.1vmin,21px) Inter,system-ui,sans-serif;letter-spacing:-.03em;color:#fff4cc;text-shadow:0 2px 10px rgba(0,0,0,.78),0 0 12px rgba(255,80,24,.75);transform:translate(-50%,-50%) scale(.75);opacity:1;will-change:transform,opacity;animation:dmgPop .68s cubic-bezier(.16,1,.3,1) forwards}.dmg-pop.big{font-size:clamp(20px,3vmin,30px);color:#ffe28a;text-shadow:0 3px 14px rgba(0,0,0,.85),0 0 18px rgba(255,60,10,.95)}@keyframes dmgPop{0%{transform:translate(-50%,-50%) scale(.65);opacity:1}22%{transform:translate(-50%,-78%) scale(1.18);opacity:1}100%{transform:translate(-50%,-185%) scale(.92);opacity:0}}.hit-x{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%) scale(.7);opacity:1;animation:hitX .24s ease-out forwards}.hit-x::before,.hit-x::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:2.8px;border-radius:2px;background:#fff4d2;box-shadow:0 0 8px #ff5418}.hit-x::before{transform:translate(-50%,-50%) rotate(45deg)}.hit-x::after{transform:translate(-50%,-50%) rotate(-45deg)}.hit-x.big{width:36px;height:36px}.hit-x.big::before,.hit-x.big::after{width:28px;height:3.6px;background:#ffe07d;box-shadow:0 0 12px #ff3300}@keyframes hitX{0%{transform:translate(-50%,-50%) scale(.65);opacity:1}40%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-50%) scale(1.45);opacity:0}}.wslot{position:relative;width:clamp(54px,7.2vmin,88px);height:clamp(54px,7.2vmin,88px);border-radius:clamp(12px,1.6vmin,20px);background:#12312be0;border:1.5px solid #d9efdf30;backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;opacity:.38;transform:scale(.94);transition:opacity .16s,transform .16s,border-color .16s,box-shadow .16s;cursor:pointer}.wslot svg{width:62%;height:62%;fill:none;stroke:#effff5;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.wslot .wlbl{font-size:clamp(8px,1.05vmin,10px);letter-spacing:.12em;font-weight:800;color:#cde8d8}.wslot.active{opacity:1;transform:scale(1);border-color:#ffd27dd8;box-shadow:0 10px 28px #e69d2c40,inset 0 0 14px #ffd27d1c}.wslot.active svg{stroke:#fff6dc}.wslot.active .wlbl{color:#ffe09c}.wslot.ability{border-style:dashed;opacity:.45}.wslot.ability.ready{border-style:solid;opacity:1;transform:scale(1);border-color:var(--ab-col,#45e6ff);box-shadow:0 10px 28px color-mix(in srgb,var(--ab-col,#45e6ff) 36%,transparent),inset 0 0 16px color-mix(in srgb,var(--ab-col,#45e6ff) 20%,transparent);animation:abPulse 1.6s ease-in-out infinite}.wslot.ability.ready svg{stroke:var(--ab-col,#45e6ff)}.wslot.ability.ready .wlbl{color:#fff}@keyframes abPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}.wkey{position:absolute;right:5px;top:4px;font-size:clamp(8px,.95vmin,10px);font-weight:800;color:#a7d0ba;opacity:.8}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright-wrap{position:absolute;right:30px;top:28px;display:flex;align-items:center;gap:8px}.topright{padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.fs-btn{display:none;pointer-events:auto;padding:9px 12px;border-radius:30px;background:#153f38e0;border:1px solid #d9efdf44;backdrop-filter:blur(6px);color:#fff;font:750 11px Inter,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;align-items:center;gap:5px;touch-action:manipulation}.fs-btn:active{background:#235e53;transform:scale(.95)}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.wswitch{height:52px;width:72px;font-size:10px;letter-spacing:.08em;color:#ffd27d;border-color:#ffd27d66}.tbtn.abbtn{height:52px;width:72px;font-size:9px;line-height:1.15;text-align:center;letter-spacing:.06em;color:#a9d4be;border-color:#d9efdf36;opacity:.52;padding:0 4px}.tbtn.abbtn.ready{opacity:1;color:#fff;border-color:var(--ab-col,#45e6ff);background:#123c3ae6;box-shadow:0 0 18px color-mix(in srgb,var(--ab-col,#45e6ff) 45%,transparent)}
 @media(hover:none)and (pointer:coarse){body.started .touch-ui{display:block}.fs-btn{display:flex}.hint{display:none}.wkey{display:none}.panel{left:14px;bottom:98px}.speed{padding:8px 11px;min-width:82px;border-radius:13px}.label{font-size:7.5px}.number{font-size:22px}.unit{font-size:8.5px}}
 @media(max-width:600px){.panel{left:14px}.topright-wrap{right:14px;top:14px}}
@@ -36,7 +36,7 @@
 .join-btn:hover{filter:brightness(1.06)}
 .join-btn:active{transform:scale(.98)}
 </style>
-</head><body><canvas id="windHud"></canvas><div class="hud"><div class="topleft-stack"><div class="weapon-bar"><div id="wBazooka" class="wslot active" title="Bazuka (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><path d="M8 29l24-12 6 3-2 5-24 12z"/><path d="M32 17l5-2 3 4-4 4"/><path d="M10 28l-4 2 2 5 4-2"/><path d="M21 28l2 7"/><path d="M26 26l2 6"/></svg><span class="wlbl">BAZUKA</span></div><div id="wMinigun" class="wslot" title="Minigun (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><rect x="7" y="18" width="13" height="12" rx="2"/><path d="M20 20h20M20 24h21M20 28h20"/><path d="M28 19v10M35 19v10"/><path d="M11 30l-2 7h7l1-7"/><path d="M10 18l3-5h6"/></svg><span class="wlbl">MİNİGUN</span></div><div id="wAbility" class="wslot ability" title="Dış Etken (E)"><span class="wkey">E</span><svg id="abIcon" viewBox="0 0 48 48"><circle cx="24" cy="24" r="11" stroke-dasharray="4 4"/><path d="M21 20a3 3 0 1 1 4.2 2.7c-1 .5-1.2 1.1-1.2 2.3"/><circle cx="24" cy="29.5" r=".8" fill="currentColor"/></svg><span id="abLbl" class="wlbl">BOŞ</span></div></div><div id="hpWrap" class="hp-wrap"><div class="hp-head"><span class="hp-lbl">CAN</span><span id="hpText" class="hp-val">1000 / 1000</span></div><div class="hp-track"><div id="hpLag" class="hp-lag"></div><div id="hpFill" class="hp-fill"></div></div></div></div><div class="topright-wrap"><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><button id="fsBtn" class="fs-btn" type="button">⛶ TAM EKRAN</button></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W/S</b> gaz &nbsp; <b>A/D</b> yön &nbsp; <b>SHIFT</b> hızlan &nbsp; <b>Q</b> silah &nbsp; <b>E</b> dış etken<br><b>SOL TIK</b> ateş &nbsp; <b>SAĞ TIK</b> etrafa bak</div></div></div><div class="vignette"></div><div id="burnVig"></div><div id="dmgVignette"></div><div id="swapFlash"></div><div id="abToast"></div><div id="fxLayer"></div>
+</head><body><canvas id="windHud"></canvas><div class="hud"><div class="topleft-stack"><div class="weapon-bar"><div id="wBazooka" class="wslot active" title="Bazuka (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><path d="M8 29l24-12 6 3-2 5-24 12z"/><path d="M32 17l5-2 3 4-4 4"/><path d="M10 28l-4 2 2 5 4-2"/><path d="M21 28l2 7"/><path d="M26 26l2 6"/></svg><span class="wlbl">BAZUKA</span></div><div id="wMinigun" class="wslot" title="Minigun (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><rect x="7" y="18" width="13" height="12" rx="2"/><path d="M20 20h20M20 24h21M20 28h20"/><path d="M28 19v10M35 19v10"/><path d="M11 30l-2 7h7l1-7"/><path d="M10 18l3-5h6"/></svg><span class="wlbl">MİNİGUN</span></div><div id="wAbility" class="wslot ability" title="Dış Etken (E)"><span class="wkey">E</span><svg id="abIcon" viewBox="0 0 48 48"><circle cx="24" cy="24" r="11" stroke-dasharray="4 4"/><path d="M21 20a3 3 0 1 1 4.2 2.7c-1 .5-1.2 1.1-1.2 2.3"/><circle cx="24" cy="29.5" r=".8" fill="currentColor"/></svg><span id="abLbl" class="wlbl">BOŞ</span></div></div><div id="hpWrap" class="hp-wrap"><div class="hp-head"><span class="hp-lbl">CAN</span><span id="hpText" class="hp-val">1000 / 1000</span></div><div class="hp-track"><div id="hpLag" class="hp-lag"></div><div id="hpFill" class="hp-fill"></div></div></div><div id="sbWrap" class="sb-wrap"><div class="sb-head"><span>PUAN TABLOSU</span><span>PUAN</span></div><div id="sbList" class="sb-list"></div></div></div><div class="topright-wrap"><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><button id="fsBtn" class="fs-btn" type="button">⛶ TAM EKRAN</button></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W/S</b> gaz &nbsp; <b>A/D</b> yön &nbsp; <b>SHIFT</b> hızlan &nbsp; <b>Q</b> silah &nbsp; <b>E</b> dış etken<br><b>SOL TIK</b> ateş &nbsp; <b>SAĞ TIK</b> etrafa bak</div></div></div><div class="vignette"></div><div id="burnVig"></div><div id="dmgVignette"></div><div id="swapFlash"></div><div id="abToast"></div><div id="fxLayer"></div>
 <div id="joinOverlay">
   <div class="join-card">
     <div class="eyebrow">AÇIK YOL · ÇOK OYUNCULU</div>
@@ -1932,11 +1932,37 @@ if(wSwitchTouchEl){
   wSwitchTouchEl.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();return false;});
 }
 
-// Health, Damage & Smooth 0.5s Red Hit-Flash System
+// Health, Damage, Scoreboard & Smooth 0.5s Red Hit-Flash System
 const MAX_HP=1000,MG_DMG=40,BAZOOKA_DMG=150,CAR_CRASH_DMG=100,WHEEL_DMG=350;
-let myHp=MAX_HP,hpHurtTimer=0,dmgVigLevel=0,dmgFovKick=0,camRollShake=0;
+let myHp=MAX_HP,myScore=0,lastAttackerId=null,lastAttackerTime=0,lastBurnOwnerId=null;
+let hpHurtTimer=0,dmgVigLevel=0,dmgFovKick=0,camRollShake=0;
 let shieldTimer=0,shieldPulse=0,burnTimer=0,burnTickAcc=0,fireTrailTimer=0,fireTrailDist=0,leapTrailTimer=0,swapFlashLevel=0;
 const hpWrapEl=document.getElementById('hpWrap'),hpTextEl=document.getElementById('hpText'),hpFillEl=document.getElementById('hpFill'),hpLagEl=document.getElementById('hpLag');
+const sbListEl=document.getElementById('sbList');
+function renderScoreboard(){
+  if(!sbListEl)return;
+  const rows=[];
+  if(gameStarted){
+    rows.push({id:myId,name:myName||'Sen',score:myScore,hue:myHue,me:true});
+  }
+  for(const rp of remotePlayers.values()){
+    rows.push({id:rp.id,name:rp.name||'Oyuncu',score:rp.score||0,hue:rp.hue??160,me:false});
+  }
+  rows.sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name,'tr'));
+  sbListEl.innerHTML='';
+  const maxShow=isMobile?5:8;
+  for(let i=0;i<Math.min(rows.length,maxShow);i++){
+    const r=rows[i];
+    const row=document.createElement('div');
+    row.className='sb-row'+(r.me?' me':'');
+    const rk=document.createElement('span');rk.className='sb-rank';rk.textContent=(i+1)+'.';
+    const dtDot=document.createElement('span');dtDot.className='sb-dot';dtDot.style.background=`hsl(${r.hue},85%,68%)`;
+    const nm=document.createElement('span');nm.className='sb-name';nm.textContent=r.name;
+    const pt=document.createElement('span');pt.className='sb-pts';pt.textContent=String(r.score);
+    row.append(rk,dtDot,nm,pt);
+    sbListEl.appendChild(row);
+  }
+}
 const swapFlashEl=document.getElementById('swapFlash'),burnVigEl=document.getElementById('burnVig'),abToastEl=document.getElementById('abToast');
 let abToastTimer=0;
 function showAbilityToast(msg,col='#ffd27d'){
@@ -2145,7 +2171,7 @@ function spawnHomingWheel(id,ownerId,targetId,sx,sy,sz,hx,hz){
   });
 }
 
-function triggerWheelExplosion(x,y,z,hitTargetId,isOwner,wid){
+function triggerWheelExplosion(x,y,z,hitTargetId,isOwner,wid,ownerId){
   if(wid){
     if(processedAbilities.has('wh_'+wid))return;
     processedAbilities.add('wh_'+wid);
@@ -2191,7 +2217,7 @@ function triggerWheelExplosion(x,y,z,hitTargetId,isOwner,wid){
       verticalVelocity=Math.max(verticalVelocity,28);
       pitchVelocity=(Math.random()<.5?1:-1)*12.5;
       rollVelocity=(Math.random()<.5?1:-1)*11.5;
-      applyLocalDamage(WHEEL_DMG,'wheel');
+      applyLocalDamage(WHEEL_DMG,'wheel',ownerId);
     }
   }else if(isOwner&&hitTargetId){
     const rp=remotePlayers.get(hitTargetId);
@@ -2205,7 +2231,7 @@ function triggerWheelExplosion(x,y,z,hitTargetId,isOwner,wid){
         spawnWorldHitFx(rp.group.position.x,rp.group.position.y+2.4,rp.group.position.z,WHEEL_DMG,true);
         playSfx('hit',1.25);
       }
-      sendToPeer(rp,{wheelHit:{id:wid,to:rp.id,x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2)}});
+      sendToPeer(rp,{wheelHit:{id:wid,owner:myId,to:rp.id,x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2)}});
     }
   }
 }
@@ -2453,7 +2479,7 @@ function sendCarRamToPeer(rp,nx,nz,kmh){
   }
 }
 
-function applyCarCollisionImpact(nx,nz,impactKmh,otherPos){
+function applyCarCollisionImpact(nx,nz,impactKmh,otherPos,attackerId=null){
   // Shield grants complete immunity to collision knockback, flips, and damage!
   if(shieldTimer>0){
     shieldPulse=1;
@@ -2486,7 +2512,7 @@ function applyCarCollisionImpact(nx,nz,impactKmh,otherPos){
       spawnDust(midX+(Math.random()-.5)*1.2,midY,midZ+(Math.random()-.5)*1.2,nx*4+(Math.random()-.5)*4,2.2+Math.random()*2.5,nz*4+(Math.random()-.5)*4,1.0+Math.random()*.55);
     }
     playCollisionSfx('car',2.0);
-    applyLocalDamage(CAR_CRASH_DMG,'crash');
+    applyLocalDamage(CAR_CRASH_DMG,'crash',attackerId);
   }else{
     // <= 143 km/sa: crisp rebound opposite the struck side of the car (no flip, no HP loss)
     const bounceSpd=Math.max(9.5,Math.min(22,(impactKmh/3.6)*.62));
@@ -2503,13 +2529,17 @@ function applyCarCollisionImpact(nx,nz,impactKmh,otherPos){
   }
 }
 
-function applyLocalDamage(amount,src){
+function applyLocalDamage(amount,src,attackerId=null){
   if(!gameStarted||amount<=0)return;
   // Active 5-second shield completely blocks ALL damage!
   if(shieldTimer>0){
     shieldPulse=1;
     playSfx('shieldDeflect',.95);
     return;
+  }
+  if(attackerId&&attackerId!==myId){
+    lastAttackerId=attackerId;
+    lastAttackerTime=performance.now();
   }
   myHp=Math.max(0,myHp-amount);
   updateLocalHpUi();
@@ -2538,6 +2568,22 @@ function applyLocalDamage(amount,src){
     playSfx('hurt',isHeavy?1.15:.75);
   }
   if(myHp<=0){
+    // Death: -1 point for victim, +1 point for killer (if another player)!
+    myScore-=1;
+    const killerId=(attackerId&&attackerId!==myId)
+      ?attackerId
+      :(lastAttackerId&&performance.now()-lastAttackerTime<6500?lastAttackerId:null);
+    if(killerId&&killerId!==myId){
+      const krp=remotePlayers.get(killerId);
+      const killPkt={kill:{to:killerId,victim:myName||'Oyuncu',id:myId+'_k_'+Date.now().toString(36)}};
+      if(krp)sendToPeer(krp,killPkt);
+      else broadcastNet(killPkt);
+      showAbilityToast('💀 '+(krp?krp.name.toUpperCase()+' SENİ ELEDİ':'ELENDİN')+' (-1 PUAN)','#ff5b5b');
+    }else{
+      showAbilityToast('💀 ELENDİN (-1 PUAN)','#ff5b5b');
+    }
+    lastAttackerId=null;lastBurnOwnerId=null;
+    renderScoreboard();
     // Respawn at a random spawn point with full 1000 HP
     const sp=spawnPoints[Math.floor(Math.random()*spawnPoints.length)];
     heading=(sp.x===0&&sp.z===0)?0:Math.atan2(sp.x,sp.z);
@@ -2607,7 +2653,7 @@ function fireMinigunAt(clientX,clientY){
   }
 }
 
-function spawnBazookaRocket(sx,sy,sz,tx,ty,tz,isLocal){
+function spawnBazookaRocket(sx,sy,sz,tx,ty,tz,isLocal,ownerId=null){
   const g=new THREE.Group();
   const body=new THREE.Mesh(rocketBodyGeo,rocketBodyMat);g.add(body);
   const tip=new THREE.Mesh(rocketTipGeo,rocketTipMat);tip.position.z=-.60;g.add(tip);
@@ -2627,11 +2673,12 @@ function spawnBazookaRocket(sx,sy,sz,tx,ty,tz,isLocal){
     vel:dir.multiplyScalar(spd),
     life:Math.min(3.5,Math.max(.18,dist/spd+.18)),
     target:new THREE.Vector3(tx,ty,tz),
-    isLocal
+    isLocal,
+    ownerId:ownerId||(isLocal?myId:null)
   });
 }
 
-function triggerExplosion(x,y,z,isLocalRocket=false){
+function triggerExplosion(x,y,z,isLocalRocket=false,ownerId=null){
   // Multi-layered fireball: white-hot flash core + vivid orange fireball + dual shockwave rings
   const flashMat=new THREE.MeshBasicMaterial({color:'#fff8d6',transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false});
   const flash=new THREE.Mesh(expCoreGeo,flashMat);
@@ -2687,7 +2734,7 @@ function triggerExplosion(x,y,z,isLocalRocket=false){
         pitchVelocity=pitchSign*(9.2+blast*7.5);
         rollVelocity=sideSign*(8.4+blast*7.2);
         // Bazooka deals 150 HP damage inside the blast radius!
-        applyLocalDamage(BAZOOKA_DMG,'bazooka');
+        applyLocalDamage(BAZOOKA_DMG,'bazooka',ownerId);
       }
     }
   }
@@ -2753,7 +2800,7 @@ function fireBazookaAt(clientX,clientY){
   lastFireMs=now;
   const hit=raycastClickPoint(clientX,clientY);
   const sx=car.position.x-Math.sin(heading)*.8,sy=car.position.y+2.05,sz=car.position.z-Math.cos(heading)*.8;
-  spawnBazookaRocket(sx,sy,sz,hit.x,hit.y,hit.z,true);
+  spawnBazookaRocket(sx,sy,sz,hit.x,hit.y,hit.z,true,myId);
   // Punchy bazooka launch recoil, muzzle flash, smoke puff & whoosh-thump SFX
   muzzleFlashMesh.position.set(sx,sy,sz);
   muzzleFlashMesh.scale.setScalar(1.45);
@@ -2887,11 +2934,13 @@ function startGame(){
     return;
   }
   myName=raw;
+  myScore=0;
   try{localStorage.setItem('ays_player_name',myName);}catch(_){}
   joinErr.textContent='';
   nameInput.classList.remove('err');
   gameStarted=true;
   ensureAudio();
+  renderScoreboard();
   document.body.classList.add('started');
   joinOverlay.classList.add('hidden');
   setTimeout(()=>{joinOverlay.style.display='none';},360);
@@ -2937,6 +2986,10 @@ function pushRemoteSnapshot(rp,d,viaP2p){
   }
   if(typeof d.sh==='number')rp.shielded=d.sh===1;
   if(typeof d.brn==='number')rp.burning=d.brn===1;
+  if(typeof d.sc==='number'&&d.sc!==rp.score){
+    rp.score=d.sc;
+    renderScoreboard();
+  }
   const now=performance.now();
   const senderT=typeof d.t==='number'?d.t:now;
   // Drop stale out-of-order UDP packets
@@ -2990,7 +3043,18 @@ function handleNetEvent(rp,d){
   }
   if(d.wheelHit){
     const wh=d.wheelHit;
-    if(wh.to===myId)triggerWheelExplosion(wh.x,wh.y,wh.z,myId,false,wh.id);
+    if(wh.to===myId)triggerWheelExplosion(wh.x,wh.y,wh.z,myId,false,wh.id,wh.owner||rp.id);
+    return true;
+  }
+  if(d.kill){
+    const k=d.kill;
+    if(k.to===myId&&!processedAbilities.has(k.id)){
+      processedAbilities.add(k.id);
+      myScore+=1;
+      renderScoreboard();
+      playSfx('pickup',1.1);
+      showAbilityToast('🏆 '+(k.victim||'OYUNCU').toUpperCase()+' ELENDİ (+1 PUAN)','#4ef08e');
+    }
     return true;
   }
   if(d.ring){
@@ -3033,11 +3097,11 @@ function setupDataChannel(rp,dc){
     try{
       const d=JSON.parse(ev.data);
       if(d.bye){removeRemote(rp.id);return;}
-      if(d.rocket){const r=d.rocket;spawnBazookaRocket(r.sx,r.sy,r.sz,r.tx,r.ty,r.tz,false);return;}
+      if(d.rocket){const r=d.rocket;spawnBazookaRocket(r.sx,r.sy,r.sz,r.tx,r.ty,r.tz,false,rp.id);return;}
       if(d.mg){const m=d.mg;spawnMinigunBullet(m.sx,m.sy,m.sz,m.tx,m.ty,m.tz,false);return;}
-      if(d.dmg&&d.to===myId){applyLocalDamage(d.dmg,d.src);return;}
+      if(d.dmg&&d.to===myId){applyLocalDamage(d.dmg,d.src,rp.id);return;}
       if(d.ram&&d.ram.to===myId){
-        if(rp.carHitCd<=0){rp.carHitCd=.55;applyCarCollisionImpact(d.ram.nx,d.ram.nz,d.ram.kmh,rp.group.position);}
+        if(rp.carHitCd<=0){rp.carHitCd=.55;applyCarCollisionImpact(d.ram.nx,d.ram.nz,d.ram.kmh,rp.group.position,rp.id);}
         return;
       }
       if(handleNetEvent(rp,d))return;
@@ -3083,7 +3147,7 @@ function getOrCreateRemote(id,name,hue){
     const frObj=createCarFireMesh();grp.add(frObj.group);
     scene.add(grp);
     rp={
-      id,name:cleanName,hue:hue??160,hp:MAX_HP,shielded:false,burning:false,
+      id,name:cleanName,hue:hue??160,hp:MAX_HP,score:0,shielded:false,burning:false,
       shield:shObj,fire:frObj,
       badge:b.sp,badgeCanvas:b.c,badgeCtx:b.ctx,badgeTex:b.tex,
       flash:{active:false,t:0,startVal:0,current:0,mats:[]},
@@ -3097,11 +3161,13 @@ function getOrCreateRemote(id,name,hue){
     attachRemoteCarMesh(rp);
     remotePlayers.set(id,rp);
     updateMpHud();
+    renderScoreboard();
     if(myId<id)ensurePeerConnection(rp,true);
   }else if(name&&cleanName!==rp.name){
     rp.name=cleanName;
     if(hue!=null)rp.hue=hue;
     refreshRemoteBadge(rp);
+    renderScoreboard();
   }
   return rp;
 }
@@ -3113,6 +3179,7 @@ function removeRemote(id){
   scene.remove(rp.group);
   remotePlayers.delete(id);
   updateMpHud();
+  renderScoreboard();
 }
 
 function handleSignal(msg){
@@ -3183,7 +3250,7 @@ function connectMultiplayer(brokerIdx=0){
       const rp=getOrCreateRemote(id,d.n,d.c);
       if(d.rocket){
         if(!rp.p2pOpen||performance.now()-rp.lastP2pSeen>=400){
-          const r=d.rocket;spawnBazookaRocket(r.sx,r.sy,r.sz,r.tx,r.ty,r.tz,false);
+          const r=d.rocket;spawnBazookaRocket(r.sx,r.sy,r.sz,r.tx,r.ty,r.tz,false,rp.id);
         }
         return;
       }
@@ -3195,18 +3262,18 @@ function connectMultiplayer(brokerIdx=0){
       }
       if(d.dmg){
         if(d.to===myId&&(!rp.p2pOpen||performance.now()-rp.lastP2pSeen>=400)){
-          applyLocalDamage(d.dmg,d.src);
+          applyLocalDamage(d.dmg,d.src,rp.id);
         }
         return;
       }
       if(d.ram){
         if(d.ram.to===myId&&rp.carHitCd<=0&&(!rp.p2pOpen||performance.now()-rp.lastP2pSeen>=400)){
           rp.carHitCd=.55;
-          applyCarCollisionImpact(d.ram.nx,d.ram.nz,d.ram.kmh,rp.group.position);
+          applyCarCollisionImpact(d.ram.nx,d.ram.nz,d.ram.kmh,rp.group.position,rp.id);
         }
         return;
       }
-      if(d.box||d.wheel||d.wheelHit||d.ring||d.swap||d.fire||d.fx){
+      if(d.box||d.wheel||d.wheelHit||d.ring||d.swap||d.fire||d.fx||d.kill){
         if(!rp.p2pOpen||performance.now()-rp.lastP2pSeen>=400)handleNetEvent(rp,d);
         return;
       }
@@ -3886,7 +3953,7 @@ function frame(){
   const includeMeta=(nowMs-lastMetaSend>2000);
   const buildStatePacket=()=>{
     const obj={
-      t:Math.round(nowMs),hp:Math.round(myHp),
+      t:Math.round(nowMs),hp:Math.round(myHp),sc:myScore,
       sh:shieldTimer>0?1:0,brn:burnTimer>0?1:0,
       x:+car.position.x.toFixed(2),y:+car.position.y.toFixed(2),z:+car.position.z.toFixed(2),
       vx:+moveVx.toFixed(2),vy:+verticalVelocity.toFixed(2),vz:+moveVz.toFixed(2),
@@ -4022,7 +4089,7 @@ function frame(){
         if(rp.carHitCd<=0&&(relVn<2.5||pen>.35)){
           rp.carHitCd=.55;
           playSfx('shieldDeflect',1.1);
-          applyCarCollisionImpact(nx,nz,165,rp.group.position);
+          applyCarCollisionImpact(nx,nz,165,rp.group.position,rp.id);
         }
       }else{
         car.position.x+=nx*(pen+.18);car.position.z+=nz*(pen+.18);
@@ -4031,7 +4098,7 @@ function frame(){
           const rpKmh=Math.hypot(rp.vx,rp.vz)*3.6;
           const impactKmh=Math.max(myKmh,rpKmh);
           rp.carHitCd=.55;
-          applyCarCollisionImpact(nx,nz,impactKmh,rp.group.position);
+          applyCarCollisionImpact(nx,nz,impactKmh,rp.group.position,rp.id);
           sendCarRamToPeer(rp,-nx,-nz,impactKmh);
           if(impactKmh>143.5){
             triggerCarHitFlash(rp.flash);
@@ -4146,7 +4213,7 @@ function frame(){
       }
     }
     if(hit){
-      triggerExplosion(r.pos.x,Math.max(r.pos.y,terrainHeight(r.pos.x,r.pos.z)),r.pos.z,r.isLocal);
+      triggerExplosion(r.pos.x,Math.max(r.pos.y,terrainHeight(r.pos.x,r.pos.z)),r.pos.z,r.isLocal,r.ownerId);
       scene.remove(r.mesh);
       rockets.splice(i,1);
     }
@@ -4272,6 +4339,7 @@ function frame(){
     const selfGrace=(fl.ownerId===myId&&fl.age<.65);
     if(gameStarted&&!selfGrace&&Math.hypot(car.position.x-fl.x,car.position.z-fl.z)<2.65&&car.position.y<fl.y+2.35){
       touchingFlame=true;
+      lastBurnOwnerId=fl.ownerId;
     }
   }
   if(touchingFlame&&shieldTimer<=0){
@@ -4288,7 +4356,7 @@ function frame(){
       // 25 HP per second = 5 HP every 0.2s!
       while(burnTickAcc>=.2){
         burnTickAcc-=.2;
-        applyLocalDamage(5,'burn');
+        applyLocalDamage(5,'burn',lastBurnOwnerId);
       }
       localFire.group.visible=true;
       for(const f of localFire.flames){
@@ -4353,7 +4421,7 @@ function frame(){
       }
     }
     if(hitId){
-      triggerWheelExplosion(w.pos.x,w.pos.y,w.pos.z,hitId,w.ownerId===myId,w.id);
+      triggerWheelExplosion(w.pos.x,w.pos.y,w.pos.z,hitId,w.ownerId===myId,w.id,w.ownerId);
       if(homingWheels[i]===w){scene.remove(w.group);homingWheels.splice(i,1);}
     }
   }
