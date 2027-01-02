@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Boş Alan — Sürüş</title>
 <script>
 (function(){
-  var V='20270102-1530';
+  var V='20270102-1600';
   if(location.search.indexOf('_r=')!==-1&&history.replaceState){
     history.replaceState(null,'',location.pathname+location.hash);
   }
@@ -17,8 +17,8 @@
 })();
 </script>
 <style>
-*{box-sizing:border-box;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.topleft-stack{position:absolute;left:clamp(14px,2.4vw,34px);top:clamp(14px,2.4vh,28px);display:flex;flex-direction:column;gap:clamp(7px,1.05vmin,11px);pointer-events:none}.weapon-bar{display:flex;align-items:center;gap:clamp(8px,1.1vw,14px);pointer-events:auto}.hp-wrap{width:calc(clamp(54px,7.2vmin,88px)*2 + clamp(8px,1.1vw,14px));background:#12312be0;border:1.5px solid #d9efdf30;border-radius:clamp(9px,1.25vmin,14px);padding:clamp(5px,.8vmin,8px) clamp(8px,1.15vmin,12px);backdrop-filter:blur(6px);box-shadow:0 8px 24px #0a1f1b38;transition:border-color .22s,box-shadow .22s}.hp-wrap.hurt{border-color:#ff5a5ae6;box-shadow:0 0 22px #ff2b2b72;animation:hpShake .24s ease}.hp-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:clamp(4px,.55vmin,6px)}.hp-lbl{font-size:clamp(8px,1vmin,10px);letter-spacing:.16em;font-weight:800;color:#b2d6c3}.hp-val{font-size:clamp(9px,1.15vmin,12px);font-weight:800;letter-spacing:-.02em;color:#f3fff8}.hp-track{position:relative;width:100%;height:clamp(6px,.85vmin,9px);border-radius:999px;background:#081c18cc;overflow:hidden;border:1px solid #ffffff14}.hp-lag{position:absolute;inset:0 auto 0 0;width:100%;border-radius:999px;background:linear-gradient(90deg,#ffd1c2,#ff7a6b);transition:width .55s cubic-bezier(.22,1,.36,1)}.hp-fill{position:relative;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#34d37a,#63f5a0);transition:width .14s ease-out,background .25s ease}@keyframes hpShake{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(-4px,1px,0)}45%{transform:translate3d(4px,-1px,0)}70%{transform:translate3d(-2px,0,0)}}#dmgVignette{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 46%,rgba(210,18,18,.42) 82%,rgba(255,28,28,.82) 100%);transition:opacity .06s linear}#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.dmg-pop{position:absolute;font:900 clamp(14px,2.1vmin,21px) Inter,system-ui,sans-serif;letter-spacing:-.03em;color:#fff4cc;text-shadow:0 2px 10px rgba(0,0,0,.78),0 0 12px rgba(255,80,24,.75);transform:translate(-50%,-50%) scale(.75);opacity:1;will-change:transform,opacity;animation:dmgPop .68s cubic-bezier(.16,1,.3,1) forwards}.dmg-pop.big{font-size:clamp(20px,3vmin,30px);color:#ffe28a;text-shadow:0 3px 14px rgba(0,0,0,.85),0 0 18px rgba(255,60,10,.95)}@keyframes dmgPop{0%{transform:translate(-50%,-50%) scale(.65);opacity:1}22%{transform:translate(-50%,-78%) scale(1.18);opacity:1}100%{transform:translate(-50%,-185%) scale(.92);opacity:0}}.hit-x{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%) scale(.7);opacity:1;animation:hitX .24s ease-out forwards}.hit-x::before,.hit-x::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:2.8px;border-radius:2px;background:#fff4d2;box-shadow:0 0 8px #ff5418}.hit-x::before{transform:translate(-50%,-50%) rotate(45deg)}.hit-x::after{transform:translate(-50%,-50%) rotate(-45deg)}.hit-x.big{width:36px;height:36px}.hit-x.big::before,.hit-x.big::after{width:28px;height:3.6px;background:#ffe07d;box-shadow:0 0 12px #ff3300}@keyframes hitX{0%{transform:translate(-50%,-50%) scale(.65);opacity:1}40%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-50%) scale(1.45);opacity:0}}.wslot{position:relative;width:clamp(54px,7.2vmin,88px);height:clamp(54px,7.2vmin,88px);border-radius:clamp(12px,1.6vmin,20px);background:#12312be0;border:1.5px solid #d9efdf30;backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;opacity:.38;transform:scale(.94);transition:opacity .16s,transform .16s,border-color .16s,box-shadow .16s;cursor:pointer}.wslot svg{width:62%;height:62%;fill:none;stroke:#effff5;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.wslot .wlbl{font-size:clamp(8px,1.05vmin,10px);letter-spacing:.12em;font-weight:800;color:#cde8d8}.wslot.active{opacity:1;transform:scale(1);border-color:#ffd27dd8;box-shadow:0 10px 28px #e69d2c40,inset 0 0 14px #ffd27d1c}.wslot.active svg{stroke:#fff6dc}.wslot.active .wlbl{color:#ffe09c}.wkey{position:absolute;right:5px;top:4px;font-size:clamp(8px,.95vmin,10px);font-weight:800;color:#a7d0ba;opacity:.8}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright-wrap{position:absolute;right:30px;top:28px;display:flex;align-items:center;gap:8px}.topright{padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.fs-btn{display:none;pointer-events:auto;padding:9px 12px;border-radius:30px;background:#153f38e0;border:1px solid #d9efdf44;backdrop-filter:blur(6px);color:#fff;font:750 11px Inter,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;align-items:center;gap:5px;touch-action:manipulation}.fs-btn:active{background:#235e53;transform:scale(.95)}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.wswitch{height:52px;width:72px;font-size:10px;letter-spacing:.08em;color:#ffd27d;border-color:#ffd27d66}
+*{box-sizing:border-box;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d6dc;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block}.hud{position:fixed;inset:0;pointer-events:none}.topleft-stack{position:absolute;left:clamp(14px,2.4vw,34px);top:clamp(14px,2.4vh,28px);display:flex;flex-direction:column;gap:clamp(7px,1.05vmin,11px);pointer-events:none}.weapon-bar{display:flex;align-items:center;gap:clamp(8px,1.1vw,14px);pointer-events:auto}.hp-wrap{width:calc(clamp(54px,7.2vmin,88px)*3 + clamp(8px,1.1vw,14px)*2);background:#12312be0;border:1.5px solid #d9efdf30;border-radius:clamp(9px,1.25vmin,14px);padding:clamp(5px,.8vmin,8px) clamp(8px,1.15vmin,12px);backdrop-filter:blur(6px);box-shadow:0 8px 24px #0a1f1b38;transition:border-color .22s,box-shadow .22s}.hp-wrap.hurt{border-color:#ff5a5ae6;box-shadow:0 0 22px #ff2b2b72;animation:hpShake .24s ease}.hp-wrap.shielded{border-color:#45e6ffe6;box-shadow:0 0 22px #45e6ff66}.hp-wrap.burning{border-color:#ff7b1ce6;box-shadow:0 0 20px #ff5a1466}.hp-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:clamp(4px,.55vmin,6px)}.hp-lbl{font-size:clamp(8px,1vmin,10px);letter-spacing:.16em;font-weight:800;color:#b2d6c3}.hp-val{font-size:clamp(9px,1.15vmin,12px);font-weight:800;letter-spacing:-.02em;color:#f3fff8}.hp-track{position:relative;width:100%;height:clamp(6px,.85vmin,9px);border-radius:999px;background:#081c18cc;overflow:hidden;border:1px solid #ffffff14}.hp-lag{position:absolute;inset:0 auto 0 0;width:100%;border-radius:999px;background:linear-gradient(90deg,#ffd1c2,#ff7a6b);transition:width .55s cubic-bezier(.22,1,.36,1)}.hp-fill{position:relative;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#34d37a,#63f5a0);transition:width .14s ease-out,background .25s ease}@keyframes hpShake{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(-4px,1px,0)}45%{transform:translate3d(4px,-1px,0)}70%{transform:translate3d(-2px,0,0)}}#dmgVignette{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 46%,rgba(210,18,18,.42) 82%,rgba(255,28,28,.82) 100%);transition:opacity .06s linear}#swapFlash{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,rgba(110,235,255,.32),rgba(20,175,255,.72) 85%,rgba(12,110,255,.9) 100%);transition:opacity .06s linear}#burnVig{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(255,94,14,.28) 84%,rgba(255,48,8,.56) 100%);transition:opacity .12s ease}#abToast{position:fixed;left:50%;top:clamp(16px,3vh,34px);transform:translate(-50%,-14px) scale(.92);opacity:0;pointer-events:none;z-index:8;padding:9px 18px;border-radius:999px;background:#102b26e8;border:1.5px solid #ffd27d88;backdrop-filter:blur(8px);font:800 clamp(11px,1.4vmin,14px) Inter,system-ui,sans-serif;letter-spacing:.1em;color:#fff6dc;box-shadow:0 12px 34px #06141170;transition:opacity .22s ease,transform .22s cubic-bezier(.16,1,.3,1)}#abToast.show{opacity:1;transform:translate(-50%,0) scale(1)}#fxLayer{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.dmg-pop{position:absolute;font:900 clamp(14px,2.1vmin,21px) Inter,system-ui,sans-serif;letter-spacing:-.03em;color:#fff4cc;text-shadow:0 2px 10px rgba(0,0,0,.78),0 0 12px rgba(255,80,24,.75);transform:translate(-50%,-50%) scale(.75);opacity:1;will-change:transform,opacity;animation:dmgPop .68s cubic-bezier(.16,1,.3,1) forwards}.dmg-pop.big{font-size:clamp(20px,3vmin,30px);color:#ffe28a;text-shadow:0 3px 14px rgba(0,0,0,.85),0 0 18px rgba(255,60,10,.95)}@keyframes dmgPop{0%{transform:translate(-50%,-50%) scale(.65);opacity:1}22%{transform:translate(-50%,-78%) scale(1.18);opacity:1}100%{transform:translate(-50%,-185%) scale(.92);opacity:0}}.hit-x{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%) scale(.7);opacity:1;animation:hitX .24s ease-out forwards}.hit-x::before,.hit-x::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:2.8px;border-radius:2px;background:#fff4d2;box-shadow:0 0 8px #ff5418}.hit-x::before{transform:translate(-50%,-50%) rotate(45deg)}.hit-x::after{transform:translate(-50%,-50%) rotate(-45deg)}.hit-x.big{width:36px;height:36px}.hit-x.big::before,.hit-x.big::after{width:28px;height:3.6px;background:#ffe07d;box-shadow:0 0 12px #ff3300}@keyframes hitX{0%{transform:translate(-50%,-50%) scale(.65);opacity:1}40%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-50%) scale(1.45);opacity:0}}.wslot{position:relative;width:clamp(54px,7.2vmin,88px);height:clamp(54px,7.2vmin,88px);border-radius:clamp(12px,1.6vmin,20px);background:#12312be0;border:1.5px solid #d9efdf30;backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;opacity:.38;transform:scale(.94);transition:opacity .16s,transform .16s,border-color .16s,box-shadow .16s;cursor:pointer}.wslot svg{width:62%;height:62%;fill:none;stroke:#effff5;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.wslot .wlbl{font-size:clamp(8px,1.05vmin,10px);letter-spacing:.12em;font-weight:800;color:#cde8d8}.wslot.active{opacity:1;transform:scale(1);border-color:#ffd27dd8;box-shadow:0 10px 28px #e69d2c40,inset 0 0 14px #ffd27d1c}.wslot.active svg{stroke:#fff6dc}.wslot.active .wlbl{color:#ffe09c}.wslot.ability{border-style:dashed;opacity:.45}.wslot.ability.ready{border-style:solid;opacity:1;transform:scale(1);border-color:var(--ab-col,#45e6ff);box-shadow:0 10px 28px color-mix(in srgb,var(--ab-col,#45e6ff) 36%,transparent),inset 0 0 16px color-mix(in srgb,var(--ab-col,#45e6ff) 20%,transparent);animation:abPulse 1.6s ease-in-out infinite}.wslot.ability.ready svg{stroke:var(--ab-col,#45e6ff)}.wslot.ability.ready .wlbl{color:#fff}@keyframes abPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}.wkey{position:absolute;right:5px;top:4px;font-size:clamp(8px,.95vmin,10px);font-weight:800;color:#a7d0ba;opacity:.8}.panel{position:absolute;left:34px;bottom:30px;display:flex;align-items:end;gap:22px}.speed{background:#153f38e8;border:1px solid #d9efdf36;border-radius:18px;padding:15px 19px;box-shadow:0 14px 45px #173a3224;min-width:126px;transition:border-color .2s,box-shadow .2s}.speed.boosting{border-color:#ffd27d99;box-shadow:0 14px 45px #e69d2c40}.speed.overdrive{border-color:#9ceeffcc;box-shadow:0 14px 50px #4fd3ff4d}.label{font-size:9px;letter-spacing:.17em;font-weight:800;color:#b2d6c3}.number{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.06em}.unit{font-size:10px;color:#b2d6c3}.hint{font-size:11px;line-height:1.8;color:#f5fff2e0;text-shadow:0 2px 12px #16372d80}.topright-wrap{position:absolute;right:30px;top:28px;display:flex;align-items:center;gap:8px}.topright{padding:9px 14px;border-radius:30px;background:#122e29b8;border:1px solid #d9efdf36;backdrop-filter:blur(6px);color:#fff;font-size:10px;letter-spacing:.12em;font-weight:750;display:flex;align-items:center;gap:8px}.fs-btn{display:none;pointer-events:auto;padding:9px 12px;border-radius:30px;background:#153f38e0;border:1px solid #d9efdf44;backdrop-filter:blur(6px);color:#fff;font:750 11px Inter,system-ui,sans-serif;letter-spacing:.08em;cursor:pointer;align-items:center;gap:5px;touch-action:manipulation}.fs-btn:active{background:#235e53;transform:scale(.95)}.mp-dot{width:7px;height:7px;border-radius:50%;background:#f2b84b;box-shadow:0 0 8px #f2b84b}.mp-dot.live{background:#4ef08e;box-shadow:0 0 8px #4ef08e}.vignette{position:fixed;inset:0;background:linear-gradient(0deg,#092a261a,transparent 35%,#092a2615);pointer-events:none}#windHud{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.touch-ui{display:none;position:fixed;inset:0;pointer-events:none;z-index:10;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.touch-group{position:absolute;bottom:22px;display:flex;gap:12px;pointer-events:auto}.touch-left{left:20px}.touch-right{right:20px;align-items:end}.tbtn{width:64px;height:64px;border-radius:18px;border:1px solid #ffffff38;background:#102924a8;backdrop-filter:blur(8px);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.tbtn:active,.tbtn.active{background:#235e53d8;border-color:#ffd27db8;transform:scale(.95)}.tbtn.tall{height:82px;width:72px;font-size:13px;letter-spacing:.08em}.tbtn.wswitch{height:52px;width:72px;font-size:10px;letter-spacing:.08em;color:#ffd27d;border-color:#ffd27d66}.tbtn.abbtn{height:52px;width:72px;font-size:9px;line-height:1.15;text-align:center;letter-spacing:.06em;color:#a9d4be;border-color:#d9efdf36;opacity:.52;padding:0 4px}.tbtn.abbtn.ready{opacity:1;color:#fff;border-color:var(--ab-col,#45e6ff);background:#123c3ae6;box-shadow:0 0 18px color-mix(in srgb,var(--ab-col,#45e6ff) 45%,transparent)}
 @media(hover:none)and (pointer:coarse){body.started .touch-ui{display:block}.fs-btn{display:flex}.hint{display:none}.wkey{display:none}.panel{left:14px;bottom:98px}.speed{padding:8px 11px;min-width:82px;border-radius:13px}.label{font-size:7.5px}.number{font-size:22px}.unit{font-size:8.5px}}
 @media(max-width:600px){.panel{left:14px}.topright-wrap{right:14px;top:14px}}
 #joinOverlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 45%,#0b211c78,#071613c4);backdrop-filter:blur(8px);transition:opacity .35s ease}
@@ -36,7 +36,7 @@
 .join-btn:hover{filter:brightness(1.06)}
 .join-btn:active{transform:scale(.98)}
 </style>
-</head><body><canvas id="windHud"></canvas><div class="hud"><div class="topleft-stack"><div class="weapon-bar"><div id="wBazooka" class="wslot active" title="Bazuka (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><path d="M8 29l24-12 6 3-2 5-24 12z"/><path d="M32 17l5-2 3 4-4 4"/><path d="M10 28l-4 2 2 5 4-2"/><path d="M21 28l2 7"/><path d="M26 26l2 6"/></svg><span class="wlbl">BAZUKA</span></div><div id="wMinigun" class="wslot" title="Minigun (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><rect x="7" y="18" width="13" height="12" rx="2"/><path d="M20 20h20M20 24h21M20 28h20"/><path d="M28 19v10M35 19v10"/><path d="M11 30l-2 7h7l1-7"/><path d="M10 18l3-5h6"/></svg><span class="wlbl">MİNİGUN</span></div></div><div id="hpWrap" class="hp-wrap"><div class="hp-head"><span class="hp-lbl">CAN</span><span id="hpText" class="hp-val">1000 / 1000</span></div><div class="hp-track"><div id="hpLag" class="hp-lag"></div><div id="hpFill" class="hp-fill"></div></div></div></div><div class="topright-wrap"><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><button id="fsBtn" class="fs-btn" type="button">⛶ TAM EKRAN</button></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W/S</b> gaz &nbsp; <b>A/D</b> yön &nbsp; <b>SHIFT</b> hızlan &nbsp; <b>Q</b> silah<br><b>SOL TIK</b> ateş &nbsp; <b>SAĞ TIK</b> etrafa bak</div></div></div><div class="vignette"></div><div id="dmgVignette"></div><div id="fxLayer"></div>
+</head><body><canvas id="windHud"></canvas><div class="hud"><div class="topleft-stack"><div class="weapon-bar"><div id="wBazooka" class="wslot active" title="Bazuka (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><path d="M8 29l24-12 6 3-2 5-24 12z"/><path d="M32 17l5-2 3 4-4 4"/><path d="M10 28l-4 2 2 5 4-2"/><path d="M21 28l2 7"/><path d="M26 26l2 6"/></svg><span class="wlbl">BAZUKA</span></div><div id="wMinigun" class="wslot" title="Minigun (Q)"><span class="wkey">Q</span><svg viewBox="0 0 48 48"><rect x="7" y="18" width="13" height="12" rx="2"/><path d="M20 20h20M20 24h21M20 28h20"/><path d="M28 19v10M35 19v10"/><path d="M11 30l-2 7h7l1-7"/><path d="M10 18l3-5h6"/></svg><span class="wlbl">MİNİGUN</span></div><div id="wAbility" class="wslot ability" title="Dış Etken (E)"><span class="wkey">E</span><svg id="abIcon" viewBox="0 0 48 48"><circle cx="24" cy="24" r="11" stroke-dasharray="4 4"/><path d="M21 20a3 3 0 1 1 4.2 2.7c-1 .5-1.2 1.1-1.2 2.3"/><circle cx="24" cy="29.5" r=".8" fill="currentColor"/></svg><span id="abLbl" class="wlbl">BOŞ</span></div></div><div id="hpWrap" class="hp-wrap"><div class="hp-head"><span class="hp-lbl">CAN</span><span id="hpText" class="hp-val">1000 / 1000</span></div><div class="hp-track"><div id="hpLag" class="hp-lag"></div><div id="hpFill" class="hp-fill"></div></div></div></div><div class="topright-wrap"><div class="topright"><span id="mpDot" class="mp-dot"></span><span id="mpStatus">HAZIR</span></div><button id="fsBtn" class="fs-btn" type="button">⛶ TAM EKRAN</button></div><div class="panel"><div id="speedBox" class="speed"><div class="label">HIZ</div><span id="speed" class="number">0</span> <span class="unit">km/sa</span></div><div class="hint"><b>W/S</b> gaz &nbsp; <b>A/D</b> yön &nbsp; <b>SHIFT</b> hızlan &nbsp; <b>Q</b> silah &nbsp; <b>E</b> dış etken<br><b>SOL TIK</b> ateş &nbsp; <b>SAĞ TIK</b> etrafa bak</div></div></div><div class="vignette"></div><div id="burnVig"></div><div id="dmgVignette"></div><div id="swapFlash"></div><div id="abToast"></div><div id="fxLayer"></div>
 <div id="joinOverlay">
   <div class="join-card">
     <div class="eyebrow">AÇIK YOL · ÇOK OYUNCULU</div>
@@ -49,7 +49,7 @@
 </div>
 <div class="touch-ui" oncontextmenu="return false">
   <div class="touch-group touch-left"><div class="tbtn" data-key="KeyA">◀</div><div class="tbtn" data-key="KeyD">▶</div></div>
-  <div class="touch-group touch-right"><div class="tbtn" data-key="KeyS">GERİ</div><div style="display:flex;flex-direction:column;gap:8px"><div id="wSwitchTouch" class="tbtn wswitch">SİLAH</div><div class="tbtn tall" data-key="KeyW,ShiftLeft">GAZ</div></div></div>
+  <div class="touch-group touch-right"><div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div id="abTouch" class="tbtn abbtn">DIŞ ETKEN</div><div class="tbtn" data-key="KeyS">GERİ</div></div><div style="display:flex;flex-direction:column;gap:8px"><div id="wSwitchTouch" class="tbtn wswitch">SİLAH</div><div class="tbtn tall" data-key="KeyW,ShiftLeft">GAZ</div></div></div>
 </div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -1818,6 +1818,71 @@ function playSfx(kind,vol=1){
       osc.type='sawtooth';osc.frequency.setValueAtTime(125,t);osc.frequency.exponentialRampToValueAtTime(36,t+.16);
       g.gain.setValueAtTime(.22*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
       osc.connect(g);g.connect(ctx.destination);osc.start(t);osc.stop(t+.19);
+    }else if(kind==='pickup'){
+      // Bright sparkling mystery box chime arpeggio
+      [523,659,784,1046].forEach((f,idx)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='triangle';o.frequency.setValueAtTime(f,t+idx*.055);
+        g.gain.setValueAtTime(.14*vol,t+idx*.055);g.gain.exponentialRampToValueAtTime(.001,t+idx*.055+.18);
+        o.connect(g);g.connect(ctx.destination);o.start(t+idx*.055);o.stop(t+idx*.055+.19);
+      });
+    }else if(kind==='shield'){
+      // Sci-fi energy dome activation harmonic swell
+      const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain();
+      o1.type='sine';o2.type='triangle';
+      o1.frequency.setValueAtTime(220,t);o1.frequency.exponentialRampToValueAtTime(660,t+.28);
+      o2.frequency.setValueAtTime(330,t);o2.frequency.exponentialRampToValueAtTime(990,t+.28);
+      g.gain.setValueAtTime(.16*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.42);
+      o1.connect(g);o2.connect(g);g.connect(ctx.destination);
+      o1.start(t);o2.start(t);o1.stop(t+.44);o2.stop(t+.44);
+    }else if(kind==='shieldDeflect'){
+      // Resonant crystalline forcefield bounce gong
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.setValueAtTime(880,t);o.frequency.exponentialRampToValueAtTime(320,t+.28);
+      g.gain.setValueAtTime(.22*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.32);
+    }else if(kind==='leap'){
+      // Heroic turbine sky-leap boost whoosh
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sawtooth';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(480,t+.32);
+      g.gain.setValueAtTime(.14*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.38);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.4);
+      const ns=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),ng=ctx.createGain();
+      ns.buffer=noiseBuf;flt.type='bandpass';flt.frequency.setValueAtTime(380,t);flt.frequency.exponentialRampToValueAtTime(1600,t+.36);
+      ng.gain.setValueAtTime(.22*vol,t);ng.gain.exponentialRampToValueAtTime(.001,t+.42);
+      ns.connect(flt);flt.connect(ng);ng.connect(ctx.destination);ns.start(t);ns.stop(t+.44);
+    }else if(kind==='wheelLaunch'){
+      // Spinning aggressive rubber-and-fire tire launch rev
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sawtooth';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(320,t+.24);
+      g.gain.setValueAtTime(.18*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.3);
+    }else if(kind==='ringFire'){
+      // Electric blue plasma ring hum-pulse
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.setValueAtTime(740,t);o.frequency.exponentialRampToValueAtTime(290,t+.3);
+      g.gain.setValueAtTime(.20*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);
+      o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.34);
+    }else if(kind==='swap'){
+      // Sci-fi dual-tone teleportation warp VWOOP-ZAP!
+      const o1=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain();
+      o1.type='sine';o1.frequency.setValueAtTime(240,t);o1.frequency.exponentialRampToValueAtTime(1480,t+.16);o1.frequency.exponentialRampToValueAtTime(360,t+.36);
+      o2.type='triangle';o2.frequency.setValueAtTime(960,t);o2.frequency.exponentialRampToValueAtTime(180,t+.36);
+      g.gain.setValueAtTime(.22*vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);
+      o1.connect(g);o2.connect(g);g.connect(ctx.destination);
+      o1.start(t);o2.start(t);o1.stop(t+.42);o2.stop(t+.42);
+    }else if(kind==='fireIgnite'){
+      // Fiery flame whoosh ignition
+      const ns=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),ng=ctx.createGain();
+      ns.buffer=noiseBuf;flt.type='bandpass';flt.frequency.setValueAtTime(420,t);flt.frequency.exponentialRampToValueAtTime(1100,t+.25);flt.Q.value=.8;
+      ng.gain.setValueAtTime(.24*vol,t);ng.gain.exponentialRampToValueAtTime(.001,t+.34);
+      ns.connect(flt);flt.connect(ng);ng.connect(ctx.destination);ns.start(t);ns.stop(t+.36);
+    }else if(kind==='burnTick'){
+      // Subtle warm fire crackle tick while burning
+      const ns=ctx.createBufferSource(),flt=ctx.createBiquadFilter(),ng=ctx.createGain();
+      ns.buffer=noiseBuf;flt.type='highpass';flt.frequency.setValueAtTime(1800,t);
+      ng.gain.setValueAtTime(.065*vol,t);ng.gain.exponentialRampToValueAtTime(.001,t+.08);
+      ns.connect(flt);flt.connect(ng);ng.connect(ctx.destination);ns.start(t);ns.stop(t+.09);
     }
   }catch(_){}
 }
@@ -1868,9 +1933,428 @@ if(wSwitchTouchEl){
 }
 
 // Health, Damage & Smooth 0.5s Red Hit-Flash System
-const MAX_HP=1000,MG_DMG=40,BAZOOKA_DMG=150,CAR_CRASH_DMG=100;
+const MAX_HP=1000,MG_DMG=40,BAZOOKA_DMG=150,CAR_CRASH_DMG=100,WHEEL_DMG=350;
 let myHp=MAX_HP,hpHurtTimer=0,dmgVigLevel=0,dmgFovKick=0,camRollShake=0;
+let shieldTimer=0,shieldPulse=0,burnTimer=0,burnTickAcc=0,fireTrailTimer=0,fireTrailDist=0,leapTrailTimer=0,swapFlashLevel=0;
 const hpWrapEl=document.getElementById('hpWrap'),hpTextEl=document.getElementById('hpText'),hpFillEl=document.getElementById('hpFill'),hpLagEl=document.getElementById('hpLag');
+const swapFlashEl=document.getElementById('swapFlash'),burnVigEl=document.getElementById('burnVig'),abToastEl=document.getElementById('abToast');
+let abToastTimer=0;
+function showAbilityToast(msg,col='#ffd27d'){
+  if(!abToastEl)return;
+  abToastEl.textContent=msg;
+  abToastEl.style.borderColor=col;
+  abToastEl.style.boxShadow=`0 12px 34px #06141170, 0 0 22px ${col}55`;
+  abToastEl.classList.add('show');
+  abToastTimer=2.0;
+}
+
+// Shared P2P / MQTT Packet Broadcasters
+function broadcastNet(obj){
+  const pkt=JSON.stringify(obj);
+  let allP2p=remotePlayers.size>0;
+  for(const rp of remotePlayers.values()){
+    if(rp.p2pOpen&&rp.dc&&rp.dc.readyState==='open'){try{rp.dc.send(pkt);}catch(_){allP2p=false;}}
+    else allP2p=false;
+  }
+  if(mqttClient&&mpConnected&&(!allP2p||remotePlayers.size===0)){
+    try{mqttClient.publish(ROOM_PREFIX+myId,pkt);}catch(_){}
+  }
+}
+function sendToPeer(rp,obj){
+  if(!rp)return;
+  const pkt=JSON.stringify(obj);
+  if(rp.p2pOpen&&rp.dc&&rp.dc.readyState==='open'){
+    try{rp.dc.send(pkt);return;}catch(_){}
+  }
+  if(mqttClient&&mpConnected){
+    try{mqttClient.publish(ROOM_PREFIX+myId,pkt);}catch(_){}
+  }
+}
+
+// ---------------------------------------------------------------------------
+// E-Slot Mystery Power-Ups (5 Abilities) + 8 Random Desert Mystery Boxes
+// ---------------------------------------------------------------------------
+const ABILITY_LIST=['shield','leap','wheel','swap','firetrail'];
+const ABILITY_META={
+  shield:{lbl:'KALKAN',toast:'🛡 KALKAN HAZIR (5 sn) · [E]',col:'#45e6ff',svg:'<path d="M24 7l13 5v11c0 9-5.5 15-13 18-7.5-3-13-9-13-18V12z"/><path d="M24 14v19M17 22h14"/>'},
+  leap:{lbl:'ATILIM',toast:'🚀 İLERİ ATILIM HAZIR · [E]',col:'#ffd260',svg:'<path d="M10 35c5-12 13-18 26-21"/><path d="M27 11l9 3-4 9"/><path d="M12 24l6-2M8 31l7-1"/>'},
+  wheel:{lbl:'TEKERLEK',toast:'💥 GÜDÜMLÜ TEKERLEK HAZIR · [E]',col:'#ff6633',svg:'<circle cx="24" cy="24" r="13"/><circle cx="24" cy="24" r="5"/><path d="M24 11v8M24 29v8M11 24h8M29 24h8M15 15l5.5 5.5M27.5 27.5L33 33M33 15l-5.5 5.5M20.5 27.5L15 33"/>'},
+  swap:{lbl:'IŞINLAN',toast:'🌀 YER DEĞİŞTİRME HALKASI HAZIR · [E]',col:'#33c8ff',svg:'<circle cx="24" cy="24" r="12"/><path d="M16 19l-5 5 5 5M32 19l5 5-5 5"/>'},
+  firetrail:{lbl:'ALEV İZİ',toast:'🔥 ALEV İZİ HAZIR · [E]',col:'#ff7b1c',svg:'<path d="M24 8c5 6 11 11 11 19a11 11 0 1 1-22 0c0-5 3-9 6-12 0 4 2 6 4 6 0-5 1-9 1-13z"/><path d="M24 25c2.5 2.5 4 4.5 4 7a4 4 0 1 1-8 0c0-2.5 1.5-4.5 4-7z"/>'}
+};
+const EMPTY_AB_SVG='<circle cx="24" cy="24" r="11" stroke-dasharray="4 4"/><path d="M21 20a3 3 0 1 1 4.2 2.7c-1 .5-1.2 1.1-1.2 2.3"/><circle cx="24" cy="29.5" r=".8" fill="currentColor"/>';
+let heldAbility=null;
+const wAbilityEl=document.getElementById('wAbility'),abIconEl=document.getElementById('abIcon'),abLblEl=document.getElementById('abLbl'),abTouchEl=document.getElementById('abTouch');
+
+function updateAbilityUi(){
+  const m=heldAbility?ABILITY_META[heldAbility]:null;
+  if(wAbilityEl){
+    wAbilityEl.classList.toggle('ready',!!m);
+    wAbilityEl.style.setProperty('--ab-col',m?m.col:'#45e6ff');
+  }
+  if(abIconEl)abIconEl.innerHTML=m?m.svg:EMPTY_AB_SVG;
+  if(abLblEl)abLblEl.textContent=m?m.lbl:'BOŞ';
+  if(abTouchEl){
+    abTouchEl.classList.toggle('ready',!!m);
+    abTouchEl.style.setProperty('--ab-col',m?m.col:'#45e6ff');
+    abTouchEl.textContent=m?m.lbl:'DIŞ ETKEN';
+  }
+}
+updateAbilityUi();
+
+function setHeldAbility(ab){
+  heldAbility=ab;
+  updateAbilityUi();
+  if(ab&&ABILITY_META[ab]){
+    showAbilityToast(ABILITY_META[ab].toast,ABILITY_META[ab].col);
+  }
+}
+
+// Reusable 3D Car Shield Dome & Burning Flames Builders
+const shieldSphereGeo=new THREE.SphereGeometry(2.82,22,14);
+const shieldRingGeo=new THREE.TorusGeometry(2.86,.075,8,36);
+function createCarShieldMesh(){
+  const g=new THREE.Group();
+  const domeMat=new THREE.MeshBasicMaterial({color:'#3be8ff',transparent:true,opacity:.24,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+  const dome=new THREE.Mesh(shieldSphereGeo,domeMat);
+  dome.position.y=1.15;g.add(dome);
+  const wireMat=new THREE.MeshBasicMaterial({color:'#9bf6ff',transparent:true,opacity:.22,wireframe:true,blending:THREE.AdditiveBlending,depthWrite:false});
+  const wire=new THREE.Mesh(shieldSphereGeo,wireMat);
+  wire.position.y=1.15;wire.scale.setScalar(1.01);g.add(wire);
+  const ringMat=new THREE.MeshBasicMaterial({color:'#c8fbff',transparent:true,opacity:.72,blending:THREE.AdditiveBlending,depthWrite:false});
+  const ring=new THREE.Mesh(shieldRingGeo,ringMat);
+  ring.rotation.x=Math.PI/2;ring.position.y=1.15;g.add(ring);
+  g.visible=false;
+  return {group:g,domeMat,wireMat,ringMat,ring,wire};
+}
+
+const carFlameConeGeo=new THREE.ConeGeometry(.42,1.55,7);
+const carFlameOuterMat=new THREE.MeshBasicMaterial({color:'#ff4d0a',transparent:true,opacity:.86,blending:THREE.AdditiveBlending,depthWrite:false});
+const carFlameInnerMat=new THREE.MeshBasicMaterial({color:'#ffdf5e',transparent:true,opacity:.92,blending:THREE.AdditiveBlending,depthWrite:false});
+function createCarFireMesh(){
+  const g=new THREE.Group();
+  const offs=[[-.8,1.15,-1.1],[.8,1.15,-1.1],[0,1.45,-.3],[-.85,1.1,.9],[.85,1.1,.9],[0,1.35,1.35]];
+  const flames=[];
+  for(let i=0;i<offs.length;i++){
+    const o=offs[i];
+    const m1=new THREE.Mesh(carFlameConeGeo,carFlameOuterMat);
+    m1.position.set(o[0],o[1],o[2]);g.add(m1);
+    const m2=new THREE.Mesh(carFlameConeGeo,carFlameInnerMat);
+    m2.position.set(o[0],o[1]-.1,o[2]);m2.scale.set(.58,.72,.58);g.add(m2);
+    flames.push({m1,m2,ph:i*1.15});
+  }
+  g.visible=false;
+  return {group:g,flames};
+}
+
+// 8 Random Mystery Boxes across the desert
+const mysteryBoxes=[];
+const boxTexCanvas=document.createElement('canvas');boxTexCanvas.width=boxTexCanvas.height=128;
+{
+  const cx=boxTexCanvas.getContext('2d');
+  const grd=cx.createLinearGradient(0,0,128,128);
+  grd.addColorStop(0,'#174d44');grd.addColorStop(1,'#0c2a25');
+  cx.fillStyle=grd;cx.fillRect(0,0,128,128);
+  cx.strokeStyle='#ffd260';cx.lineWidth=10;cx.strokeRect(7,7,114,114);
+  cx.strokeStyle='#45e6ff';cx.lineWidth=3;cx.strokeRect(16,16,96,96);
+  cx.fillStyle='#ffe89c';cx.font='900 72px Inter,system-ui,sans-serif';
+  cx.textAlign='center';cx.textBaseline='middle';cx.fillText('?',64,68);
+}
+const boxTex=new THREE.CanvasTexture(boxTexCanvas);boxTex.colorSpace=THREE.SRGBColorSpace;
+const mBoxGeo=new THREE.BoxGeometry(1.95,1.95,1.95);
+const mBoxMat=new THREE.MeshStandardMaterial({map:boxTex,emissive:'#e8a832',emissiveIntensity:.35,roughness:.35,metalness:.3});
+const mBoxRingGeo=new THREE.TorusGeometry(1.75,.07,8,28);
+const mBoxRingMat=new THREE.MeshBasicMaterial({color:'#45e6ff',transparent:true,opacity:.78,blending:THREE.AdditiveBlending,depthWrite:false});
+const mBoxBeamGeo=new THREE.CylinderGeometry(.22,1.05,15,10,1,true);
+const mBoxBeamMat=new THREE.MeshBasicMaterial({color:'#ffd770',transparent:true,opacity:.14,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+
+function pickRandomBoxPos(excludeIdx=-1){
+  for(let tries=0;tries<80;tries++){
+    const x=(Math.random()*2-1)*268,z=(Math.random()*2-1)*268;
+    const oi=oasisInfo(x,z);
+    if(oi.d<oi.o.waterR+7)continue;
+    if(mountainEdgeDist(x,z).d>-16)continue;
+    let blocked=false;
+    for(const p of settlementPads)if(Math.hypot(x-p.x,z-p.z)<p.r+4){blocked=true;break;}
+    if(blocked)continue;
+    for(let j=0;j<mysteryBoxes.length;j++){
+      if(j===excludeIdx)continue;
+      const mb=mysteryBoxes[j];
+      if(mb&&Math.hypot(x-mb.x,z-mb.z)<42){blocked=true;break;}
+    }
+    if(!blocked)return {x,z};
+  }
+  return {x:(Math.random()*2-1)*200,z:(Math.random()*2-1)*200};
+}
+
+// Spawn 8 mystery boxes using deterministic initial seed so all joining players see the same 8 boxes
+{
+  let bSeed=918273;
+  const sRand=()=>{bSeed=(bSeed*1664525+1013904223)>>>0;return bSeed/4294967296;};
+  for(let i=0;i<8;i++){
+    let bx=0,bz=0;
+    for(let t=0;t<90;t++){
+      const x=(sRand()*2-1)*262,z=(sRand()*2-1)*262;
+      const oi=oasisInfo(x,z);
+      if(oi.d<oi.o.waterR+7||mountainEdgeDist(x,z).d>-16)continue;
+      let ok=true;
+      for(const p of settlementPads)if(Math.hypot(x-p.x,z-p.z)<p.r+4){ok=false;break;}
+      for(const mb of mysteryBoxes)if(Math.hypot(x-mb.x,z-mb.z)<48){ok=false;break;}
+      if(ok){bx=x;bz=z;break;}
+    }
+    const g=new THREE.Group();
+    const cube=new THREE.Mesh(mBoxGeo,mBoxMat);cube.castShadow=true;g.add(cube);
+    const ring=new THREE.Mesh(mBoxRingGeo,mBoxRingMat);ring.rotation.x=Math.PI/2;g.add(ring);
+    const beam=new THREE.Mesh(mBoxBeamGeo,mBoxBeamMat);beam.position.y=7.2;g.add(beam);
+    const by=terrainHeight(bx,bz)+1.55;
+    g.position.set(bx,by,bz);
+    scene.add(g);
+    mysteryBoxes.push({idx:i,group:g,cube,ring,x:bx,y:by,z:bz,active:true,respawnT:0,phase:i*.9});
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Active Ability Projectiles & Ground Effects:
+// Homing Explosive Wheels, Blue Neon Swap Rings, Teleport Beams & 20s Ground Flames
+// ---------------------------------------------------------------------------
+const homingWheels=[],swapRings=[],teleportBeams=[],groundFlames=[];
+const processedAbilities=new Set();
+
+// Homing Explosive Wheel geometry (high-contrast blazing off-road tire!)
+const hWheelTireGeo=new THREE.TorusGeometry(.56,.26,12,24);
+const hWheelTireMat=new THREE.MeshStandardMaterial({color:'#1d1d1f',roughness:.78,metalness:.15});
+const hWheelCoreGeo=new THREE.CylinderGeometry(.42,.42,.44,14);hWheelCoreGeo.rotateZ(Math.PI/2);
+const hWheelCoreMat=new THREE.MeshBasicMaterial({color:'#ff480a'});
+const hWheelGlowGeo=new THREE.TorusGeometry(.68,.09,8,20);
+const hWheelGlowMat=new THREE.MeshBasicMaterial({color:'#ffaa2b',transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false});
+
+function spawnHomingWheel(id,ownerId,targetId,sx,sy,sz,hx,hz){
+  const g=new THREE.Group();
+  const spinGrp=new THREE.Group();
+  const tire=new THREE.Mesh(hWheelTireGeo,hWheelTireMat);tire.rotation.y=Math.PI/2;spinGrp.add(tire);
+  const core=new THREE.Mesh(hWheelCoreGeo,hWheelCoreMat);spinGrp.add(core);
+  const glow=new THREE.Mesh(hWheelGlowGeo,hWheelGlowMat);glow.rotation.y=Math.PI/2;spinGrp.add(glow);
+  g.add(spinGrp);
+  g.position.set(sx,terrainHeight(sx,sz)+.78,sz);
+  scene.add(g);
+  homingWheels.push({
+    id,ownerId,targetId,group:g,spinGrp,
+    pos:g.position.clone(),
+    dirX:hx,dirZ:hz,
+    age:0,maxAge:8.0
+  });
+}
+
+function triggerWheelExplosion(x,y,z,hitTargetId,isOwner,wid){
+  if(wid){
+    if(processedAbilities.has('wh_'+wid))return;
+    processedAbilities.add('wh_'+wid);
+    for(let k=homingWheels.length-1;k>=0;k--){
+      if(homingWheels[k].id===wid){scene.remove(homingWheels[k].group);homingWheels.splice(k,1);}
+    }
+  }
+  // Massive fiery explosion for 350-damage Homing Wheel
+  const flashMat=new THREE.MeshBasicMaterial({color:'#fff8d6',transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false});
+  const flash=new THREE.Mesh(expCoreGeo,flashMat);
+  flash.position.set(x,y+.5,z);flash.scale.setScalar(.8);scene.add(flash);
+  const coreMat=new THREE.MeshBasicMaterial({color:'#ff4d0a',transparent:true,opacity:.96,depthWrite:false});
+  const core=new THREE.Mesh(expCoreGeo,coreMat);
+  core.position.set(x,y+.45,z);core.scale.setScalar(.65);scene.add(core);
+  const ringMat=new THREE.MeshBasicMaterial({color:'#ffd77a',transparent:true,opacity:.95,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+  const ring=new THREE.Mesh(expRingGeo,ringMat);
+  ring.position.set(x,Math.max(y+.22,terrainHeight(x,z)+.22),z);ring.scale.setScalar(.7);scene.add(ring);
+  const ring2Mat=new THREE.MeshBasicMaterial({color:'#ff380a',transparent:true,opacity:.85,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+  const ring2=new THREE.Mesh(expRingGeo,ring2Mat);
+  ring2.position.set(x,y+.65,z);ring2.rotation.set(Math.PI*.35,Math.random()*6,0);ring2.scale.setScalar(.65);scene.add(ring2);
+  explosions.push({flash,core,ring,ring2,age:0,maxAge:.62});
+
+  expLight.position.set(x,y+2.5,z);expLight.intensity=34;expLightPeak=34;expLightTimer=.32;
+  spawnImpactBurst(x,y+.5,z,0,0,'fire',2.8);
+  for(let k=0;k<28;k++){
+    const a=Math.random()*Math.PI*2,sp=4+Math.random()*12;
+    spawnSandGrain(x,y+.25,z,Math.cos(a)*sp,4.2+Math.random()*8.5,Math.sin(a)*sp,.55+Math.random()*.5);
+  }
+  for(let k=0;k<9;k++){
+    spawnDust(x+(Math.random()-.5)*2,y+.7,z+(Math.random()-.5)*2,(Math.random()-.5)*4.8,2.5+Math.random()*3.2,(Math.random()-.5)*4.8,1.2+Math.random()*.65);
+  }
+  const d=Math.hypot(car.position.x-x,car.position.z-z);
+  const vol=clamp01(1-d/130);
+  if(vol>.08)playSfx('boom',Math.min(1.25,vol*1.2));
+  if(d<38)camShake=Math.min(1,Math.max(camShake,(1-d/38)*.85));
+
+  if(hitTargetId===myId){
+    if(shieldTimer>0){
+      shieldPulse=1;playSfx('shieldDeflect',1.1);
+      spawnImpactBurst(car.position.x,car.position.y+1.2,car.position.z,0,0,'car',1.5);
+    }else{
+      grounded=false;tumbling=true;overdriveTime=0;
+      verticalVelocity=Math.max(verticalVelocity,28);
+      pitchVelocity=(Math.random()<.5?1:-1)*12.5;
+      rollVelocity=(Math.random()<.5?1:-1)*11.5;
+      applyLocalDamage(WHEEL_DMG,'wheel');
+    }
+  }else if(isOwner&&hitTargetId){
+    const rp=remotePlayers.get(hitTargetId);
+    if(rp){
+      if(rp.shielded){
+        playSfx('shieldDeflect',.95);
+      }else{
+        triggerCarHitFlash(rp.flash);
+        rp.hp=Math.max(0,rp.hp-WHEEL_DMG);
+        refreshRemoteBadge(rp);
+        spawnWorldHitFx(rp.group.position.x,rp.group.position.y+2.4,rp.group.position.z,WHEEL_DMG,true);
+        playSfx('hit',1.25);
+      }
+      sendToPeer(rp,{wheelHit:{id:wid,to:rp.id,x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2)}});
+    }
+  }
+}
+
+// Blue Neon Wide Swap Ring & Teleport Pillar Beams
+const swapRingOuterGeo=new THREE.TorusGeometry(4.2,.22,12,40);
+const swapRingInnerGeo=new THREE.TorusGeometry(3.85,.09,10,36);
+const swapRingOuterMat=new THREE.MeshBasicMaterial({color:'#18b8ff',transparent:true,opacity:.92,blending:THREE.AdditiveBlending,depthWrite:false});
+const swapRingInnerMat=new THREE.MeshBasicMaterial({color:'#ccf5ff',transparent:true,opacity:.98,blending:THREE.AdditiveBlending,depthWrite:false});
+const tpBeamGeo=new THREE.CylinderGeometry(2.3,2.3,26,20,1,true);
+
+function spawnTeleportEffect(x,y,z){
+  const bmMat=new THREE.MeshBasicMaterial({color:'#29d4ff',transparent:true,opacity:.85,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+  const bm=new THREE.Mesh(tpBeamGeo,bmMat);
+  bm.position.set(x,y+12,z);scene.add(bm);
+  const rgMat=new THREE.MeshBasicMaterial({color:'#9bf6ff',transparent:true,opacity:.95,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});
+  const rg=new THREE.Mesh(expRingGeo,rgMat);
+  rg.position.set(x,y+.35,z);rg.scale.setScalar(1.2);scene.add(rg);
+  teleportBeams.push({bm,rg,age:0,maxAge:.58});
+  expLight.position.set(x,y+3,z);expLight.intensity=24;expLightPeak=24;expLightTimer=.25;
+}
+
+function spawnSwapRing(id,ownerId,sx,sy,sz,dx,dz){
+  const g=new THREE.Group();
+  const outer=new THREE.Mesh(swapRingOuterGeo,swapRingOuterMat);outer.rotation.x=Math.PI/2;g.add(outer);
+  const inner=new THREE.Mesh(swapRingInnerGeo,swapRingInnerMat);inner.rotation.x=Math.PI/2;g.add(inner);
+  g.position.set(sx,terrainHeight(sx,sz)+1.65,sz);
+  scene.add(g);
+  swapRings.push({id,ownerId,group:g,outer,inner,pos:g.position.clone(),dx,dz,age:0,maxAge:4.5});
+}
+
+function executeLocalTeleport(nx,ny,nz,nh){
+  const oldX=car.position.x,oldY=car.position.y,oldZ=car.position.z;
+  spawnTeleportEffect(oldX,oldY,oldZ);
+  const safeY=Math.max(ny,terrainHeight(nx,nz)+.25);
+  car.position.set(nx,safeY,nz);
+  if(typeof nh==='number')heading=nh;
+  car.rotation.y=heading;
+  updateGrainField(nx,nz);
+  spawnTeleportEffect(nx,safeY,nz);
+  swapFlashLevel=.92;
+  if(swapFlashEl)swapFlashEl.style.opacity=swapFlashLevel.toFixed(3);
+  camShake=Math.max(camShake,.32);
+  dmgFovKick=Math.max(dmgFovKick,4.2);
+  playSfx('swap',1.1);
+}
+
+// 20-Second Ground Fire Patches (Blazing Fire Trail)
+const gFlameCoreGeo=new THREE.ConeGeometry(.62,2.15,7);
+const gFlameSideGeo=new THREE.ConeGeometry(.46,1.55,6);
+const gFlameGlowGeo=new THREE.CircleGeometry(1.75,16);gFlameGlowGeo.rotateX(-Math.PI/2);
+const gFlameOuterMat=new THREE.MeshBasicMaterial({color:'#ff4a08',transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false});
+const gFlameInnerMat=new THREE.MeshBasicMaterial({color:'#ffe46b',transparent:true,opacity:.92,blending:THREE.AdditiveBlending,depthWrite:false});
+const gFlameBaseMat=new THREE.MeshBasicMaterial({color:'#ff6e14',transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false});
+
+function spawnGroundFlame(x,z,ownerId){
+  if(groundFlames.length>=95){
+    const old=groundFlames.shift();
+    scene.remove(old.group);
+  }
+  const y=terrainHeight(x,z);
+  const g=new THREE.Group();
+  const base=new THREE.Mesh(gFlameGlowGeo,gFlameBaseMat);base.position.y=.08;g.add(base);
+  const c1=new THREE.Mesh(gFlameCoreGeo,gFlameOuterMat);c1.position.y=1.0;g.add(c1);
+  const c2=new THREE.Mesh(gFlameCoreGeo,gFlameInnerMat);c2.position.y=.72;c2.scale.set(.56,.68,.56);g.add(c2);
+  const s1=new THREE.Mesh(gFlameSideGeo,gFlameOuterMat);s1.position.set(-.58,.72,.35);g.add(s1);
+  const s2=new THREE.Mesh(gFlameSideGeo,gFlameOuterMat);s2.position.set(.56,.68,-.32);g.add(s2);
+  g.position.set(x,y,z);
+  scene.add(g);
+  groundFlames.push({group:g,c1,c2,s1,s2,x,y,z,ownerId,age:0,maxAge:20.0,phase:Math.random()*6.28});
+}
+
+// Activate Held E-Slot Power-Up (Single-Use -> Empties Slot!)
+function useHeldAbility(){
+  if(!gameStarted||!heldAbility)return;
+  const ab=heldAbility;
+  heldAbility=null;
+  updateAbilityUi();
+
+  if(ab==='shield'){
+    // 1. SHIELD (5s full immunity + reflects car rams back with flip & 100 dmg!)
+    shieldTimer=5.0;shieldPulse=1;
+    burnTimer=0;
+    playSfx('shield',1.05);
+    showAbilityToast('🛡 KALKAN AKTİF · 5 SN','#45e6ff');
+  }else if(ab==='leap'){
+    // 2. FORWARD SKY LEAP (clears 3 car heights ~6.5m & surges far forward!)
+    const fx=-Math.sin(heading),fz=-Math.cos(heading);
+    grounded=false;tumbling=false;
+    verticalVelocity=Math.max(verticalVelocity,24.6);
+    velocity=Math.max(velocity,44);
+    knockVx+=fx*34;knockVz+=fz*34;
+    pitchVelocity=1.35;
+    leapTrailTimer=1.2;
+    camShake=Math.max(camShake,.32);
+    dmgFovKick=Math.max(dmgFovKick,5.5);
+    spawnTeleportEffect(car.position.x,car.position.y,car.position.z);
+    for(let k=0;k<18;k++){
+      const a=Math.random()*Math.PI*2,sp=3+Math.random()*7;
+      spawnSandGrain(car.position.x,car.position.y+.2,car.position.z,Math.cos(a)*sp,2.5+Math.random()*5,Math.sin(a)*sp,.45);
+    }
+    playSfx('leap',1.1);
+    broadcastNet({fx:{t:'leap',x:+car.position.x.toFixed(1),y:+car.position.y.toFixed(1),z:+car.position.z.toFixed(1)}});
+  }else if(ab==='wheel'){
+    // 3. HOMING EXPLOSIVE WHEEL (143 km/sa for 8s, 350 dmg on hit, vanishes cleanly if missed!)
+    let bestId=null,bestD=Infinity;
+    for(const rp of remotePlayers.values()){
+      if(!rp.hasState)continue;
+      const d=rp.group.position.distanceTo(car.position);
+      if(d<bestD){bestD=d;bestId=rp.id;}
+    }
+    const fx=-Math.sin(heading),fz=-Math.cos(heading);
+    const sx=car.position.x+fx*3.0,sy=car.position.y+.8,sz=car.position.z+fz*3.0;
+    const wid=myId+'_w_'+Date.now().toString(36);
+    spawnHomingWheel(wid,myId,bestId,sx,sy,sz,fx,fz);
+    playSfx('wheelLaunch',1.05);
+    camShake=Math.max(camShake,.18);
+    broadcastNet({wheel:{id:wid,owner:myId,target:bestId,x:+sx.toFixed(2),y:+sy.toFixed(2),z:+sz.toFixed(2),hx:+fx.toFixed(3),hz:+fz.toFixed(3)}});
+    showAbilityToast(bestId?'💥 GÜDÜMLÜ TEKERLEK KİLİTLENDİ!':'💥 TEKERLEK FIRLATILDI','#ff6633');
+  }else if(ab==='swap'){
+    // 4. WIDE BLUE NEON SWAP RING (travels forward; swaps positions with hit player!)
+    const curVx=-Math.sin(heading)*velocity+knockVx,curVz=-Math.cos(heading)*velocity+knockVz;
+    let dx=-Math.sin(heading),dz=-Math.cos(heading);
+    const spd=Math.hypot(curVx,curVz);
+    if(spd>3){dx=curVx/spd;dz=curVz/spd;}
+    const sx=car.position.x+dx*3.5,sy=car.position.y+1.65,sz=car.position.z+dz*3.5;
+    const rid=myId+'_r_'+Date.now().toString(36);
+    spawnSwapRing(rid,myId,sx,sy,sz,dx,dz);
+    playSfx('ringFire',1.1);
+    camShake=Math.max(camShake,.16);
+    broadcastNet({ring:{id:rid,owner:myId,x:+sx.toFixed(2),y:+sy.toFixed(2),z:+sz.toFixed(2),dx:+dx.toFixed(3),dz:+dz.toFixed(3)}});
+  }else if(ab==='firetrail'){
+    // 5. BLAZING FIRE TRAIL (burns ground behind car for 6s; flames last 20s, 25 HP/s + 5s afterburn!)
+    fireTrailTimer=6.5;fireTrailDist=0;
+    const bx=car.position.x+Math.sin(heading)*2.8,bz=car.position.z+Math.cos(heading)*2.8;
+    spawnGroundFlame(bx,bz,myId);
+    broadcastNet({fire:{x:+bx.toFixed(2),z:+bz.toFixed(2),owner:myId}});
+    playSfx('fireIgnite',1.1);
+    showAbilityToast('🔥 ALEV İZİ AKTİF!','#ff7b1c');
+  }
+}
+
+if(wAbilityEl)wAbilityEl.addEventListener('pointerdown',e=>{e.stopPropagation();useHeldAbility();});
+if(abTouchEl){
+  const trig=e=>{e.preventDefault();e.stopPropagation();useHeldAbility();};
+  abTouchEl.addEventListener('touchstart',trig,{passive:false});
+  abTouchEl.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')trig(e);});
+  abTouchEl.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();return false;});
+}
 const _hitRedCol=new THREE.Color('#ff2b2b'),_hitRedEm=new THREE.Color('#ff1616');
 const localCarFlash={active:false,t:0,startVal:0,current:0,mats:[]};
 
@@ -1970,6 +2454,12 @@ function sendCarRamToPeer(rp,nx,nz,kmh){
 }
 
 function applyCarCollisionImpact(nx,nz,impactKmh,otherPos){
+  // Shield grants complete immunity to collision knockback, flips, and damage!
+  if(shieldTimer>0){
+    shieldPulse=1;
+    playSfx('shieldDeflect',1.05);
+    return;
+  }
   const fSin=Math.sin(heading),fCos=Math.cos(heading);
   const sideDot=fCos*nx-fSin*nz;
   const fwdDot=-fSin*nx-fCos*nz;
@@ -2015,27 +2505,38 @@ function applyCarCollisionImpact(nx,nz,impactKmh,otherPos){
 
 function applyLocalDamage(amount,src){
   if(!gameStarted||amount<=0)return;
+  // Active 5-second shield completely blocks ALL damage!
+  if(shieldTimer>0){
+    shieldPulse=1;
+    playSfx('shieldDeflect',.95);
+    return;
+  }
   myHp=Math.max(0,myHp-amount);
   updateLocalHpUi();
-  hpHurtTimer=.38;
-  if(hpWrapEl){
+  const isBurn=src==='burn';
+  hpHurtTimer=isBurn?.22:.38;
+  if(hpWrapEl&&!isBurn){
     hpWrapEl.classList.remove('hurt');
     void hpWrapEl.offsetWidth;
     hpWrapEl.classList.add('hurt');
   }
   triggerCarHitFlash(localCarFlash);
-  const isHeavy=src!=='mg';
-  // Punchy screen shake + rotational camera jolt + radial red vignette + micro FOV kick + car suspension thump
-  camShake=Math.min(.95,Math.max(camShake,isHeavy?.58:.24));
-  camRollShake+=(Math.random()<.5?-1:1)*(isHeavy?.052:.020);
-  dmgVigLevel=Math.min(1,Math.max(dmgVigLevel,isHeavy?.95:.52));
-  if(dmgVignetteEl)dmgVignetteEl.style.opacity=dmgVigLevel.toFixed(3);
-  dmgFovKick=Math.max(dmgFovKick,isHeavy?3.6:1.35);
-  if(!isHeavy&&grounded){
-    rollVelocity+=(Math.random()<.5?-1:1)*.85;
-    pitchVelocity+=(Math.random()-.5)*.65;
+  if(isBurn){
+    playSfx('burnTick',.85);
+  }else{
+    const isHeavy=src!=='mg';
+    // Punchy screen shake + rotational camera jolt + radial red vignette + micro FOV kick + car suspension thump
+    camShake=Math.min(.95,Math.max(camShake,isHeavy?.58:.24));
+    camRollShake+=(Math.random()<.5?-1:1)*(isHeavy?.052:.020);
+    dmgVigLevel=Math.min(1,Math.max(dmgVigLevel,isHeavy?.95:.52));
+    if(dmgVignetteEl)dmgVignetteEl.style.opacity=dmgVigLevel.toFixed(3);
+    dmgFovKick=Math.max(dmgFovKick,isHeavy?3.6:1.35);
+    if(!isHeavy&&grounded){
+      rollVelocity+=(Math.random()<.5?-1:1)*.85;
+      pitchVelocity+=(Math.random()-.5)*.65;
+    }
+    playSfx('hurt',isHeavy?1.15:.75);
   }
-  playSfx('hurt',isHeavy?1.15:.75);
   if(myHp<=0){
     // Respawn at a random spawn point with full 1000 HP
     const sp=spawnPoints[Math.floor(Math.random()*spawnPoints.length)];
@@ -2045,6 +2546,7 @@ function applyLocalDamage(amount,src){
     velocity=0;verticalVelocity=0;knockVx=0;knockVz=0;
     pitchVelocity=0;rollVelocity=0;yawVelocity=0;yawWobble=0;
     grounded=true;tumbling=false;overdriveTime=0;
+    burnTimer=0;burnTickAcc=0;shieldTimer=0;fireTrailTimer=0;leapTrailTimer=0;
     myHp=MAX_HP;
     updateLocalHpUi();
     updateGrainField(sp.x,sp.z);
@@ -2167,32 +2669,40 @@ function triggerExplosion(x,y,z,isLocalRocket=false){
     camShake=Math.min(.95,Math.max(camShake,falloff*.75));
     camRollShake+=(Math.random()<.5?-1:1)*falloff*.028;
     if(d<10.5){
-      const blast=clamp01(1-d/10.5);
-      const dirX=d>.35?dx/d:Math.cos(Math.random()*Math.PI*2);
-      const dirZ=d>.35?dz/d:Math.sin(Math.random()*Math.PI*2);
-      grounded=false;
-      tumbling=true;
-      overdriveTime=0;
-      // Huge upward blast launch (~8m - 17m high!) + outward shockwave + wild multi-flips!
-      verticalVelocity=Math.max(verticalVelocity,22+blast*18);
-      const push=9+blast*17;
-      knockVx+=dirX*push;knockVz+=dirZ*push;
-      const sideSign=Math.random()<.5?1:-1;
-      const pitchSign=Math.random()<.5?1:-1;
-      pitchVelocity=pitchSign*(9.2+blast*7.5);
-      rollVelocity=sideSign*(8.4+blast*7.2);
-      // Bazooka deals 150 HP damage inside the blast radius!
-      applyLocalDamage(BAZOOKA_DMG,'bazooka');
+      if(shieldTimer>0){
+        shieldPulse=1;playSfx('shieldDeflect',1.05);
+      }else{
+        const blast=clamp01(1-d/10.5);
+        const dirX=d>.35?dx/d:Math.cos(Math.random()*Math.PI*2);
+        const dirZ=d>.35?dz/d:Math.sin(Math.random()*Math.PI*2);
+        grounded=false;
+        tumbling=true;
+        overdriveTime=0;
+        // Huge upward blast launch (~8m - 17m high!) + outward shockwave + wild multi-flips!
+        verticalVelocity=Math.max(verticalVelocity,22+blast*18);
+        const push=9+blast*17;
+        knockVx+=dirX*push;knockVz+=dirZ*push;
+        const sideSign=Math.random()<.5?1:-1;
+        const pitchSign=Math.random()<.5?1:-1;
+        pitchVelocity=pitchSign*(9.2+blast*7.5);
+        rollVelocity=sideSign*(8.4+blast*7.2);
+        // Bazooka deals 150 HP damage inside the blast radius!
+        applyLocalDamage(BAZOOKA_DMG,'bazooka');
+      }
     }
   }
   // Visual smooth red hit flash + heavy hitmarker & -150 popup on remote players caught in the blast
   let hitAnyEnemy=false;
   for(const rp of remotePlayers.values()){
     if(rp.hasState&&Math.hypot(rp.group.position.x-x,rp.group.position.z-z)<10.5){
-      triggerCarHitFlash(rp.flash);
-      if(isLocalRocket){
-        hitAnyEnemy=true;
-        spawnWorldHitFx(rp.group.position.x,rp.group.position.y+2.2,rp.group.position.z,BAZOOKA_DMG,true);
+      if(rp.shielded){
+        if(isLocalRocket)playSfx('shieldDeflect',.85);
+      }else{
+        triggerCarHitFlash(rp.flash);
+        if(isLocalRocket){
+          hitAnyEnemy=true;
+          spawnWorldHitFx(rp.group.position.x,rp.group.position.y+2.2,rp.group.position.z,BAZOOKA_DMG,true);
+        }
       }
     }
   }
@@ -2302,6 +2812,8 @@ resizeWindCanvas();
 // High-Poly Local Motors Rally Fighter (araba.glb) + Real-Time Multiplayer
 // ---------------------------------------------------------------------------
 const car=new THREE.Group();scene.add(car);
+const localShield=createCarShieldMesh();car.add(localShield.group);
+const localFire=createCarFireMesh();car.add(localFire.group);
 const wheelMeshes=[];
 let tailLightMat=null,carTemplate=null;
 
@@ -2423,6 +2935,8 @@ function pushRemoteSnapshot(rp,d,viaP2p){
     rp.hp=d.hp;
     refreshRemoteBadge(rp);
   }
+  if(typeof d.sh==='number')rp.shielded=d.sh===1;
+  if(typeof d.brn==='number')rp.burning=d.brn===1;
   const now=performance.now();
   const senderT=typeof d.t==='number'?d.t:now;
   // Drop stale out-of-order UDP packets
@@ -2456,6 +2970,57 @@ function sendSignal(toId,payload){
   mqttClient.publish(SIG_PREFIX+toId,JSON.stringify({from:myId,...payload}));
 }
 
+function handleNetEvent(rp,d){
+  if(d.box){
+    const mb=mysteryBoxes[d.box.i];
+    if(mb){
+      mb.active=false;mb.group.visible=false;mb.respawnT=7.0;
+      mb.x=d.box.x;mb.z=d.box.z;mb.y=terrainHeight(mb.x,mb.z)+1.55;
+      mb.group.position.set(mb.x,mb.y,mb.z);
+    }
+    return true;
+  }
+  if(d.wheel){
+    const w=d.wheel;
+    if(!processedAbilities.has(w.id)){
+      processedAbilities.add(w.id);
+      spawnHomingWheel(w.id,w.owner,w.target,w.x,w.y,w.z,w.hx,w.hz);
+    }
+    return true;
+  }
+  if(d.wheelHit){
+    const wh=d.wheelHit;
+    if(wh.to===myId)triggerWheelExplosion(wh.x,wh.y,wh.z,myId,false,wh.id);
+    return true;
+  }
+  if(d.ring){
+    const rg=d.ring;
+    if(!processedAbilities.has(rg.id)){
+      processedAbilities.add(rg.id);
+      spawnSwapRing(rg.id,rg.owner,rg.x,rg.y,rg.z,rg.dx,rg.dz);
+    }
+    return true;
+  }
+  if(d.swap){
+    const sw=d.swap;
+    if(sw.to===myId&&!processedAbilities.has('sw_'+sw.id)){
+      processedAbilities.add('sw_'+sw.id);
+      executeLocalTeleport(sw.x,sw.y,sw.z,sw.h);
+      showAbilityToast('🌀 YER DEĞİŞTİRİLDİ!','#33c8ff');
+    }
+    return true;
+  }
+  if(d.fire){
+    spawnGroundFlame(d.fire.x,d.fire.z,d.fire.owner);
+    return true;
+  }
+  if(d.fx){
+    if(d.fx.t==='leap')spawnTeleportEffect(d.fx.x,d.fx.y,d.fx.z);
+    return true;
+  }
+  return false;
+}
+
 function setupDataChannel(rp,dc){
   rp.dc=dc;
   dc.onopen=()=>{
@@ -2475,6 +3040,7 @@ function setupDataChannel(rp,dc){
         if(rp.carHitCd<=0){rp.carHitCd=.55;applyCarCollisionImpact(d.ram.nx,d.ram.nz,d.ram.kmh,rp.group.position);}
         return;
       }
+      if(handleNetEvent(rp,d))return;
       pushRemoteSnapshot(rp,d,true);
     }catch(_){}
   };
@@ -2513,9 +3079,12 @@ function getOrCreateRemote(id,name,hue){
     const grp=new THREE.Group();
     const b=makePlayerBadge(cleanName,hue??160,MAX_HP);
     grp.add(b.sp);
+    const shObj=createCarShieldMesh();grp.add(shObj.group);
+    const frObj=createCarFireMesh();grp.add(frObj.group);
     scene.add(grp);
     rp={
-      id,name:cleanName,hue:hue??160,hp:MAX_HP,
+      id,name:cleanName,hue:hue??160,hp:MAX_HP,shielded:false,burning:false,
+      shield:shObj,fire:frObj,
       badge:b.sp,badgeCanvas:b.c,badgeCtx:b.ctx,badgeTex:b.tex,
       flash:{active:false,t:0,startVal:0,current:0,mats:[]},
       group:grp,wheels:[],meshReady:false,
@@ -2635,6 +3204,10 @@ function connectMultiplayer(brokerIdx=0){
           rp.carHitCd=.55;
           applyCarCollisionImpact(d.ram.nx,d.ram.nz,d.ram.kmh,rp.group.position);
         }
+        return;
+      }
+      if(d.box||d.wheel||d.wheelHit||d.ring||d.swap||d.fire||d.fx){
+        if(!rp.p2pOpen||performance.now()-rp.lastP2pSeen>=400)handleNetEvent(rp,d);
         return;
       }
       // Ignore slower MQTT relay duplicates while direct P2P WebRTC stream is active!
@@ -2769,6 +3342,7 @@ addEventListener('blur',()=>{mgFiring=false;mgPointerId=null;isLookingAround=fal
 addEventListener('keydown',e=>{
   if(!gameStarted)return;
   if(e.code==='KeyQ'&&!e.repeat)toggleWeapon();
+  else if(e.code==='KeyE'&&!e.repeat)useHeldAbility();
   else if(e.code==='KeyC')lookYaw=0;
 });
 
@@ -3313,6 +3887,7 @@ function frame(){
   const buildStatePacket=()=>{
     const obj={
       t:Math.round(nowMs),hp:Math.round(myHp),
+      sh:shieldTimer>0?1:0,brn:burnTimer>0?1:0,
       x:+car.position.x.toFixed(2),y:+car.position.y.toFixed(2),z:+car.position.z.toFixed(2),
       vx:+moveVx.toFixed(2),vy:+verticalVelocity.toFixed(2),vz:+moveVz.toFixed(2),
       rx:+car.rotation.x.toFixed(3),ry:+car.rotation.y.toFixed(3),rz:+car.rotation.z.toFixed(3),
@@ -3403,25 +3978,65 @@ function frame(){
       const p=rp.group.position;
       spawnDust(p.x+(Math.random()-.5)*1.4,p.y+.35,p.z+(Math.random()-.5)*1.4,(Math.random()-.5)*1.5,.9,(Math.random()-.5)*1.5,.75);
     }
+    // Animate remote player's Shield Dome & Burning Flames
+    if(rp.shield){
+      rp.shield.group.visible=!!rp.shielded;
+      if(rp.shielded){
+        rp.shield.ring.rotation.z=elapsed*3.2;
+        rp.shield.wire.rotation.y=-elapsed*.9;
+      }
+    }
+    if(rp.fire){
+      rp.fire.group.visible=!!rp.burning;
+      if(rp.burning){
+        for(const f of rp.fire.flames){
+          const fl=.8+Math.sin(elapsed*19+f.ph)*.32;
+          f.m1.scale.set(.9+Math.cos(elapsed*14+f.ph)*.15,fl,.9);
+          f.m2.scale.set(.56,fl*.75,.56);
+        }
+      }
+    }
     if(rp.carHitCd>0)rp.carHitCd-=dt;
-    // Mutual Car-to-Car Collision Physics:
-    // <= 143 km/sa: rebound opposite the struck side; > 143 km/sa: BOTH cars rebound, flip & lose 100 HP!
+    // Mutual Car-to-Car Collision Physics (with Shield Reflection!):
+    // Shielded car takes ZERO hit; attacker bounces back, flips & loses 100 HP!
+    // Otherwise <= 143 km/sa rebounds opposite struck side; > 143 km/sa BOTH flip & lose 100 HP!
     const dx=car.position.x-rp.group.position.x,dz=car.position.z-rp.group.position.z;
     const d2=dx*dx+dz*dz;
     if(d2<8.8&&Math.abs(car.position.y-rp.group.position.y)<2.6){
       const d=Math.sqrt(d2)||.01,nx=dx/d,nz=dz/d,pen=Math.sqrt(8.8)-d;
-      car.position.x+=nx*(pen+.18);car.position.z+=nz*(pen+.18);
       const relVn=(moveVx-rp.vx)*nx+(moveVz-rp.vz)*nz;
-      if(rp.carHitCd<=0&&(relVn<1.5||pen>.35)){
-        const myKmh=Math.hypot(moveVx,moveVz)*3.6;
-        const rpKmh=Math.hypot(rp.vx,rp.vz)*3.6;
-        const impactKmh=Math.max(myKmh,rpKmh);
-        rp.carHitCd=.55;
-        applyCarCollisionImpact(nx,nz,impactKmh,rp.group.position);
-        sendCarRamToPeer(rp,-nx,-nz,impactKmh);
-        if(impactKmh>143.5){
+      if(shieldTimer>0&&!rp.shielded){
+        // We are SHIELDED: we feel nothing; enemy bounces back, flips, and loses 100 HP!
+        if(rp.carHitCd<=0&&(relVn<2.5||pen>.35)){
+          rp.carHitCd=.55;
+          shieldPulse=1;
+          playSfx('shieldDeflect',1.15);
+          spawnImpactBurst((car.position.x+rp.group.position.x)*.5,car.position.y+1.1,(car.position.z+rp.group.position.z)*.5,-nx,-nz,'car',1.8);
+          sendCarRamToPeer(rp,-nx,-nz,165);
           triggerCarHitFlash(rp.flash);
           spawnWorldHitFx(rp.group.position.x,rp.group.position.y+2.2,rp.group.position.z,CAR_CRASH_DMG,true);
+        }
+      }else if(rp.shielded&&shieldTimer<=0){
+        // Enemy is SHIELDED: WE bounce off their shield, flip, and lose 100 HP!
+        car.position.x+=nx*(pen+.25);car.position.z+=nz*(pen+.25);
+        if(rp.carHitCd<=0&&(relVn<2.5||pen>.35)){
+          rp.carHitCd=.55;
+          playSfx('shieldDeflect',1.1);
+          applyCarCollisionImpact(nx,nz,165,rp.group.position);
+        }
+      }else{
+        car.position.x+=nx*(pen+.18);car.position.z+=nz*(pen+.18);
+        if(rp.carHitCd<=0&&(relVn<1.5||pen>.35)){
+          const myKmh=Math.hypot(moveVx,moveVz)*3.6;
+          const rpKmh=Math.hypot(rp.vx,rp.vz)*3.6;
+          const impactKmh=Math.max(myKmh,rpKmh);
+          rp.carHitCd=.55;
+          applyCarCollisionImpact(nx,nz,impactKmh,rp.group.position);
+          sendCarRamToPeer(rp,-nx,-nz,impactKmh);
+          if(impactKmh>143.5){
+            triggerCarHitFlash(rp.flash);
+            spawnWorldHitFx(rp.group.position.x,rp.group.position.y+2.2,rp.group.position.z,CAR_CRASH_DMG,true);
+          }
         }
       }
     }
@@ -3487,12 +4102,16 @@ function frame(){
     }
     if(hit){
       if(hitPeer&&b.isLocal){
-        triggerCarHitFlash(hitPeer.flash);
-        hitPeer.hp=Math.max(0,hitPeer.hp-MG_DMG);
-        refreshRemoteBadge(hitPeer);
-        sendDamageToPeer(hitPeer,MG_DMG,'mg');
-        spawnWorldHitFx(hitPeer.group.position.x,hitPeer.group.position.y+1.8,hitPeer.group.position.z,MG_DMG,false);
-        playSfx('hit',.9);
+        if(hitPeer.shielded){
+          playSfx('shieldDeflect',.7);
+        }else{
+          triggerCarHitFlash(hitPeer.flash);
+          hitPeer.hp=Math.max(0,hitPeer.hp-MG_DMG);
+          refreshRemoteBadge(hitPeer);
+          sendDamageToPeer(hitPeer,MG_DMG,'mg');
+          spawnWorldHitFx(hitPeer.group.position.x,hitPeer.group.position.y+1.8,hitPeer.group.position.z,MG_DMG,false);
+          playSfx('hit',.9);
+        }
       }
       const hy=Math.max(b.pos.y,terrainHeight(b.pos.x,b.pos.z)+.15);
       spawnImpactBurst(b.pos.x,hy,b.pos.z,0,0,hitPeer?'fire':(hitKind==='rock'?'fire':hitKind),hitPeer?1.15:.72);
@@ -3560,6 +4179,237 @@ function frame(){
     }
   }
   if(expLightTimer>0){expLightTimer-=dt;expLight.intensity=Math.max(0,(expLightTimer/.28)*expLightPeak);}
+
+  // -------------------------------------------------------------------------
+  // Simulate 8 Mystery Boxes, Local Shield / Leap / Fire Trail / Burn Status,
+  // Homing Explosive Wheels, Blue Neon Swap Rings & 20-Second Ground Flames
+  // -------------------------------------------------------------------------
+  if(abToastTimer>0){abToastTimer-=dt;if(abToastTimer<=0&&abToastEl)abToastEl.classList.remove('show');}
+  if(swapFlashLevel>0){
+    swapFlashLevel=Math.max(0,swapFlashLevel-dt*2.4);
+    if(swapFlashEl)swapFlashEl.style.opacity=swapFlashLevel.toFixed(3);
+  }
+
+  // 1) 8 Mystery Boxes: spin, bob, pickup check, and random desert respawn
+  for(let i=0;i<mysteryBoxes.length;i++){
+    const mb=mysteryBoxes[i];
+    if(!mb.active){
+      mb.respawnT-=dt;
+      if(mb.respawnT<=0){mb.active=true;mb.group.visible=true;}
+      continue;
+    }
+    mb.cube.rotation.y=elapsed*1.45+mb.phase;
+    mb.cube.rotation.x=Math.sin(elapsed*1.8+mb.phase)*.28;
+    mb.ring.rotation.z=-elapsed*2.1;
+    mb.group.position.y=mb.y+Math.sin(elapsed*2.6+mb.phase)*.32;
+    if(gameStarted&&Math.hypot(car.position.x-mb.x,car.position.z-mb.z)<3.4&&Math.abs(car.position.y+1-mb.y)<3.5){
+      // Pick up Mystery Box -> roll 1 of 5 random powers into E slot (overwriting if full!)
+      const rolled=ABILITY_LIST[Math.floor(Math.random()*ABILITY_LIST.length)];
+      setHeldAbility(rolled);
+      playSfx('pickup',1.0);
+      spawnImpactBurst(mb.x,mb.y,mb.z,0,0,'fire',1.3);
+      mb.active=false;mb.group.visible=false;mb.respawnT=7.0;
+      const np=pickRandomBoxPos(i);
+      mb.x=np.x;mb.z=np.z;mb.y=terrainHeight(mb.x,mb.z)+1.55;
+      mb.group.position.set(mb.x,mb.y,mb.z);
+      broadcastNet({box:{i,x:+mb.x.toFixed(1),z:+mb.z.toFixed(1)}});
+    }
+  }
+
+  // 2) Local 5-Second Shield Dome animation
+  if(shieldTimer>0){
+    shieldTimer=Math.max(0,shieldTimer-dt);
+    shieldPulse=Math.max(0,shieldPulse-dt*3.5);
+    localShield.group.visible=true;
+    localShield.ring.rotation.z=elapsed*3.6;
+    localShield.wire.rotation.y=-elapsed*1.1;
+    const blink=shieldTimer<1.1?(Math.sin(elapsed*24)*.5+.5):1;
+    localShield.domeMat.opacity=(.22+shieldPulse*.35)*(.55+.45*blink);
+    localShield.ringMat.opacity=(.72+shieldPulse*.28)*(.5+.5*blink);
+    if(hpWrapEl)hpWrapEl.classList.add('shielded');
+  }else if(localShield.group.visible){
+    localShield.group.visible=false;
+    if(hpWrapEl)hpWrapEl.classList.remove('shielded');
+  }
+
+  // 3) Forward Sky Leap twin booster trails
+  if(leapTrailTimer>0){
+    leapTrailTimer-=dt;
+    const bx=car.position.x+sinH*2.2,bz=car.position.z+cosH*2.2;
+    spawnImpactBurst(bx,car.position.y+.75,bz,sinH,cosH,'fire',.55);
+    spawnDust(bx,car.position.y+.6,bz,sinH*4,1.2,cosH*4,.65);
+  }
+
+  // 4) Blazing Fire Trail emitter (drops 20s ground flames behind moving car!)
+  if(fireTrailTimer>0){
+    fireTrailTimer-=dt;
+    fireTrailDist+=absV*dt;
+    if(fireTrailDist>=2.55&&grounded){
+      fireTrailDist=0;
+      const fx=car.position.x+sinH*2.75,fz=car.position.z+cosH*2.75;
+      spawnGroundFlame(fx,fz,myId);
+      broadcastNet({fire:{x:+fx.toFixed(2),z:+fz.toFixed(2),owner:myId}});
+    }
+  }
+
+  // 5) 20-Second Ground Flames simulation + ignition check (self & other players!)
+  let touchingFlame=false;
+  for(let i=groundFlames.length-1;i>=0;i--){
+    const fl=groundFlames[i];
+    fl.age+=dt;
+    if(fl.age>=fl.maxAge){
+      scene.remove(fl.group);
+      groundFlames.splice(i,1);
+      continue;
+    }
+    const fade=fl.age>fl.maxAge-2.0?clamp01((fl.maxAge-fl.age)/2.0):1;
+    const flick=(.82+Math.sin(elapsed*18+fl.phase)*.28)*fade;
+    fl.c1.scale.set(fade,flick,fade);
+    fl.c2.scale.set(.56*fade,flick*.74,.56*fade);
+    fl.s1.scale.set(fade,(.78+Math.cos(elapsed*15+fl.phase)*.25)*fade,fade);
+    fl.s2.scale.set(fade,(.78+Math.sin(elapsed*16-fl.phase)*.25)*fade,fade);
+    // Tiny 0.65s grace ONLY for the creator right as it leaves their rear bumper; afterwards self & everyone burns!
+    const selfGrace=(fl.ownerId===myId&&fl.age<.65);
+    if(gameStarted&&!selfGrace&&Math.hypot(car.position.x-fl.x,car.position.z-fl.z)<2.65&&car.position.y<fl.y+2.35){
+      touchingFlame=true;
+    }
+  }
+  if(touchingFlame&&shieldTimer<=0){
+    if(burnTimer<=0)playSfx('fireIgnite',.9);
+    // Stay burning for 5 full seconds after leaving the flames!
+    burnTimer=5.0;
+  }
+  if(burnTimer>0){
+    if(shieldTimer>0){
+      burnTimer=0;burnTickAcc=0;
+    }else{
+      burnTimer=Math.max(0,burnTimer-dt);
+      burnTickAcc+=dt;
+      // 25 HP per second = 5 HP every 0.2s!
+      while(burnTickAcc>=.2){
+        burnTickAcc-=.2;
+        applyLocalDamage(5,'burn');
+      }
+      localFire.group.visible=true;
+      for(const f of localFire.flames){
+        const fl=.82+Math.sin(elapsed*20+f.ph)*.34;
+        f.m1.scale.set(.92+Math.cos(elapsed*15+f.ph)*.15,fl,.92);
+        f.m2.scale.set(.56,fl*.76,.56);
+      }
+      if(burnVigEl)burnVigEl.style.opacity=(.42+Math.sin(elapsed*12)*.14).toFixed(3);
+      if(hpWrapEl)hpWrapEl.classList.add('burning');
+    }
+  }else{
+    if(localFire.group.visible)localFire.group.visible=false;
+    if(burnVigEl&&burnVigEl.style.opacity!=='0')burnVigEl.style.opacity='0';
+    if(hpWrapEl)hpWrapEl.classList.remove('burning');
+  }
+
+  // 6) Homing Explosive Wheels (143 km/sa = 39.722 m/s for 8s -> 350 dmg explosion or harmless vanish)
+  const WHEEL_SPD=143/3.6;
+  for(let i=homingWheels.length-1;i>=0;i--){
+    const w=homingWheels[i];
+    w.age+=dt;
+    if(w.age>=w.maxAge){
+      // 8s elapsed without reaching target -> vanish cleanly with NO explosion!
+      spawnDust(w.pos.x,w.pos.y,w.pos.z,0,1.2,0,.75);
+      scene.remove(w.group);
+      homingWheels.splice(i,1);
+      continue;
+    }
+    // Resolve live target position
+    let tx=null,tz=null;
+    if(w.targetId===myId){tx=car.position.x;tz=car.position.z;}
+    else if(w.targetId){
+      const trp=remotePlayers.get(w.targetId);
+      if(trp&&trp.hasState){tx=trp.group.position.x;tz=trp.group.position.z;}
+    }
+    if(tx!==null){
+      const ddx=tx-w.pos.x,ddz=tz-w.pos.z,dl=Math.hypot(ddx,ddz)||1;
+      const steerGain=1-Math.exp(-dt*11);
+      w.dirX+=(ddx/dl-w.dirX)*steerGain;
+      w.dirZ+=(ddz/dl-w.dirZ)*steerGain;
+      const nl=Math.hypot(w.dirX,w.dirZ)||1;
+      w.dirX/=nl;w.dirZ/=nl;
+    }
+    w.pos.x+=w.dirX*WHEEL_SPD*dt;
+    w.pos.z+=w.dirZ*WHEEL_SPD*dt;
+    w.pos.y=terrainHeight(w.pos.x,w.pos.z)+.78;
+    w.group.position.copy(w.pos);
+    w.group.rotation.y=Math.atan2(w.dirX,w.dirZ);
+    w.spinGrp.rotation.x+=WHEEL_SPD*dt/.78;
+    if(Math.random()<.7)spawnImpactBurst(w.pos.x,w.pos.y-.35,w.pos.z,-w.dirX,-w.dirZ,'fire',.3);
+    if(Math.random()<.5)spawnDust(w.pos.x,w.pos.y-.3,w.pos.z,-w.dirX*2,.8,-w.dirZ*2,.55);
+
+    // Check target hit (within 3.15m)
+    let hitId=null;
+    if(w.ownerId!==myId&&Math.hypot(car.position.x-w.pos.x,car.position.z-w.pos.z)<3.15&&Math.abs(car.position.y+1-w.pos.y)<3.0){
+      hitId=myId;
+    }else if(w.ownerId===myId){
+      for(const rp of remotePlayers.values()){
+        if(rp.hasState&&Math.hypot(rp.group.position.x-w.pos.x,rp.group.position.z-w.pos.z)<3.15&&Math.abs(rp.group.position.y+1-w.pos.y)<3.0){
+          hitId=rp.id;break;
+        }
+      }
+    }
+    if(hitId){
+      triggerWheelExplosion(w.pos.x,w.pos.y,w.pos.z,hitId,w.ownerId===myId,w.id);
+      if(homingWheels[i]===w){scene.remove(w.group);homingWheels.splice(i,1);}
+    }
+  }
+
+  // 7) Blue Neon Wide Swap Rings
+  for(let i=swapRings.length-1;i>=0;i--){
+    const sr=swapRings[i];
+    sr.age+=dt;
+    if(sr.age>=sr.maxAge||mountainEdgeDist(sr.pos.x,sr.pos.z).d>=0){
+      scene.remove(sr.group);
+      swapRings.splice(i,1);
+      continue;
+    }
+    sr.pos.x+=sr.dx*62*dt;
+    sr.pos.z+=sr.dz*62*dt;
+    sr.pos.y=terrainHeight(sr.pos.x,sr.pos.z)+1.65;
+    sr.group.position.copy(sr.pos);
+    sr.outer.rotation.z=elapsed*5.5;
+    sr.inner.rotation.z=-elapsed*8.0;
+    const pulse=1+Math.sin(elapsed*18)*.06;
+    sr.group.scale.set(pulse,1,pulse);
+
+    if(sr.ownerId===myId){
+      let hitRp=null;
+      for(const rp of remotePlayers.values()){
+        if(rp.hasState&&Math.hypot(rp.group.position.x-sr.pos.x,rp.group.position.z-sr.pos.z)<4.8&&Math.abs(rp.group.position.y+1-sr.pos.y)<4.2){
+          hitRp=rp;break;
+        }
+      }
+      if(hitRp){
+        const oldX=car.position.x,oldY=car.position.y,oldZ=car.position.z,oldH=heading;
+        const tx=hitRp.group.position.x,ty=hitRp.group.position.y,tz=hitRp.group.position.z;
+        sendToPeer(hitRp,{swap:{to:hitRp.id,id:sr.id,x:+oldX.toFixed(2),y:+oldY.toFixed(2),z:+oldZ.toFixed(2),h:+oldH.toFixed(3)}});
+        executeLocalTeleport(tx,ty,tz,heading);
+        showAbilityToast('🌀 '+hitRp.name.toUpperCase()+' İLE YER DEĞİŞTİRİLDİ!','#33c8ff');
+        scene.remove(sr.group);
+        swapRings.splice(i,1);
+      }
+    }
+  }
+
+  // 8) Animate Teleport Beams
+  for(let i=teleportBeams.length-1;i>=0;i--){
+    const tb=teleportBeams[i];
+    tb.age+=dt;
+    const t=clamp01(tb.age/tb.maxAge);
+    tb.bm.scale.set(1-t*.75,1+t*.4,1-t*.75);
+    tb.bm.material.opacity=(1-t)*(1-t)*.85;
+    tb.rg.scale.setScalar(1.2+t*6.8);
+    tb.rg.material.opacity=(1-t)*.9;
+    if(tb.age>=tb.maxAge){
+      scene.remove(tb.bm);scene.remove(tb.rg);
+      tb.bm.material.dispose();tb.rg.material.dispose();
+      teleportBeams.splice(i,1);
+    }
+  }
 
   // Tiered high-speed wind effect: activates at 145 km/sa and intensifies at 150, 155, 160, 165 km/sa
   let windTier=0;
