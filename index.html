@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><title>Boş Alan — Sürüş</title>
 <script>
 (function(){
-  var V='20270102-1500';
+  var V='20270102-1504';
   if(location.search.indexOf('_r=')!==-1&&history.replaceState){
     history.replaceState(null,'',location.pathname+location.hash);
   }
@@ -1627,16 +1627,8 @@ function ensureAudio(){
         b0=.997*b0+w*.029;b1=.985*b1+w*.032;b2=.95*b2+w*.048;
         ld[i]=Math.max(-1,Math.min(1,(b0+b1+b2+w*.18)*.75));
       }
-      // Build continuous V8 rally engine + sand spray + high-speed wind nodes (silent until driving)
+      // Build continuous sand spray + high-speed wind nodes (silent until driving)
       const master=audioCtx.createGain();master.gain.value=1;master.connect(audioCtx.destination);
-      const engFilter=audioCtx.createBiquadFilter();engFilter.type='lowpass';engFilter.frequency.value=220;engFilter.Q.value=2.4;
-      const engGain=audioCtx.createGain();engGain.gain.value=0;
-      const engOsc1=audioCtx.createOscillator();engOsc1.type='sawtooth';engOsc1.frequency.value=44;
-      const engOsc2=audioCtx.createOscillator();engOsc2.type='triangle';engOsc2.frequency.value=22;
-      const engSubGain=audioCtx.createGain();engSubGain.gain.value=.75;
-      engOsc1.connect(engFilter);engOsc2.connect(engSubGain);engSubGain.connect(engFilter);
-      engFilter.connect(engGain);engGain.connect(master);
-      engOsc1.start();engOsc2.start();
 
       // Granular sand-spray tire hiss (highpass + bandpass filtered noise)
       const sandSrc=audioCtx.createBufferSource();sandSrc.buffer=loopNoiseBuf;sandSrc.loop=true;
@@ -1653,7 +1645,7 @@ function ensureAudio(){
       windSrc.connect(windBp);windBp.connect(windGain);windGain.connect(master);
       windSrc.start();
 
-      driveAudio={master,engOsc1,engOsc2,engFilter,engGain,sandBp,sandGain,windBp,windGain};
+      driveAudio={master,sandBp,sandGain,windBp,windGain};
     }
     if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
     return audioCtx;
@@ -1672,16 +1664,6 @@ function updateDriveAudio(absV,throttle,boostOn,steerMag,isGrounded,isInWater,wi
   if(!driveAudio||!audioCtx||audioCtx.state!=='running'||!gameStarted||document.hidden)return;
   const t=audioCtx.currentTime;
   const spd01=clamp01(absV/45.8);
-  // Rich V8 pitch & growl climb (smoothly rises with speed + throttle + turbo boost)
-  const baseHz=40+spd01*98+(boostOn&&absV>6?18:0)+(throttle?7:0);
-  driveAudio.engOsc1.frequency.setTargetAtTime(baseHz,t,.06);
-  driveAudio.engOsc2.frequency.setTargetAtTime(baseHz*.5,t,.06);
-  const cutoff=165+spd01*680+(throttle?210:0)+(boostOn?180:0);
-  driveAudio.engFilter.frequency.setTargetAtTime(cutoff,t,.07);
-  const engVol=(absV>.35||throttle)
-    ?(.028+spd01*.085+(throttle?.024:0)+(boostOn?.022:0))*(isGrounded?1:.72)
-    :.012;
-  driveAudio.engGain.gain.setTargetAtTime(engVol,t,.08);
 
   // Flying sand & tire-on-sand granular spray (scales with speed + spikes strongly while drifting!)
   const sandActive=isGrounded&&!isInWater&&absV>.7;
